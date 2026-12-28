@@ -41,23 +41,26 @@ var back: Node
 var fx: Node2D
 var hud: CanvasLayer
 var pics := {}
+var own := {}
 var last_hit := ""                     # for the tests
 
 func pic(n: String) -> Texture2D:                                   # a ride's own picture is used as soon as it exists
 	if not pics.has(n):
-		var own := "res://assets/ride/%s_%s.png" % [info.art, n.get_file()]
-		pics[n] = load(own if ResourceLoader.exists(own) else "res://assets/%s.png" % n)
+		var p := "res://assets/ride/%s_%s.png" % [info.art, n.get_file()]; own[n] = ResourceLoader.exists(p)
+		pics[n] = load(p if own[n] else "res://assets/%s.png" % n)
 	return pics[n]
+
+func size_of(n: String, other: float) -> float: pic(n); return 0.5 if own[n] else other      # own pictures are twice as big as they are shown
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	info = RideData.RIDES[ride]; track = RideTrack.new(info); rider = RideRider.new(track); prev = rider.pos; prev_angle = rider.angle; things = track.things
 	back = preload("res://scripts/ride_backdrop.gd").new(); add_child(back); back.setup(info.art)
 	var x := -800.0
-	while x < track.length + 800.0: var g := preload("res://scripts/ride_ground.gd").new(); g.track = track; g.from = x; add_child(g); x += g.LONG
+	while x < track.length + 800.0: var g := preload("res://scripts/ride_ground.gd").new(); g.track = track; g.art = info.art; g.from = x; add_child(g); x += g.LONG
 	build_things()
 	body = Node2D.new(); body.z_index = 5; add_child(body)
-	var sled := Sprite2D.new(); sled.texture = pic("world/p_leaf"); sled.scale = Vector2(0.40, 0.42); sled.position = Vector2(2, -8); body.add_child(sled)
+	var sled := Sprite2D.new(); sled.texture = pic("world/p_leaf"); sled_look(sled, pic("world/p_leaf"), own["world/p_leaf"]); body.add_child(sled)
 	sprite = Sprite2D.new(); sprite.offset = Vector2(6, -120); sprite.position.y = -11; body.add_child(sprite)
 	Outfits.dress(sprite, Outfits.current(), Save.data.hat); sprite.frame = 7; Outfits.fit(sprite)
 	fx = preload("res://scripts/fx.gd").new(); add_child(fx)
@@ -66,21 +69,27 @@ func _ready() -> void:
 	hud = preload("res://scripts/ride_hud.gd").new(); hud.ride = self; add_child(hud)
 	Sfx.song(info.song); Sfx.ambience("slide")
 
+static func sled_look(s: Sprite2D, t: Texture2D, mine: bool) -> void:
+	s.texture = t; s.scale = Vector2.ONE * 0.5 if mine else Vector2(0.40, 0.42); s.position = Vector2(4, 5.0 - t.get_height() * 0.25) if mine else Vector2(2, -8)
+
 func build_things() -> void:
+	var rocks := 0
 	for t in things:
 		if t.kind == "bar": t.node = null; _bar(t.pos); continue
 		var s := Sprite2D.new(); t.node = s
-		if t.kind == "goose": s.texture = Enemy.TEX.goose; s.hframes = 4; s.vframes = 3; s.scale = Vector2.ONE * 0.42; s.offset.y = -102.0; s.flip_h = true
+		if t.kind == "goose": s.texture = Enemy.TEX[info.get("animal", "goose")]; s.hframes = 4; s.vframes = 3; s.scale = Vector2.ONE * 0.42; s.offset.y = -102.0; s.flip_h = true
 		else:
-			s.texture = pic(ART[t.kind][0]); s.scale = Vector2.ONE * ART[t.kind][1]
-			if SOLID.has(t.kind) or t.kind == "mushroom": s.offset.y = -s.texture.get_height() / 2.0 + 14.0
-		s.position = t.pos; s.rotation = atan(track.slope(t.x)) if SOLID.has(t.kind) else 0.0; s.z_index = 2; add_child(s)
+			var n: String = ART[t.kind][0]
+			if t.kind == "rock": rocks += 1; if rocks % 2 == 0: n = "world/jar2"
+			s.texture = pic(n); s.scale = Vector2.ONE * size_of(n, ART[t.kind][1])
+			if SOLID.has(t.kind) or t.kind == "mushroom": s.offset.y = -s.texture.get_height() / 2.0 + (10.0 if own[n] else 14.0)
+		s.position = t.pos; s.rotation = atan(track.slope(t.x)) if SOLID.has(t.kind) or (t.kind == "mushroom" and own["world/mushroom"]) else 0.0; s.z_index = 2; add_child(s)
 	var gate := Sprite2D.new(); gate.texture = pic("world/gate"); gate.scale = Vector2.ONE * 0.62; gate.offset.y = -gate.texture.get_height() / 2.0 + 12.0; gate.position = Vector2(track.gate_x, track.height(track.gate_x)); gate.z_index = 1; add_child(gate)
-	var kinds := ["bush", "fern", "hibiscus", "banana", "bush", "bamboo", "bush", "fern"]; var i := 0; var x := 60.0                 # plants beside the path, always the same ones
+	var kinds: Array = info.plants; var i := 0; var x := 60.0                 # plants beside the path, always the same ones
 	while x < track.length + 500.0:
 		var free := func(q): return not (SOLID.has(q.kind) or q.kind in ["bar", "mushroom"]) or absf(q.x - x) > 170.0      # never behind something that must be seen
 		if things.all(free) and not track.in_gap(x - 60.0) and not track.in_gap(x + 60.0) and absf(x - track.gate_x) > 160.0:
-			var s := Sprite2D.new(); s.texture = pic("world/" + kinds[i % kinds.size()]); s.scale = Vector2.ONE * (0.36 + 0.05 * (i * 7 % 4)); s.offset.y = -s.texture.get_height() / 2.0 + 8.0; s.position = Vector2(x, track.height(x) + 4.0); s.z_index = -1; s.modulate = Color(0.80, 0.92, 0.90); add_child(s)
+			var s := Sprite2D.new(); var n: String = "world/" + kinds[i % kinds.size()]; s.texture = pic(n); s.scale = Vector2.ONE * (size_of(n, 0.40) + 0.05 * (i * 7 % 4) - 0.04); s.offset.y = -s.texture.get_height() / 2.0 + 8.0; s.position = Vector2(x, track.height(x) + 4.0); s.z_index = -1; s.modulate = Color(0.80, 0.92, 0.90) if info.art == "teh" else Color(1.12, 1.08, 1.0); add_child(s)
 		x += 260.0 + (i * 137 % 5) * 70.0; i += 1
 
 func _bar(at: Vector2) -> void:                                      # a low bamboo bar with flags between two poles
@@ -166,7 +175,7 @@ func meet(t: Dictionary, me: Rect2) -> void:
 
 func smash(t: Dictionary, points: int) -> void:                    # it flies away
 	t.gone = true; var n: Sprite2D = t.node; var at := n.position
-	Sfx.play("goose" if t.kind == "goose" else "stomp"); fx.burst(at + Vector2(0, -24), Color("ffd88a"), 10); shake = maxf(shake, 5.0)
+	Sfx.play("goose" if t.kind == "goose" and not info.has("animal") else "stomp"); fx.burst(at + Vector2(0, -24), Color("ffd88a"), 10); shake = maxf(shake, 5.0)
 	var tw := n.create_tween().set_parallel(); tw.tween_property(n, "position:x", at.x + 520.0, 0.8); tw.tween_property(n, "rotation", 9.0, 0.8); tw.tween_property(n, "position:y", at.y - 170.0, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_property(n, "modulate:a", 0.0, 0.8)
 	if points > 0: trick(points, Loc.t("r_smash"))
 
@@ -208,7 +217,7 @@ func _process(delta: float) -> void:
 	if trail <= 0.0 and not over:
 		trail = 0.05
 		if rider.boost > 0.0: fx.flame(p + Vector2(-50, -14))
-		elif rider.ground: fx.add(p + Vector2(-52, -4), Vector2(randf_range(-120, -20), randf_range(-80, -20)), 0.35, Color("9ccc52"), randf_range(3, 7))
+		elif rider.ground: fx.add(p + Vector2(-52, -4), Vector2(randf_range(-120, -20), randf_range(-80, -20)), 0.35, info.dust, randf_range(3, 7))
 	fast = lerpf(fast, clampf((rider.vel.length() - 340.0) / 640.0, 0.0, 1.0), minf(1.0, delta * 2.5))
 	cam_at.x = p.x + lerpf(330.0, 390.0, fast); var goal := p.y - 70.0 + 150.0 * clampf(track.slope(p.x + 380.0), -0.3, 0.6)
 	cam_at.y = lerpf(cam_at.y, goal, minf(1.0, delta * 5.0)); shake = maxf(0, shake - delta * 30.0)

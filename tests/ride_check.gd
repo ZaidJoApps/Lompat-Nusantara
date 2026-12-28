@@ -1,6 +1,7 @@
 extends Node
 ## The slides: every gap can be jumped, every treasure and coin can be reached, a bot rides to the gate with real keys.
 ## Godot --headless --fixed-fps 60 --path . res://tests/ride_check.tscn -- --no-save [--shots=<folder>]
+@export var only := ""                     # one ride only, so that several checks can run side by side
 var bad := 0
 const EYES := [0.30, 0.30, 0.23, 0.38, 0.0]                          # seconds before a thing
 func ok(what: String, good: bool) -> void:
@@ -22,6 +23,7 @@ func run(t: RideTrack, x: float, speed: float, at: float, to: float, spring: flo
 func _ready() -> void:
 	Save.enabled = false; Game.host = self
 	for id in RideData.RIDES:
+		if only != "" and id != only: continue
 		var t := RideTrack.new(RideData.RIDES[id]); print("RIDE ", id, ": ", int(t.length), " px, ", t.things.filter(func(q): return q.kind == "coin").size(), " coins, ", t.gaps.size(), " gaps, falls ", int(t.height(t.length) - t.height(0)))
 		for g in t.gaps:                                                  # slow and fast, how many take-off places work?
 			for v in [430.0, 600.0, 800.0]:

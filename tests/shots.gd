@@ -41,6 +41,19 @@ func _ready() -> void:
 			await snap("ride_" + k, {"bigramp": 1.35, "finish": 1.6, "stream": 0.85}.get(k, 0.7))
 			for a in ["jump", "duck"]: Input.action_release(a)
 		await wait(1.6); await snap("ride_end", 0.5)
+	if want("sand"):
+		Game.play_ride("pasir"); await wait(0.6); var l = Game.page; l.hud.root.add_child(preload("res://scripts/ride_touch.gd").new())
+		for k in ["glide", "dunes", "thorns", "stream", "crabs", "flagway", "bigdune", "ramp", "finish"]:
+			var x := 0.0
+			for n in l.info.pieces:
+				if n == k: break
+				for q in RideData.PIECES[n].k: x += q[0]
+			l.rider = RideRider.new(l.track, x + {"first_duck": 420, "stream": 300, "bigramp": 420, "finish": 500, "geese": 300, "first_jump": 300}.get(k, 200)); l.rider.vel = Vector2(620, 0); l.prev = l.rider.pos; l.safe = 0.0; l.hearts = 3; l.first = 0; l.cam_at.y = l.rider.pos.y
+			if k in ["bigramp", "roller", "stream"]: get_tree().create_timer(0.55).timeout.connect(func(): Input.action_press("jump"))
+			if k == "first_duck": get_tree().create_timer(0.3).timeout.connect(func(): Input.action_press("duck"))
+			await snap("sand_" + k, {"bigramp": 1.35, "finish": 1.6, "stream": 0.85}.get(k, 0.7))
+			for a in ["jump", "duck"]: Input.action_release(a)
+		await wait(1.6); await snap("sand_end", 0.5)
 	if want("boss"):
 		Game.play("hutan", 3); await wait(0.6)
 		var l = Game.page; l.player.place(l.at(149, 1) - Vector2(0, 3)); l.player.safe = 99.0

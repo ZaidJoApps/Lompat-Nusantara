@@ -3,10 +3,11 @@
 ## New game: SELUNCUR (slides)
 - First ride, Kebun Teh: Bimo surfs downhill on a palm leaf for about a minute. Jump, duck, flip, near misses, 3 treasures, three medals, best score.
 - Free, from the world map. Own music and wind sound. Coins follow the same rule as the levels.
-- The tea hills use drawn hills and borrowed objects until their own pictures arrive.
+- Second ride, Gumuk Pasir (Sand Dunes): a painted wooden board, big dunes, crabs, thorn bushes, a wooden ramp up to a treasure.
+- Both rides have their own painted backgrounds and objects.
 
 ## Size and speed
-- Pictures are stored more compactly: the game content went from 36 MB to 11.8 MB, with no visible difference.
+- Pictures are stored more compactly: the game content went from 36 MB to 12.6 MB, both slides included, with no visible difference.
 
 ## Worlds and levels
 - Two premium worlds with four levels each. **Pulau Legenda:** Pantai Kelapa, Desa Nelayan, Terumbu Karang, Sarang Kepiting (boss: Giant Coconut Crab). **Gunung Membara:** Kaki Gunung, Gua Lava, Punggung Abu, Kawah Membara (boss: Lava Giant). 17 levels in all, 51 hidden treasures.

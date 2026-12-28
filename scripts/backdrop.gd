@@ -14,6 +14,8 @@ func setup(world: String, number := 1, art := "") -> void:
 	if art == "karang": light = Color(0.80, 0.97, 1.0, 0.38); floor_tint = Color("d9b88a")
 	if art == "gua": light = Color(0.20, 0.10, 0.16, 0.18); floor_tint = Color("241a1a")
 	if art == "desa": floor_tint = Color("3bbdc0")
+	if art == "teh": light = Color(0.90, 0.97, 1.0, 0.42); floor_tint = Color("4f7f3c")
+	if art == "pasir": light = Color(1.0, 0.94, 0.80, 0.48); floor_tint = Color("d9a868")
 	layer = -10
 	far = load(own(world, art, "far"))
 	mid = load(own(world, art, "mid"))

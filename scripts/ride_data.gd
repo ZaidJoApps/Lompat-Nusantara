@@ -4,7 +4,8 @@ class_name RideData
 ## Things: gap x width | line x count [height] | arc x count height | rock, basket, goose, log, mushroom, heart, sambal x [height]
 ##         bar x (duck) | chest x height
 const RIDES := {
-	"teh": {"art": "teh", "song": "seluncur", "silver": 8000, "gold": 14000, "pieces": ["start", "first_jump", "waves", "first_duck", "stream", "treasure1", "rest", "geese", "roller", "bars", "bigramp", "waves2", "baskets", "treasure2", "rest", "stream2", "mix", "roller", "geese2", "steps", "bigramp2", "boost", "treasure3", "mix2", "finish"]}}
+	"teh": {"art": "teh", "song": "seluncur", "dust": Color("9ccc52"), "plants": ["teabush", "bush", "hats", "fern", "teabush", "scarecrow", "bush", "bamboo"], "silver": 8000, "gold": 14000, "pieces": ["start", "first_jump", "waves", "first_duck", "stream", "treasure1", "rest", "geese", "roller", "bars", "bigramp", "waves2", "baskets", "treasure2", "rest", "stream2", "mix", "roller", "geese2", "steps", "bigramp2", "boost", "treasure3", "mix2", "finish"]},
+	"pasir": {"art": "pasir", "song": "seluncur", "dust": Color("f3d79a"), "animal": "crab", "plants": ["grass", "flags", "grass", "palm", "grass", "grass", "flags"], "silver": 8000, "gold": 14000, "pieces": ["start", "glide", "dunes", "thorns", "stream", "treasure1", "crabs", "flagway", "bigdune", "rest", "dunes2", "ramp", "boost", "stream2", "thorns2", "bigramp2", "crabs2", "dunes", "treasure3", "flagway", "bigdune", "thorns", "finish"]}}
 const HINTS := {"first_jump": "h_jump", "first_duck": "h_duck", "bigramp": "h_flip", "baskets": "h_sambal"}
 const PIECES := {
 	"start": {"k": [[500, 30], [500, 110], [400, 120]], "i": [["line", 700, 6]]},
@@ -29,4 +30,14 @@ const PIECES := {
 	"boost": {"k": [[500, 140], [600, 160], [500, 120]], "i": [["sambal", 250, 60], ["rock", 560], ["basket", 740], ["log", 930], ["basket", 1150], ["line", 1250, 6]]},
 	"treasure3": {"k": [[560, 240], [240, -110], [560, 280], [500, 100]], "i": [["line", 150, 6], ["chest", 1060, 370], ["arc", 1000, 5, 230], ["bar", 1640]]},
 	"mix2": {"k": [[400, 150], [260, -70], [420, 170], [400, 100], [400, 110]], "i": [["line", 120, 5], ["gap", 665, 220], ["arc", 780, 5, 150], ["goose", 1420]]},
+	"glide": {"k": [[600, 170], [600, 190], [500, 150]], "i": [["line", 150, 8], ["basket", 900], ["arc", 900, 5, 150], ["line", 1200, 6]]},
+	"dunes": {"k": [[420, 220], [300, -110], [460, 260], [300, -110], [460, 230], [300, 60]], "i": [["arc", 800, 6, 170], ["arc", 1570, 6, 170], ["rock", 2020]]},
+	"dunes2": {"k": [[460, 250], [280, -130], [520, 290], [280, -120], [460, 230], [200, 40]], "i": [["line", 60, 5], ["arc", 830, 7, 200], ["arc", 1640, 6, 180], ["heart", 2060, 60]]},
+	"thorns": {"k": [[500, 130], [600, 140], [900, 200]], "i": [["rock", 420], ["arc", 420, 5, 150], ["log", 1240], ["arc", 1240, 5, 150], ["line", 1580, 5]]},
+	"thorns2": {"k": [[500, 130], [600, 150], [700, 160]], "i": [["log", 400], ["rock", 920], ["arc", 920, 5, 150], ["bar", 1480], ["line", 1390, 4, 20]]},
+	"crabs": {"k": [[600, 140], [600, 120], [500, 130]], "i": [["goose", 480], ["arc", 460, 5, 150], ["goose", 1060], ["line", 1280, 5]]},
+	"crabs2": {"k": [[700, 160], [700, 140], [800, 170]], "i": [["goose", 640], ["goose", 1280], ["arc", 1260, 5, 150], ["goose", 1920]]},
+	"flagway": {"k": [[500, 110], [600, 140], [600, 130]], "i": [["bar", 520], ["line", 430, 4, 20], ["bar", 900], ["line", 810, 4, 20], ["basket", 1430], ["arc", 1430, 5, 150]]},
+	"bigdune": {"k": [[700, 330], [280, -120], [700, 340], [500, 90]], "i": [["line", 150, 8], ["gap", 990, 270], ["arc", 1200, 8, 260], ["line", 1700, 5]]},
+	"ramp": {"k": [[500, 110], [500, 120], [500, 90], [900, 170]], "i": [["line", 550, 6], ["mushroom", 1020], ["chest", 1330, 415], ["line", 1200, 2, 370], ["line", 1420, 3, 420], ["rock", 2160]]},
 	"finish": {"k": [[500, 130], [500, 70], [900, 0], [900, 0]], "i": [["line", 100, 12], ["gate", 1150]]}}

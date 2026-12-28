@@ -88,6 +88,7 @@ const T := {
 	"rides": ["SLIDE", "SELUNCUR"],
 	"rides_title": ["SELUNCUR NUSANTARA", "SELUNCUR NUSANTARA"],
 	"ride_teh": ["Tea Hills", "Kebun Teh"],
+	"ride_pasir": ["Sand Dunes", "Gumuk Pasir"],
 	"r_go": ["SLIDE!", "MELUNCUR!"],
 	"r_best": ["Best: %d points", "Terbaik: %d poin"],
 	"duck_b": ["DUCK", "TIARAP"],
