@@ -89,6 +89,7 @@ func _ready() -> void:
 	ok("arriving pays the rest, the treasures and the medal", Save.finish_ride("teh", 50, 3, 9000, 2) == 20 + 20 + 40)
 	ok("sliding again pays half and keeps the best", Save.finish_ride("teh", 50, 1, 4000, 1) == 25 and Save.ride("teh").best == 9000 and Save.ride("teh").medal == 2)
 	Save.load_game(); ok("the slide is still there after a restart", Save.ride("teh").best == 9000 and Save.ride("teh").treasures == 3 and Save.ride("teh").medal == 2)
+	Save.finish_ride("malam", 10, 7, 5000, 1); Save.load_game(); ok("so is the maze", Save.ride("malam").best == 5000 and Save.ride("malam").treasures == 7)
 	Save.data = Save.fresh()
 	Save.data.coins = 100
 	ok("an outfit costs coins", Save.buy_outfit("laut") and Save.data.coins == 20 and Save.data.wear == "laut")

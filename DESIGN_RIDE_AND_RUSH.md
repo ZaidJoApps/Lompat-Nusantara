@@ -25,7 +25,7 @@ GPT's rice terraces, coast and bamboo trail fit later; each needs one background
 
 **Performance risks:** long track (ground is cut in pieces, only visible ones are drawn), many coins (only those near are touched), no physics bodies at all.
 
-## B. MAZE RUSH (next, not started)
+## B. MAZE RUSH (Pasar Malam is built: 37 x 17 tiles, 5 villains, 17 hiding places)
 **One sentence:** Bimo sneaks through a night market, finds 3 things and reaches the gate while villains patrol.
 
 **The "gun":** a *pletokan*, the bamboo pop-gun Indonesian children make, that shoots wet paper balls. It makes a villain dizzy for 3 seconds, holds 5 shots, and is loud: others come to look. No real weapons: the game stays suitable for children.

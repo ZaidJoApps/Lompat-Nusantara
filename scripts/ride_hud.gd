@@ -12,22 +12,25 @@ var bar: Control
 var menu: VBoxContainer
 var touch: Control
 var ended := false
+var mark := ["ui/chest_open", "ui/chest"]      # picture of a treasure: found, not found
+var again_key := "r_again"
 var face: Texture2D = preload("res://assets/chars/bimo.png")
 
 func _ready() -> void:
 	layer = 10; process_mode = Node.PROCESS_MODE_ALWAYS
 	root = Control.new(); root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(root)
-	if Loc.touch(): touch = preload("res://scripts/ride_touch.gd").new(); root.add_child(touch)
+	if Loc.touch(): touch = make_touch(); root.add_child(touch)
 	top = HBoxContainer.new(); top.position = Vector2(20, 14); top.mouse_filter = Control.MOUSE_FILTER_IGNORE; top.add_theme_constant_override("separation", 6); root.add_child(top)
 	for i in 3: var h := UiKit.icon("ui/heart", 42); hearts.append(h); top.add_child(h)
 	var gap := Control.new(); gap.custom_minimum_size.x = 14; top.add_child(gap)
 	top.add_child(UiKit.icon("ui/coin", 42)); coins = UiKit.label("0", 28); coins.custom_minimum_size.x = 58; top.add_child(coins)
-	for i in 3: var c := UiKit.icon("ui/chest", 38); chests.append(c); top.add_child(c)
+	for i in 3: var c := UiKit.icon(mark[1], 38); chests.append(c); top.add_child(c)
 	score = UiKit.label("0", 40, Color("ffe27a"), 12); score.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); score.grow_horizontal = Control.GROW_DIRECTION_BOTH; score.offset_top = 6; root.add_child(score)
 	bar = Control.new(); bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); bar.mouse_filter = Control.MOUSE_FILTER_IGNORE; bar.draw.connect(_draw_bar); root.add_child(bar)
 	hint = UiKit.label("", 32, Color.WHITE, 12); hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); hint.grow_horizontal = Control.GROW_DIRECTION_BOTH; hint.offset_top = 104; hint.visible = false; root.add_child(hint)
 	var p := UiKit.button("II", "teal", toggle_pause, 28, 70); p.focus_mode = Control.FOCUS_NONE; p.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); p.offset_left = -92; p.offset_right = -18; p.offset_top = 14; p.offset_bottom = 78; root.add_child(p)
 	safe_area(); get_viewport().size_changed.connect(safe_area); refresh()
+func make_touch() -> Control: return preload("res://scripts/ride_touch.gd").new()
 func safe_area() -> void:
 	var win := Vector2(DisplayServer.window_get_size()); var safe := Rect2(DisplayServer.get_display_safe_area()); var wide := root.get_viewport_rect().size.x
 	if OS.has_feature("mobile") and win.x > 0: root.offset_left = maxf(0, safe.position.x) * wide / win.x; root.offset_right = -maxf(0, win.x - safe.end.x) * wide / win.x
@@ -84,9 +87,9 @@ func show_end() -> void:
 		if ride.medal < 3: line(v, Loc.t("r_next") % (ride.info.gold if ride.medal == 2 else ride.info.silver), 20, UiKit.CREAM)
 		var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 12); v.add_child(row)
 		row.add_child(UiKit.icon("ui/coin", 48)); row.add_child(UiKit.label("+%d" % ride.earned, 34))
-		for i in 3: var got: bool = ((ride.treasures >> i) & 1) == 1; var c := UiKit.icon("ui/chest_open" if got else "ui/chest", 56); c.modulate = Color.WHITE if got else Color(0.3, 0.2, 0.15, 0.7); row.add_child(c)
+		for i in 3: var got: bool = ((ride.treasures >> i) & 1) == 1; var c := UiKit.icon(mark[0] if got else mark[1], 56); c.modulate = Color.WHITE if got else Color(0.3, 0.2, 0.15, 0.7); row.add_child(c)
 	else: line(v, Loc.t("r_over_d"), 22, UiKit.CREAM)
-	fill(v, [["r_again", "yellow", again], ["map", "teal", func(): Game.show_rides()]])
+	fill(v, [[again_key, "yellow", again], ["map", "teal", func(): Game.show_rides()]])
 func line(v: Node, s: String, px: int, c: Color) -> void: var l := UiKit.label(s, px, c, 7); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 static func medal(n: int, px: float) -> Control:
 	var c := Control.new(); c.custom_minimum_size = Vector2(px, px); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

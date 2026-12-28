@@ -46,6 +46,14 @@ func play_ride(id: String) -> bool:
 		return r)
 	return true
 
+func play_maze(id: String) -> bool:
+	if not MazeData.MAZES.has(id): return false
+	_swap(func():
+		var m := preload("res://scripts/maze.gd").new()
+		m.ride = id
+		return m)
+	return true
+
 func _swap(make: Callable, fade := true) -> void:
 	if busy: return
 	busy = true

@@ -63,7 +63,7 @@ K=[[0,0,_,0,2,_,1,_],[0,0,_,0,3,_,2,1],[0,0,_,0,4,_,3,_],[5,4,3,2,1,_,_,_],[5,5,
 W1=[[4,_,2,4,5,_,7,_],[8,_,7,5,4,_,_,_],[5,_,4,2,1,_,2,4],[2,_,_,_,0,_,_,_],[4,_,2,4,5,_,7,8],[9,_,8,7,5,_,_,_],[4,5,4,2,1,2,0,_],[0,_,_,2,0,_,_,_]]
 G1=[[0,_,0,3,_,2,_,0],[1,_,1,4,_,3,1,_],[0,_,0,3,_,5,_,4],[3,_,1,_,0,_,_,_],[5,_,5,7,_,5,3,_],[4,_,4,6,_,4,2,_],[3,3,2,1,3,_,1,_],[0,_,0,_,0,_,_,_]]
 SONGS={"music_menu":(96,60,A+B,CA+CB,"menu"),"music_kampung":(124,60,A+B+A,CA+CB+CA,"kampung"),"music_pasar":(138,62,M2+B+M2,CB+CA+CB,"pasar"),
- "music_hutan":(100,57,H+[r for r in H[4:]+H[:4]],CA+CB,"hutan"),"music_pulau":(116,64,W1+B+W1,CB+CA+CB,"kampung"),"music_gunung":(142,55,G1+G1[4:]+G1[:4],CA+CB,"boss"),"music_seluncur":(156,62,B+W1+B,CB+CA+CB,"kampung"),"music_boss":(158,52,K+K,CA+CB,"boss")}
+ "music_hutan":(100,57,H+[r for r in H[4:]+H[:4]],CA+CB,"hutan"),"music_pulau":(116,64,W1+B+W1,CB+CA+CB,"kampung"),"music_gunung":(142,55,G1+G1[4:]+G1[:4],CA+CB,"boss"),"music_seluncur":(156,62,B+W1+B,CB+CA+CB,"kampung"),"music_malam":(108,55,K+H[:4]+W1[4:],CA+CB,"pasar"),"music_boss":(158,52,K+K,CA+CB,"boss")}
 def sweep(f0,f1,d,shape=1.): x=t(d); f=f0+(f1-f0)*(x/d)**shape; return np.sin(2*np.pi*np.cumsum(f)/SR)
 def seq(notes,step,fn,d): 
     o=np.zeros(int(SR*(step*len(notes)+d+.1)))
@@ -109,6 +109,9 @@ def sfx():
     x=t(9.); w=.35+.65*np.sin(np.pi*((x%4.)/4.))**2; r["amb_sea"]=loop(lp(noise(len(x)),9)*w,SR)
     x=t(9.); r["amb_volcano"]=loop(lp(lp(noise(len(x)),40),40)*(1+.4*np.sin(2*np.pi*x/4.))*3+.02*lp(noise(len(x)),3)*(rng.random(len(x))>.9995),SR)
     x=t(4.); r["amb_slide"]=loop((lp(noise(len(x)),4)-.7*lp(noise(len(x)),16))*(.8+.2*np.sin(2*np.pi*x*3.)),SR//2)
+    x=t(.14); r["pop"]=(sweep(900,240,.14,.5)*np.exp(-x*30)+.6*noise(len(x))*np.exp(-x*90))*.9
+    r["notice"]=seq([76,81],.09,lambda n:pluck(n,.25),.25); r["alarm"]=seq([79,85,79,85],.08,lambda n:metal(n,.3,1.4),.3)
+    x=t(2.6); r["gong"]=sum(a*np.sin(2*np.pi*98*m*x)*np.exp(-x*k) for m,a,k in((1,1,1.3),(1.51,.5,1.9),(2.03,.4,2.4),(2.9,.2,4)))*np.minimum(1,x*120)
     x=t(.16); r["shoo"]=sweep(300,520,.16)*np.sin(np.pi*x/.16)*.6
     return r
 def write(name,a,peak):

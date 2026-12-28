@@ -39,7 +39,7 @@ func load_game() -> void:
 	if d.get("rides") is Dictionary:
 		for id in d.rides:
 			var w = d.rides[id]
-			if w is Dictionary and RideData.RIDES.has(str(id)): data.rides[str(id)] = {"best": maxi(0, _num(w.get("best"), 0)), "medal": clampi(_num(w.get("medal"), 0), 0, 3), "treasures": clampi(_num(w.get("treasures"), 0), 0, 7), "paid": maxi(0, _num(w.get("paid"), 0))}
+			if w is Dictionary and (RideData.RIDES.has(str(id)) or MazeData.MAZES.has(str(id))): data.rides[str(id)] = {"best": maxi(0, _num(w.get("best"), 0)), "medal": clampi(_num(w.get("medal"), 0), 0, 3), "treasures": clampi(_num(w.get("treasures"), 0), 0, 7), "paid": maxi(0, _num(w.get("paid"), 0))}
 	if d.get("outfits") is Array:
 		for o in d.outfits: if o is String and Outfits.has(o) and not o in data.outfits: data.outfits.append(o)
 	if d.get("wear") is String and d.wear in data.outfits: data.wear = d.wear

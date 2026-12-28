@@ -54,6 +54,15 @@ func _ready() -> void:
 			await snap("sand_" + k, {"bigramp": 1.35, "finish": 1.6, "stream": 0.85}.get(k, 0.7))
 			for a in ["jump", "duck"]: Input.action_release(a)
 		await wait(1.6); await snap("sand_end", 0.5)
+	if want("maze"):
+		Game.show_rides(); await snap("ride_menu"); Game.play_maze("malam"); await wait(0.9); var m = Game.page
+		var t: Control = m.hud.make_touch(); m.hud.root.add_child(t); await snap("maze_start", 0.2)
+		var at := func(x: int, y: int, look: Vector2): m.bimo = MazeGrid.mid(Vector2i(x, y)); m.prev = m.bimo; m.look = look; m.cam.position = m.bimo; m.down = 0.0; m.tucked = false
+		m.safe = 99.0; at.call(11, 7, Vector2.RIGHT); m.villains[0].position = MazeGrid.mid(Vector2i(15, 7)); m.villains[0].face = PI; await snap("maze_guard", 0.3)
+		at.call(9, 4, Vector2.UP); m.villains[1].position = MazeGrid.mid(Vector2i(12, 4)); m.villains[1].path = []; m.villains[1].goal = Vector2i(13, 4); await snap("maze_thief", 0.3)
+		m.safe = 0.0; at.call(16, 15, Vector2.RIGHT); m.villains[2].position = MazeGrid.mid(Vector2i(19, 15)); m.villains[2].face = PI; m.villains[2].become("alarm"); await snap("maze_alarm", 0.25)
+		at.call(15, 12, Vector2.RIGHT); m.look = Vector2.RIGHT; m.villains[2].position = MazeGrid.mid(Vector2i(18, 12)); Input.action_press("special"); await wait(0.1); Input.action_release("special"); await snap("maze_pop", 0.05); await snap("maze_dizzy", 0.4)
+		m.safe = 9.0; at.call(15, 12, Vector2.RIGHT); m.treasures = 7; m.open_gate(); at.call(32, 1, Vector2.RIGHT); await snap("maze_gate", 0.5); at.call(34, 1, Vector2.RIGHT); await wait(2.0); await snap("maze_end", 0.4)
 	if want("boss"):
 		Game.play("hutan", 3); await wait(0.6)
 		var l = Game.page; l.player.place(l.at(149, 1) - Vector2(0, 3)); l.player.safe = 99.0

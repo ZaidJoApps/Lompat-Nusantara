@@ -6,8 +6,14 @@
 - Second ride, Gumuk Pasir (Sand Dunes): a painted wooden board, big dunes, crabs, thorn bushes, a wooden ramp up to a treasure.
 - Both rides have their own painted backgrounds and objects.
 
+## New game: Pasar Malam (night market maze)
+- Bimo sneaks through a night market, finds 3 map pieces and reaches the gate. 5 villains of 3 kinds patrol with a light cone: the watchman, the thief with good ears, the fast strong man.
+- They notice, run after him, search, and give up. 17 hiding places, a bamboo pop-gun with wet paper balls (makes them dizzy, but is loud), gongs to lure them away, loud puddles.
+- Seen from above. Thumb stick, HIDE and POP on phones. Bimo wears his chosen clothes; hats and premium skins are not shown here.
+- The button SLIDE on the map is now called GAMES.
+
 ## Size and speed
-- Pictures are stored more compactly: the game content went from 36 MB to 12.6 MB, both slides included, with no visible difference.
+- Pictures are stored more compactly: the game content went from 36 MB to 14.4 MB, both slides and the maze included, with no visible difference.
 
 ## Worlds and levels
 - Two premium worlds with four levels each. **Pulau Legenda:** Pantai Kelapa, Desa Nelayan, Terumbu Karang, Sarang Kepiting (boss: Giant Coconut Crab). **Gunung Membara:** Kaki Gunung, Gua Lava, Punggung Abu, Kawah Membara (boss: Lava Giant). 17 levels in all, 51 hidden treasures.

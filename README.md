@@ -25,8 +25,13 @@ fingers work together, and the layout follows the screen size and the camera cut
 In the slides the whole left half = duck, the whole right half = jump (keep holding in the air = flip).
 
 ## Slides
-WORLDS > SLIDE. `ride_data.gd` holds the tracks as pieces, `ride_track.gd` the hill, `ride_rider.gd` the movement, `ride.gd` the game,
+WORLDS > GAMES. `ride_data.gd` holds the tracks as pieces, `ride_track.gd` the hill, `ride_rider.gd` the movement, `ride.gd` the game,
 `ride_ground.gd` and `ride_backdrop.gd` the drawing, `ride_hud.gd`, `ride_touch.gd`, `ride_menu.gd` the screens. Design of the slides and the maze: `DESIGN_RIDE_AND_RUSH.md`.
+
+## Night market maze
+WORLDS > GAMES > Night Market. Arrows or WASD walk, Space hides, E pops the bamboo pop-gun; on a phone a thumb stick, HIDE and POP.
+`maze_data.gd` holds the map, `maze_grid.gd` walls, ways and sight, `maze_villain.gd` what a villain sees and does, `maze.gd` the game,
+`maze_ground.gd` the drawing, `maze_hud.gd` and `maze_touch.gd` the screen. A new maze is one more entry in `maze_data.gd`.
 
 ## Project structure
 | Folder | Content |
