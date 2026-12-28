@@ -7,9 +7,9 @@
 - Both rides have their own painted backgrounds and objects.
 
 ## New game: Pasar Malam (night market maze)
-- Bimo sneaks through a night market, finds 3 map pieces and reaches the gate. 5 villains of 3 kinds patrol with a light cone: the watchman, the thief with good ears, the fast strong man.
-- They notice, run after him, search, and give up. 17 hiding places, a bamboo pop-gun with wet paper balls (makes them dizzy, but is loud), gongs to lure them away, loud puddles.
-- Seen from above. Thumb stick, HIDE and POP on phones. Bimo wears his chosen clothes; hats and premium skins are not shown here.
+- Bimo sneaks through a night market, finds 3 map pieces and reaches the gate. 6 villains of 3 kinds patrol with a light cone: the watchman, the thief with good ears, the fast strong man.
+- They notice, run after him, search, and give up. 18 hiding places, a bamboo pop-gun with wet paper balls (makes them dizzy, but is loud), gongs to lure them away, loud puddles.
+- Seen from the side (first version was from above): four floors and roofs, ladders, stall roofs and gaps to jump. Jumping on a head makes a villain dizzy. Clothes, hats and premium skins are shown. The background still repeats; own buildings are requested.
 - The button SLIDE on the map is now called GAMES.
 
 ## Size and speed

@@ -30,9 +30,6 @@ def things():
     for n,q in zip(big,cut("r4_top_props*",4,3,40)):
         if n=="map": c=q[...,:3].astype(int); glow=((c[...,0]>225)&(c[...,2]>c[...,1]-40)&(c[...,0]-c[...,1]>45)); q=q.copy(); q[...,3]=np.where(dilate(glow,2)&(c[...,0]>200)&(c[...,0]-c[...,1]>25),0,q[...,3])
         save(resize(q,big[n]),f"maze/{n}.png")
-    f=np.asarray(Image.open(src("r4_top_floor*")).convert("RGB")).astype(np.float32); h,w=f.shape[:2]; m=110      # seam: fade the edge over the opposite one
-    k=np.linspace(0,1,m)[None,:,None]; g=f[:,:w-m].copy(); g[:,:m]=g[:,:m]*k+f[:,w-m:]*(1-k); k=np.linspace(0,1,m)[:,None,None]; o=g[:h-m].copy(); o[:m]=o[:m]*k+g[h-m:]*(1-k)
-    Image.fromarray(o.clip(0,255).astype(np.uint8)).resize((768,512),Image.LANCZOS).save(os.path.join(OUT,"maze/floor.png")); print("floor")
 def mask():
     a=np.asarray(Image.open(os.path.join(OUT,"maze/bimo.png"))).astype(np.float32); r,g,b,al=[a[...,i] for i in range(4)]; M=np.zeros(a.shape[:2]+(3,),np.uint8)
     red=(al>60)&(r>58)&(g<r*.46)&(b<r*.46); cream=(al>60)&(r>120)&(g>r*.76)&(b>r*.50)&(b<r*.90)

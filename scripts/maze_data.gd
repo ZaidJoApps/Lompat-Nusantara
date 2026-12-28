@@ -1,12 +1,14 @@
 class_name MazeData
-## The mazes as data. blocks = [x, y, width, height] in tiles: market platforms that are the walls. They never touch each
-## other, so every place has at least two ways. hides / gongs are tiles of a block. Routes are walked round and round.
+## The mazes as data, seen from the side. Units are tiles (64 px); a place is [x, floor], floor 0 = the street, the last
+## floor = the rooftops. floors = the pieces of every floor (gaps between them can be jumped), ladders [x, floor] go one
+## floor up. A stall has a roof to jump on. Villains walk round their route and use ladders, but cannot jump gaps.
 const MAZES := {
-	"malam": {"song": "malam", "size": Vector2i(37, 17), "silver": 5200, "gold": 6800, "time": 240, "start": Vector2i(1, 15), "gate": Vector2i(34, 1),
-		"blocks": [[2, 2, 3, 2], [6, 2, 2, 4], [9, 2, 4, 2], [14, 2, 2, 5], [17, 2, 2, 2], [20, 2, 3, 2], [2, 5, 3, 2], [9, 5, 4, 2], [17, 5, 2, 5], [20, 5, 3, 2], [2, 8, 2, 3], [5, 8, 3, 2], [9, 8, 2, 4],
-			[12, 8, 4, 2], [20, 8, 3, 2], [5, 11, 3, 1], [2, 12, 2, 3], [5, 13, 6, 2], [12, 11, 2, 4], [15, 11, 4, 1], [15, 13, 3, 2], [20, 11, 3, 1], [19, 13, 4, 2],
-			[24, 2, 2, 3], [27, 2, 4, 2], [32, 2, 3, 4], [27, 5, 4, 2], [24, 6, 2, 4], [32, 7, 3, 2], [27, 8, 2, 4], [30, 8, 1, 1], [30, 10, 2, 2], [33, 10, 2, 5], [24, 11, 2, 4], [27, 13, 5, 2]],
-		"pieces": [Vector2i(1, 1), Vector2i(19, 10), Vector2i(35, 15)],
-		"hides": {Vector2i(4, 3): "table", Vector2i(9, 5): "barrel", Vector2i(14, 6): "laundry", Vector2i(5, 11): "barrel", Vector2i(13, 11): "table", Vector2i(18, 9): "laundry", Vector2i(20, 9): "table", Vector2i(15, 14): "barrel", Vector2i(18, 2): "barrel", Vector2i(3, 12): "laundry", Vector2i(24, 4): "table", Vector2i(30, 5): "laundry", Vector2i(25, 9): "barrel", Vector2i(28, 11): "table", Vector2i(33, 10): "barrel", Vector2i(24, 14): "laundry", Vector2i(32, 5): "table"},
-		"gongs": [Vector2i(12, 9), Vector2i(7, 8), Vector2i(20, 5), Vector2i(30, 8), Vector2i(27, 13)], "puddles": [Vector2i(8, 7), Vector2i(16, 10), Vector2i(11, 13), Vector2i(26, 8), Vector2i(31, 4)], "tubes": [Vector2i(11, 4), Vector2i(23, 7), Vector2i(4, 11), Vector2i(29, 12)],
-		"villains": [{"kind": "guard", "route": [Vector2i(12, 7), Vector2i(19, 7), Vector2i(19, 12), Vector2i(11, 12)]}, {"kind": "thief", "route": [Vector2i(13, 4), Vector2i(8, 1), Vector2i(5, 4), Vector2i(8, 6)]}, {"kind": "chaser", "route": [Vector2i(23, 12), Vector2i(18, 15), Vector2i(14, 15), Vector2i(19, 10), Vector2i(23, 4)]}, {"kind": "thief", "route": [Vector2i(29, 4), Vector2i(26, 1), Vector2i(26, 10), Vector2i(31, 7)]}, {"kind": "guard", "route": [Vector2i(32, 12), Vector2i(26, 12), Vector2i(29, 7), Vector2i(35, 9)]}]}}
+	"malam": {"song": "malam", "wide": 62, "silver": 4800, "gold": 5600, "time": 240, "start": [2, 0], "gate": [59.8, 0],
+		"floors": [[[0, 62]], [[5, 19], [23, 37], [41, 58]], [[0, 12], [16, 30], [34, 47], [51, 62]], [[6, 21], [25, 39], [43, 56]], [[1, 10], [14, 26], [30, 42], [46, 61]]],
+		"ladders": [[8, 0], [17, 0], [26, 0], [35, 0], [44, 0], [55, 0], [10, 1], [18, 1], [28, 1], [36, 1], [43, 1], [54, 1], [7, 2], [20, 2], [27, 2], [37, 2], [45, 2], [53, 2], [9, 3], [15, 3], [36, 3], [48, 3], [55, 3]],
+		"stalls": [["fruit", 12, 0], ["satay", 23, 0], ["noodle", 40, 0], ["batik", 50, 0], ["batik", 14, 1], ["fruit", 31, 1], ["satay", 49.6, 1], ["noodle", 4, 2], ["satay", 23, 2], ["fruit", 41, 2], ["batik", 57, 2], ["fruit", 11.8, 3], ["noodle", 33, 3], ["satay", 50.6, 3]],
+		"crates": [[5, 0], [20, 0], [32, 0], [47.6, 0], [24.4, 1], [39, 2], [18.2, 3], [20, 4], [52, 4]],
+		"hides": [["barrel", 14.8, 0], ["table", 29.4, 0], ["laundry", 37.4, 0], ["barrel", 53, 0], ["laundry", 11.6, 1], ["barrel", 33.6, 1], ["table", 52.2, 1], ["barrel", 1.4, 2], ["table", 25.3, 2], ["barrel", 34.8, 2], ["laundry", 59.9, 2], ["barrel", 13.8, 3], ["laundry", 30.4, 3], ["table", 46.8, 3], ["laundry", 5, 4], ["barrel", 22.6, 4], ["table", 39.2, 4], ["laundry", 57.4, 4]],
+		"gongs": [[45.7, 0], [46.6, 1], [29.3, 2], [24.8, 4]], "puddles": [[10, 0], [28, 0], [42.2, 0], [44.4, 2]], "tubes": [[56.8, 1], [38.4, 3], [17.4, 4]],
+		"pieces": [[2.6, 4], [33, 3, 2.7], [59.8, 4]],
+		"villains": [["guard", [[48, 0], [21, 0]]], ["thief", [[36, 1], [25, 1], [18.5, 2], [29, 2]]], ["chaser", [[44, 3], [55, 3], [59.6, 4], [47, 4]]], ["thief", [[7, 3], [20, 3], [15.5, 4], [24, 4]]], ["guard", [[52, 1], [42, 1], [36, 2], [46, 2]]], ["guard", [[26, 3], [38, 3], [41, 4], [31, 4]]]]}}

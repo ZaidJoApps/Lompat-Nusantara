@@ -1,0 +1,60 @@
+extends Player
+## Bimo in the maze: runs and jumps as always, climbs ladders, drops through thin floors, and has the pop-gun instead of
+## the angklung. The maze pictures (climbing, shooting) are a second sprite; premium skins have no such pictures.
+const CLIMB := 230.0
+const HEADS := {4: [138, 89, 0], 5: [125, 76, 0], 6: [135, 80, 0], 7: [136, 81, 0], 14: [112, 74, 0], 15: [96, 72, 0], 16: [105, 76, 0], 19: [96, 73, 0]}      # the headband in the maze pictures
+var ladder := -1
+var drop := 0.0
+var climbed := 0.0
+var alt: Sprite2D
+var tube: Sprite2D
+func _ready() -> void:
+	super._ready(); collision_mask = 5; deep = INF
+	alt = Sprite2D.new(); alt.texture = load("res://assets/maze/bimo.png"); alt.hframes = 8; alt.vframes = 3; alt.offset.y = -116; alt.scale = Vector2.ONE * 0.5; alt.visible = false; add_child(alt)
+	alt.material = Outfits.material(Save.data.wear)
+	if alt.material != null: alt.material.set_shader_parameter("mask", load("res://assets/maze/bimo_mask.png"))
+	Outfits.put_on(alt, Save.data.hat)
+	tube = Sprite2D.new(); tube.texture = load("res://assets/maze/tube.png"); tube.scale = Vector2.ONE * 0.34; tube.visible = false; add_child(tube)
+func premium() -> bool: return Outfits.owns(Save.data.skin)
+func shake() -> void: if ladder < 0: level.shoot()
+
+func _physics_process(delta: float) -> void:
+	if level.tucked: velocity = Vector2.ZERO; prev_pos = position; return
+	drop = maxf(0.0, drop - delta); collision_mask = 1 if drop > 0.0 else 5
+	if mode == "play" and level.down <= 0.0:
+		if ladder >= 0: climb(delta); animate(delta); return
+		var up := Input.is_action_pressed("go_up"); var dn := Input.is_action_pressed("go_down")
+		if up or dn:
+			for i in level.map.ladders.size():
+				var l: Dictionary = level.map.ladders[i]
+				if absf(l.x - position.x) < 30.0 and ((up and position.y > l.high + 6.0 and position.y <= l.low + 4.0 and velocity.y > -250.0) or (dn and is_on_floor() and absf(position.y - l.high) < 5.0)): grab(i); return
+			if Input.is_action_just_pressed("go_down") and is_on_floor(): drop = 0.2
+	super._physics_process(delta)
+func grab(i: int) -> void: ladder = i; velocity = Vector2.ZERO; buffer = 0.0; coyote = 0.0; cut = false; Sfx.play("land")
+func climb(delta: float) -> void:
+	prev_y = position.y; prev_pos = position; var l: Dictionary = level.map.ladders[ladder]; var v := Input.get_axis("go_up", "go_down"); var side := Input.get_axis("left", "right")
+	position.x = move_toward(position.x, l.x, 240.0 * delta); position.y += signf(v) * CLIMB * delta if absf(v) > 0.3 else 0.0; climbed += absf(position.y - prev_y)
+	if Input.is_action_just_pressed("jump") and not Input.is_action_pressed("go_up"): ladder = -1; velocity.x = side * RUN; if side != 0.0: facing = signf(side)
+	if ladder < 0: jump(); return
+	if position.y <= l.high: position.y = l.high; ladder = -1
+	elif position.y >= l.low: position.y = l.low; ladder = -1
+	elif absf(side) > 0.6 and absf(v) < 0.3: ladder = -1; facing = signf(side)
+	was_floor = true; fall_speed = 0.0
+
+func animate(delta: float) -> void:
+	super.animate(delta); var f := -1; var flip := facing < 0.0
+	if ladder >= 0: f = 4 + int(climbed / 24.0) % 4; flip = false
+	elif level.pose > 0.0: f = 15 if level.pose > 0.2 else 14
+	elif level.happy > 0.0: f = 19
+	elif mode == "play" and is_on_floor() and absf(velocity.x) < 20.0 and level.shocked(): f = 16
+	tube.visible = false
+	if f >= 0 and premium():
+		if ladder >= 0: sprite.frame = 5; sprite.flip_h = int(climbed / 24.0) % 2 == 0; sprite.offset.x = -6.0 if sprite.flip_h else 6.0
+		elif f in [14, 15]: sprite.frame = 11; tube.visible = true; tube.position = Vector2(30 * facing, -52); tube.rotation = PI / 2 * facing
+		Outfits.fit(sprite); f = -1
+	alt.visible = f >= 0; sprite.visible = f < 0; alt.modulate = sprite.modulate
+	if f >= 0:
+		alt.frame = f; alt.flip_h = flip; var at: Array = HEADS.get(f, [136, 76, 0])
+		if alt.material != null: alt.material.set_shader_parameter("head", Vector2(at[0], at[1]))
+		var side := -1.0 if flip else 1.0
+		for s in alt.get_children(): s.position = alt.offset + Vector2((at[0] - 136) * side, at[1] - 128 + 5); s.rotation = deg_to_rad(at[2]) * side; s.flip_h = flip

@@ -29,9 +29,9 @@ WORLDS > GAMES. `ride_data.gd` holds the tracks as pieces, `ride_track.gd` the h
 `ride_ground.gd` and `ride_backdrop.gd` the drawing, `ride_hud.gd`, `ride_touch.gd`, `ride_menu.gd` the screens. Design of the slides and the maze: `DESIGN_RIDE_AND_RUSH.md`.
 
 ## Night market maze
-WORLDS > GAMES > Night Market. Arrows or WASD walk, Space hides, E pops the bamboo pop-gun; on a phone a thumb stick, HIDE and POP.
-`maze_data.gd` holds the map, `maze_grid.gd` walls, ways and sight, `maze_villain.gd` what a villain sees and does, `maze.gd` the game,
-`maze_ground.gd` the drawing, `maze_hud.gd` and `maze_touch.gd` the screen. A new maze is one more entry in `maze_data.gd`.
+WORLDS > GAMES > Night Market, seen from the side. Arrows or WASD run and climb ladders, Space jumps, Down hides (or drops through a thin floor), E pops the bamboo pop-gun; on a phone a thumb stick, JUMP, POP and HIDE.
+`maze_data.gd` holds the map, `maze_map.gd` floors, ladders, ways and sight, `maze_villain.gd` what a villain sees and does, `maze_player.gd` climbing, `maze.gd` the game,
+`maze_scene.gd` and `maze_sky.gd` the drawing, `maze_hud.gd` and `maze_touch.gd` the screen. New art for the buildings is requested (ART_PROMPTS_5.md).
 
 ## Project structure
 | Folder | Content |

@@ -14,8 +14,8 @@ func _process(_d: float) -> void:
 	if hint.visible: var k: String = ride.hint + ("_t" if Loc.touch() and Loc.T.has(ride.hint + "_t") else ""); hint.text = Loc.t(k)
 func _draw_bar() -> void:                                               # the arrow
 	if ride.over or ride.down > 0.0: return
-	var goal: Vector2 = MazeGrid.mid(ride.info.gate); var near := INF
-	for i in ride.items: if i.kind == "map" and i.node.visible and ride.bimo.distance_to(MazeGrid.mid(i.tile)) < near: goal = MazeGrid.mid(i.tile); near = ride.bimo.distance_to(goal)
+	var goal: Vector2 = ride.gate_at + Vector2(0, -60); var near := INF
+	for i in ride.items: if i.kind == "map" and i.node.visible and ride.bimo.distance_to(i.pos) < near: goal = i.pos; near = ride.bimo.distance_to(goal)
 	var at: Vector2 = ride.get_viewport().get_canvas_transform() * goal; var r := Rect2(Vector2(70, 150), bar.size - Vector2(140, 330))
 	if r.grow(40).has_point(at): return
 	var m := bar.size / 2; var d := (at - m).normalized(); var k := minf(r.size.x / 2 / maxf(absf(d.x), 0.001), r.size.y / 2 / maxf(absf(d.y), 0.001)); var p := r.get_center() + d * k; var n := d.orthogonal(); var beat := 1.0 + sin(ride.clock * 5.0) * 0.08

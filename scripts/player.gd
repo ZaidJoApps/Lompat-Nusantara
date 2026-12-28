@@ -20,6 +20,7 @@ const SHAKE_COOLDOWN := 5.0
 const HALF_W := 20.0
 const TALL := 92.0
 var level: Node
+var deep := 860.0              # below this he fell into a pit
 var facing := 1.0
 var hearts := 3
 var coyote := 0.0
@@ -105,7 +106,7 @@ func _physics_process(delta: float) -> void:
 	else: stand = 0.0
 	was_floor = is_on_floor()
 	position.x = clampf(position.x, 24, level.width - 24)
-	if mode == "play" and position.y > 860.0: level.fell()
+	if mode == "play" and position.y > deep: level.fell()
 	animate(delta)
 
 func jump() -> void:
