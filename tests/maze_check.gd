@@ -7,8 +7,10 @@ func ok(what: String, good: bool) -> void:
 	print("  ok   " if good else "  FAIL ", what)
 func _ready() -> void:
 	Save.enabled = false; Game.host = self
-	for id in MazeData.MAZES:
-		places(id); await rules(id)
+	for id in ["candi" if name == "Candi" else "malam"]:
+		places(id)
+		if id == "candi": await temple_rules(id)
+		else: await rules(id)
 		for skill in [1, 2]: await bot(id, skill)
 	print("MAZE CHECK: ", bad, " failures"); Game.quit(bad)
 func places(id: String) -> void:
@@ -17,8 +19,9 @@ func places(id: String) -> void:
 		var a: Dictionary = m.segs[m.seg_at(Vector2(l.x, l.low))]; var b: Dictionary = m.segs[m.seg_at(Vector2(l.x, l.high))]
 		ok("ladder at %d goes from floor to floor (%d high)" % [l.x, l.low - l.high], a.y == l.low and b.y == l.high and l.low - l.high > 200 and l.x > a.a + 25 and l.x < a.b - 25 and l.x > b.a + 25 and l.x < b.b - 25)
 	for i in m.segs.size():
-		var s: Dictionary = m.segs[i]; if s.y == MazeMap.BASE: continue
+		var s: Dictionary = m.segs[i]; if s.y == MazeMap.BASE and not m.rows: continue
 		var ways: int = m.on[i].size(); for q in m.segs: if q != s and absf(q.y - s.y) < 130.0 and (absf(q.a - s.b) < 200.0 or absf(s.a - q.b) < 200.0): ways += 1       # a gap to jump over
+		if m.rows: for x in [s.a, s.b]: if not m.walls.any(func(w): return w.end.y == s.y and (w.position.x == x or w.end.x == x)): ways += 1       # a hole to fall through
 		ok("floor %d..%d at height %d: %d ways" % [s.a, s.b, MazeMap.BASE - s.y, ways], ways >= 2 and not m.way(start, Vector2((s.a + s.b) / 2, s.y)).is_empty())
 	var things: Array = []                                             # [place, half width, name]
 	for l in m.ladders: things.append([Vector2(l.x, l.low), 26, "ladder"]); things.append([Vector2(l.x, l.high), 26, "ladder"])
@@ -69,6 +72,30 @@ func rules(id: String) -> void:
 	await set_up.call(2340, 0, 3050, 0, 1.0); p.facing = 1.0; await tap("special"); await steps(20); ok("a gong calls from far away", v.state == "search")
 	await set_up.call(6235, 0, 3000, 0, -1.0); await steps(5); ok("the gate stays shut without the map", not m.over)
 	await set_up.call(1590, 3, 3000, 0, 1.0); await steps(20); ok("the map piece on the scaffolding can be taken", m.found() == 1)
+func temple_rules(id: String) -> void:
+	var m = await open(id); var v = m.villains[0]; var p = m.player; var A := func(x: float, f: int) -> Vector2: return m.map.at([x, f])
+	var t: Control = m.hud.make_touch(); m.hud.root.add_child(t); await steps(3)
+	var look: Transform2D = m.get_viewport().get_canvas_transform(); var screen: Rect2 = m.get_viewport_rect()
+	for s in m.map.segs:
+		var r := Rect2(look * Vector2(s.a, s.y - 208), Vector2.ZERO).expand(look * Vector2(s.b, s.y)); ok("room %d..%d is on the screen, under the top line and beside the buttons" % [s.a, s.b], screen.encloses(r) and r.position.y > 66.0)
+		var q: Dictionary = t.spots(); q["stick"] = [Vector2(150, t.size.y - 140), 88.0]
+		for k in q: var c: Vector2 = q[k][0]; var near := c.clamp(r.position, r.end); ok("button %s lies on rock" % k, near.distance_to(c) > q[k][1] - 7.0)
+	t.queue_free(); for q in m.villains: if q != v: q.queue_free()
+	m.villains = [v]
+	var set_up := func(bx: float, bf: int, vx: float, vf: int, dir: float):
+		v.become("calm"); v.notice = 0.0; v.position = A.call(vx, vf); v.route = [v.position, v.position]; v.goal_at = 0; v.path = []; v.time = -99.0; v.face = dir; v.ladder = -1; v.sees = false
+		m.hearts = 3; m.down = 0.0; m.safe = 0.0; m.tucked = false; m.hide_known = false; p.visible = true; p.ladder = -1; p.set_mode("play"); p.place(A.call(bx, bf)); await steps(2)
+	await set_up.call(300, 4, 3000, 0, 1.0); m.villains = []; await tap("go_up", 90); ok("he climbs through the thick floor", absf(p.position.y - A.call(300, 5).y) < 3.0 and p.ladder < 0)
+	await tap("go_down", 90); await steps(5); ok("and down again", absf(p.position.y - A.call(300, 4).y) < 3.0)
+	p.place(A.call(300, 5)); await steps(2); await tap("go_down", 12); await tap("right", 20); await steps(20); ok("nobody gets stuck inside a floor", p.ladder >= 0 and absf(p.position.x - 300.0) < 3.0); await tap("go_down", 90)
+	p.place(A.call(480, 4)); await tap("right", 60); ok("a wall stops him", p.position.x < 536.0); await tap("jump", 30); await steps(40); ok("he cannot jump to the next floor", absf(p.position.y - A.call(480, 4).y) < 3.0)
+	p.place(A.call(1800, 3)); await tap("right", 40); await steps(50); ok("he falls through the hole", absf(p.position.y - A.call(1900, 2).y) < 3.0)
+	p.place(A.call(2120, 5)); await tap("left", 40); await steps(50); ok("and through the other one", absf(p.position.y - A.call(1980, 4).y) < 3.0)
+	m.villains = [v]; await set_up.call(500, 4, 700, 4, -1.0); await steps(60); ok("nobody sees through a wall", v.state == "calm")
+	await set_up.call(640, 4, 700, 3, -1.0); await steps(60); ok("nor through a floor", v.state == "calm")
+	await set_up.call(1000, 4, 1350, 4, -1.0); await steps(60); ok("in one room he sees Bimo", v.state == "alarm")
+	await set_up.call(870, 4, 1300, 4, 1.0); await tap("go_down"); ok("Bimo hides in a bush", m.tucked)
+	await set_up.call(2900, 5, 1300, 0, 1.0); await steps(5); ok("the gate stays shut without the map", not m.over)
 func bimo_home(m) -> bool: return m.bimo.distance_to(m.map.at(m.info.start)) < 5.0
 
 ## 1 = hides and shoots, 2 = never looks out for villains
@@ -80,7 +107,7 @@ func bot(id: String, skill: int) -> void:
 		if m.hearts < old: log += " %.0fs (%d, %d high)" % [m.time, lost.x, MazeMap.BASE - lost.y]
 		old = m.hearts; if m.down <= 0.0: lost = here
 		var near = null
-		for v in m.villains: if v.state != "dizzy" and absf(v.position.y - here.y) < 120.0 and absf(v.position.x - here.x) < 620.0 and (near == null or absf(v.position.x - here.x) < absf(near.position.x - here.x)): near = v
+		for v in m.villains: if v.state != "dizzy" and absf(v.position.y - here.y) < 120.0 and absf(v.position.x - here.x) < 620.0 and (not m.map.rows or p.ladder >= 0 or m.map.clear(here + Vector2(0, -50), v.position + Vector2(0, -50))) and (near == null or absf(v.position.x - here.x) < absf(near.position.x - here.x)): near = v
 		if m.tucked:
 			hid += 1.0 / 60.0; if (hid > 0.8 and (near == null or signf(near.position.x - here.x) == near.face and absf(near.position.x - here.x) > 190.0)) or hid > 15.0: keys["hide"] = true; calm = 2.5
 			press(keys); continue
@@ -107,9 +134,10 @@ func bot(id: String, skill: int) -> void:
 			var to: Vector2 = way[0]; var up: bool = absf(to.y - here.y) > 8.0 and p.is_on_floor() or p.ladder >= 0
 			if up and (p.ladder >= 0 or absf(to.x - here.x) < 9.0): keys["go_up" if to.y < here.y else "go_down"] = true
 			elif absf(to.x - here.x) > 5.0: keys["right" if to.x > here.x else "left"] = true
+			if m.map.rows and skill < 2 and keys.has("go_down") and p.ladder < 0 and wait < 8.0 and m.villains.any(func(v): return v.state != "dizzy" and absf(v.position.y - to.y) < 9.0 and absf(v.position.x - to.x) < 420.0 and signf(to.x - v.position.x) == v.face): keys = {}; wait += 1.0 / 60.0       # all is in view: he waits above until the villain turns
 			for c in m.map.crates: if absf(c.end.y - here.y) < 8.0 and signf(to.x - here.x) == signf(c.get_center().x - here.x) and absf(c.get_center().x - here.x) < 105.0 and p.ladder < 0: jump = 16
 		if goal.y < here.y - 60.0 and goal.y > here.y - 220.0 and absf(goal.x - here.x) < 30.0 and p.ladder < 0 and p.is_on_floor(): jump = 24
-		if skill < 2 and near != null and p.ladder >= 0 and near.state != "alarm" and absf(near.position.x - here.x) < 380.0 and signf(here.x - near.position.x) == near.face and m.map.ladders[p.ladder].high + 130.0 < here.y and wait < 6.0: wait += 1.0 / 60.0; keys = {}     # lets him pass above
+		if skill < 2 and near != null and p.ladder >= 0 and not (m.map.rows and way.size() > 0 and way[0].y > here.y) and near.state != "alarm" and absf(near.position.x - here.x) < 380.0 and signf(here.x - near.position.x) == near.face and m.map.ladders[p.ladder].high + 130.0 < here.y and wait < 6.0: wait += 1.0 / 60.0; keys = {}     # lets him pass above
 		else: wait = maxf(0.0, wait - 0.005)
 		if jump > 0: keys["jump"] = true
 		press(keys)

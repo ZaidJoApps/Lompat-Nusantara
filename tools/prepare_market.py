@@ -3,7 +3,8 @@ Buildings keep their picture size and place, because maze_data.gd holds floors m
 from prepare_art import *
 def halo(q):
     """The painted glow of lanterns on magenta became pink: such soft pixels at the edge of the figure go."""
-    c=q[...,:3].astype(int); r,g,b,a=c[...,0],c[...,1],c[...,2],q[...,3]; pink=(a>0)&(r>150)&(b>g+18)&(r>g+45); out=dilate(a<8,14); o=q.copy(); o[...,3]=np.where(pink&out,0,a); return o
+    c=q[...,:3].astype(int); r,g,b,a=c[...,0],c[...,1],c[...,2],q[...,3]; pink=(a>0)&(r>150)&(b>g+18)&(r>g+45); out=dilate(a<8,14); o=q.copy(); o[...,3]=np.where(pink&out,0,a)
+    rim=dilate(o[...,3]<250,3); R,G,B=(o[...,i].astype(int) for i in range(3)); o[...,2]=np.where(rim,np.minimum(B,G*.86),B); o[...,0]=np.where(rim&(R<120),np.minimum(R,G*1.45+6),R); return o      # wood has no pink in its outline
 def trim(q):
     ys,xs=np.where(q[...,3]>40); return q[ys.min():ys.max()+1,xs.min():xs.max()+1]
 def tree():

@@ -30,7 +30,7 @@ var sign: Node2D
 
 func _ready() -> void:
 	sprite = Sprite2D.new(); sprite.texture = load("res://assets/maze/%s.png" % kind); sprite.hframes = 8; sprite.vframes = 2; sprite.offset.y = -116; sprite.scale = Vector2.ONE * 0.5; add_child(sprite)
-	sign = Node2D.new(); sign.z_index = 30; sign.draw.connect(_draw_sign); add_child(sign)
+	sign = Node2D.new(); sign.z_index = 30; sign.draw.connect(_draw_sign); add_child(sign); if map.rows: sign.scale = Vector2.ONE * 1.7; sign.position.y = 70
 	cone = Node2D.new(); cone.position = EYE; cone.z_index = -1; cone.draw.connect(_draw_cone); add_child(cone); home()
 func home() -> void:
 	position = route[0]; state = "calm"; time = 0.0; goal_at = 1; notice = 0.0; sees = false; ladder = -1; go(route[1]); if not path.is_empty(): face = signf(path[0].x - position.x)
@@ -120,7 +120,7 @@ func _process(_d: float) -> void:
 	sign.queue_redraw()
 func _draw_cone() -> void:
 	var c: Color = {"calm": Color(1, 0.90, 0.48), "look": Color(1, 0.78, 0.2), "search": Color(1, 0.78, 0.2), "alarm": Color(1, 0.25, 0.15)}[state]
-	var eye := position + EYE; var floors := map.segs.filter(func(s): return s.y > eye.y - 200.0 and s.y < eye.y + 260.0 and s.b > eye.x - FAR and s.a < eye.x + FAR); var boxes := map.crates.filter(func(b): return absf(b.end.y - position.y) < 4.0 and absf(b.position.x - eye.x) < FAR + 70.0)
+	var eye := position + EYE; var floors := map.segs.filter(func(s): return s.y > eye.y - 200.0 and s.y < eye.y + 260.0 and s.b > eye.x - FAR and s.a < eye.x + FAR); var boxes := map.boxes.filter(func(b): return absf(b.end.y - position.y) < 4.0 and b.position.x < eye.x + FAR and b.end.x > eye.x - FAR)
 	var p := PackedVector2Array([Vector2(face * 14, 0)]); var k := PackedColorArray([Color(c, 0.60)])
 	for i in 15: var d := Vector2.from_angle(TILT - WIDE + WIDE * 2.0 * i / 14.0); d.x *= face; var r := map.ray(eye, d, FAR, floors, boxes); p.append(d * r); k.append(Color(c, lerpf(0.60, 0.06, r / FAR)))
 	var n := PackedInt32Array(); for i in range(1, 15): n.append_array([0, i, i + 1])

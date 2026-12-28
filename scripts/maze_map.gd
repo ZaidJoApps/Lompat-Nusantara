@@ -6,15 +6,27 @@ const BASE := 1600.0                 # y of the street
 var segs: Array = []                 # {a, b, y}
 var ladders: Array = []              # {x, low, high, kind}
 var crates: Array = []               # Rect2
+var walls: Array = []                # Rect2: they stop feet, light and paper balls
+var boxes: Array = []                # crates and walls
+const ROW := 240.0                   # a maze of rows: floor to floor
+var rows := false
 var houses: Array = []               # {name, at, scale}
 var star := AStar2D.new()
 var on := {}                         # segment -> points of the ways on it
 func at(p: Array) -> Vector2:
+	if rows: return Vector2(p[0], BASE - p[1] * ROW)
 	var ys: Array = []
 	for s in segs: if p[0] >= s.a and p[0] <= s.b and not s.y in ys: ys.append(s.y)
 	ys.sort(); return Vector2(p[0], ys[clampi(ys.size() - 1 - int(p[1]), 0, ys.size() - 1)])
 func _init(info: Dictionary) -> void:
-	segs.append({"a": 0.0, "b": float(info.wide), "y": BASE})
+	rows = info.has("rows")
+	if rows:
+		for i in info.rows.size():
+			var y: float = BASE - i * ROW; var row: Array = info.rows[i]
+			for s in row: segs.append({"a": float(s[0]), "b": float(s[1]), "y": y})
+			walls.append(Rect2(-900, y - ROW, 900 + row[0][0], ROW)); walls.append(Rect2(row[-1][1], y - ROW, 4000 - row[-1][1], ROW))
+		for w in info.walls: walls.append(Rect2(w[1], BASE - (w[0] + 1) * ROW, 48, ROW))
+	else: segs.append({"a": 0.0, "b": float(info.wide), "y": BASE})
 	for b in info.buildings:
 		var h: Dictionary = MazeData.HOUSE[b[0]]; var first: Array = h.floors[1 if b[0] == "tea" else 0]; var k := Vector2(MazeData.SCALE, LOW / (h.base - first[2])); houses.append({"name": b[0], "at": Vector2(b[1], BASE - h.base * k.y), "scale": k})
 		for f in h.floors:
@@ -34,6 +46,7 @@ func _init(info: Dictionary) -> void:
 			for k in on[s]: star.connect_points(i + j, k)
 			on[s].append(i + j)
 	for c in info.crates: var p := at(c); crates.append(Rect2(p.x - T / 2, p.y - T, T, T))
+	boxes = crates + walls
 func seg_at(p: Vector2) -> int:                                         # the floor under this point
 	var best := 0; var y := INF
 	for i in segs.size(): var s: Dictionary = segs[i]; if s.y >= p.y - 14.0 and s.y < y and p.x > s.a - 26.0 and p.x < s.b + 26.0: y = s.y; best = i
@@ -54,4 +67,4 @@ func ray(p: Vector2, d: Vector2, far: float, floors: Array, boxes: Array) -> flo
 		var t: float = ((b.position.x if d.x > 0.0 else b.end.x) - p.x) / d.x; var y := p.y + d.y * t
 		if t > 0.0 and t < far and y > b.position.y and y < b.end.y: far = t
 	return far
-func clear(a: Vector2, b: Vector2) -> bool: var d := a.distance_to(b); return d < 1.0 or ray(a, (b - a) / d, d, segs, crates) >= d
+func clear(a: Vector2, b: Vector2) -> bool: var d := a.distance_to(b); return d < 1.0 or ray(a, (b - a) / d, d, segs, boxes) >= d

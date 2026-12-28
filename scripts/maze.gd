@@ -54,22 +54,29 @@ var hint_time := 0.0
 
 func _ready() -> void:
 	info = MazeData.MAZES[ride]; map = MazeMap.new(info); width = float(info.wide)
-	sky = preload("res://scripts/maze_sky.gd").new(); add_child(sky)
-	var night := CanvasModulate.new(); night.color = Color(0.80, 0.78, 0.94); add_child(night)
-	var scene := preload("res://scripts/maze_scene.gd").new(); scene.map = map; scene.info = info; scene.z_index = -5; add_child(scene)
+	if not map.rows: sky = preload("res://scripts/maze_sky.gd").new(); add_child(sky)
+	var night := CanvasModulate.new(); night.color = Color(0.95, 0.94, 0.98) if map.rows else Color(0.80, 0.78, 0.94); add_child(night)
+	var scene: Node2D = preload("res://scripts/maze_temple.gd").new() if map.rows else preload("res://scripts/maze_scene.gd").new(); scene.map = map; scene.info = info; scene.z_index = -5; add_child(scene)
 	build_solid(); furnish()
 	for v in info.villains: var n := preload("res://scripts/maze_villain.gd").new(); n.kind = v[0]; n.route = v[1].map(map.at); n.maze = self; n.map = map; n.z_index = 1; add_child(n); villains.append(n)
 	player = preload("res://scripts/maze_player.gd").new(); player.level = self; player.position = map.at(info.start); player.z_index = 2; add_child(player)
 	eyes = Node2D.new(); eyes.z_index = 3; eyes.draw.connect(_draw_eyes); add_child(eyes)
 	fx = preload("res://scripts/fx.gd").new(); add_child(fx)
-	cam = Camera2D.new(); cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; cam.process_callback = Camera2D.CAMERA2D_PROCESS_IDLE; cam.limit_left = 0; cam.limit_right = int(width); cam.limit_bottom = int(MazeMap.BASE) + 170; add_child(cam); cam.make_current()
+	cam = Camera2D.new(); cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; cam.process_callback = Camera2D.CAMERA2D_PROCESS_IDLE; add_child(cam); cam.make_current()
+	if map.rows: whole(); get_viewport().size_changed.connect(whole); var halo := glow(Vector2(0, -52), 130, 0.42); halo.reparent(player, false); halo.z_index = -1      # he is small: a light walks with him
+	else: cam.limit_left = 0; cam.limit_right = int(width); cam.limit_bottom = int(MazeMap.BASE) + 170
 	put_home(); hud = preload("res://scripts/maze_hud.gd").new(); hud.ride = self; add_child(hud); Sfx.song(info.song); say("m_h1", 6.0)
 
+const VIEW := Rect2(0, -20, 3048, 1720)      # a maze of rows is shown whole, on every screen
+func whole() -> void: var v := get_viewport_rect().size; cam.zoom = Vector2.ONE * minf(v.x / VIEW.size.x, v.y / VIEW.size.y); cam.position = VIEW.get_center()
 func block(r: Rect2, thin := false) -> void:
 	var b := StaticBody2D.new(); b.collision_layer = 4 if thin else 1; b.collision_mask = 0; var c := CollisionShape2D.new(); var q := RectangleShape2D.new(); q.size = r.size; c.shape = q; c.position = r.get_center(); c.one_way_collision = thin; c.one_way_collision_margin = 6.0; b.add_child(c); add_child(b)
 func build_solid() -> void:
+	for w in map.walls: block(w)
+	if map.rows: block(Rect2(-900, 100, 5000, 60))
 	for s in map.segs:
-		if s.y == MazeMap.BASE: block(Rect2(s.a - 200, s.y, s.b - s.a + 400, 300))
+		if map.rows: block(Rect2(s.a, s.y, s.b - s.a, 32))
+		elif s.y == MazeMap.BASE: block(Rect2(s.a - 200, s.y, s.b - s.a + 400, 300))
 		else: block(Rect2(s.a, s.y, s.b - s.a, 16), true)
 	for c in map.crates: block(c); pic("world/crate", Vector2(c.get_center().x, c.end.y + 1), c.size.x / 161.0)
 func pic(n: String, at: Vector2, k := 0.5, z := 0) -> Sprite2D:            # stands with its lower edge at `at`
@@ -79,7 +86,10 @@ func glow(at: Vector2, px: float, a := 0.55) -> Sprite2D:
 		var g := GradientTexture2D.new(); g.width = 128; g.height = 128; g.fill = GradientTexture2D.FILL_RADIAL; g.fill_from = Vector2(0.5, 0.5); g.fill_to = Vector2(1.0, 0.5); var c := Gradient.new(); c.set_color(0, Color(1, 0.80, 0.46, 1)); c.set_color(1, Color(1, 0.62, 0.28, 0)); g.gradient = c; glow_tex = g
 	var s := Sprite2D.new(); s.texture = glow_tex; s.scale = Vector2.ONE * px / 64.0; s.position = at; s.modulate.a = a; var m := CanvasItemMaterial.new(); m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; s.material = m; s.z_index = 3; add_child(s); return s
 
-func thing(n: String, p: Array, z: int) -> Sprite2D: return pic("maze/" + n, map.at(p) + Vector2(0, 5), 0.625, z)      # these pictures are 1.6 times as big as shown
+const TALL := {"world/jar": 116.0, "world/bush": 112.0, "world/hibiscus": 112.0}
+func thing(n: String, p: Array, z: int) -> Sprite2D:
+	if TALL.has(n): var s := pic(n, map.at(p) + Vector2(0, 5), 1.0, z); s.scale = Vector2.ONE * TALL[n] / s.texture.get_height(); return s
+	return pic("maze/" + n, map.at(p) + Vector2(0, 5), 0.625, z)      # these pictures are 1.6 times as big as shown
 func furnish() -> void:
 	var busy: Array = []                                                # [x, y, half width]: no coins there
 	for h in map.houses: for l in MazeData.HOUSE[h.name].lamps: glow(h.at + Vector2(l[0], l[1]) * h.scale, 130, 0.30)
@@ -91,24 +101,27 @@ func furnish() -> void:
 	for q in info.stalls:
 		var p := map.at([q[1], q[2]]); thing(q[0], [q[1], q[2]], -1); block(Rect2(p.x - 74, p.y - ROOF[q[0]], 148, 12), true); glow(p + Vector2(0, -96), 120, 0.25); busy.append([p.x, p.y, 110.0])
 		for i in 3: item("coin", p + Vector2(i * 46 - 46, -ROOF[q[0]] - 34), 0)
-	for h in info.hides: var s := thing(h[0], [h[1], h[2]], 0); hides.append({"pos": map.at([h[1], h[2]]), "node": s, "scale": 0.625}); busy.append([h[1], s.position.y - 5, 70.0])
+	for h in info.hides: var s := thing(h[0], [h[1], h[2]], 0); hides.append({"pos": map.at([h[1], h[2]]), "node": s, "scale": s.scale.x}); busy.append([h[1], s.position.y - 5, 70.0])
 	for g in info.gongs: gongs.append(thing("gong", g, -1)); busy.append([g[0], gongs[-1].position.y - 5, 60.0])
 	for p in info.puddles: puddles.append(map.at(p)); pic("maze/puddle", map.at(p) + Vector2(0, 13), 0.34, 1)
-	thing("cat", [560, 2], -1); thing("cat", [4640, 1], -1)
+	for c in info.cats: thing("cat", c, -1)
+	for d in info.get("deco", []): var s := pic("world/" + d[0], map.at([d[1], d[2]]) + Vector2(0, 6), 1.0, -3); s.scale = Vector2.ONE * d[3] / s.texture.get_height(); s.modulate = Color(0.55, 0.60, 0.60) if d[0] == "guardian" else Color(0.74, 0.77, 0.77); if d[0] == "crystals": glow(s.position + Vector2(0, -40), 100, 0.3)
+	for d in info.get("drips", []): var s := pic("world/stalactite", map.at([d[0], d[1]]) + Vector2(0, -(150 if d[1] < 5 else 180)), 0.26, -3); s.modulate = Color(0.8, 0.82, 0.8)
+	for d in info.get("torches", []): var s := pic("world/torch", map.at(d) + Vector2(0, 5), 0.46, -2); glow(s.position + Vector2(0, -118), 190, 0.42)
 	for c in map.crates: busy.append([c.get_center().x, c.end.y, 70.0])
 	for s in map.segs:                                                   # coins in groups of three on every floor
 		var x: float = s.a + 90.0; var n := 0
 		while x < s.b - 60.0:
 			if n % 6 < 3 and not busy.any(func(q): return absf(q[1] - s.y) < 8.0 and absf(q[0] - x) < q[2]): item("coin", Vector2(x, s.y - 44), 0)
 			x += 58.0; n += 1
-	for g in info.lines: for q in 3: item("coin", Vector2(lerpf(g[0], g[1], 0.3 + q * 0.2), MazeMap.BASE - (288 if g[2] < 710 or g[2] == 720 else 590) - 100 - (30 if q == 1 else 0)), 0)
+	for g in info.lines: for q in 3: item("coin", Vector2(lerpf(g[0], g[1], 0.3 + q * 0.2), MazeMap.BASE - (288 if g[2] < 710 else 590) - 100 - (30 if q == 1 else 0)), 0)
 	gate_at = map.at(info.gate); gate = pic("maze/gate", gate_at + Vector2(0, 5), 0.62, -1); glow(gate_at + Vector2(0, -90), 190, 0.35)
 	for k in info.pieces.size(): item("map", map.at(info.pieces[k]) + Vector2(0, -10), k)
 	for p in info.tubes: item("tube", map.at(p) + Vector2(0, -8), 0)
 func item(kind: String, at: Vector2, n: int) -> void:
 	var s: Sprite2D; var g: Sprite2D = null
 	if kind == "coin": s = Sprite2D.new(); s.texture = load("res://assets/ui/coin.png"); s.scale = Vector2.ONE * 0.32; s.position = at; add_child(s)
-	else: s = pic("maze/" + kind, at, 0.5 if kind == "tube" else 0.62); g = glow(at + Vector2(0, -30), 60 if kind == "tube" else 95, 0.4 if kind == "tube" else 0.5)
+	else: s = pic("maze/" + kind, at, 0.5 if kind == "tube" else 0.62); g = glow(at + Vector2(0, -30), 60 if kind == "tube" else 95, (0.4 if kind == "tube" else 0.5) * (0.45 if map.rows else 1.0))
 	s.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; items.append({"kind": kind, "pos": at + (Vector2.ZERO if kind == "coin" else Vector2(0, -34)), "node": s, "n": n, "glow": g})
 
 func put_home() -> void:
@@ -188,7 +201,7 @@ static func ball_tex() -> Texture2D:
 	return _ball
 func fly(delta: float) -> void:
 	for b in balls:
-		var s: Vector2 = b[1] * 760.0 * delta; var hit := map.ray(b[0].position, b[1], s.length(), map.segs, map.crates) < s.length(); b[0].position += s; b[0].rotation += delta * 14.0; b[2] -= s.length(); var at: Vector2 = b[0].position
+		var s: Vector2 = b[1] * 760.0 * delta; var hit := map.ray(b[0].position, b[1], s.length(), map.segs, map.boxes) < s.length(); b[0].position += s; b[0].rotation += delta * 14.0; b[2] -= s.length(); var at: Vector2 = b[0].position
 		if hit: fx.burst(at, Color("e8f4ff"), 5)
 		for v in villains: if not hit and v.state != "dizzy" and absf(v.position.x - at.x) < 34.0 and at.y < v.position.y and at.y > v.position.y - 112.0: v.hit(); hit = true; Sfx.play("splash", 1.5); fx.burst(at, Color("e8f4ff"), 9); score += 100
 		for g in gongs: if not hit and at.distance_to(g.position + Vector2(0, -52)) < 36.0: hit = true; Sfx.play("gong"); noise(g.position, 860.0); fx.ring(g.position + Vector2(0, -50)); swing(g)
@@ -231,13 +244,13 @@ func finish() -> void:
 	earned = Save.finish_ride(ride, coins, treasures, score, medal); Sfx.play("win"); hud.refresh()
 	for i in 26: fx.add(bimo + Vector2(randf_range(-200, 200), randf_range(-260, -90)), Vector2(randf_range(-60, 60), randf_range(20, 90)), randf_range(0.8, 1.4), [Color("ff5a48"), Color("ffd83d"), Color("4fc3f7"), Color("7ed957")][i % 4], 9, 1)
 
-func look_at_point() -> Vector2: return Vector2(clampf(bimo.x + player.facing * 70.0, 640.0, width - 640.0), minf(bimo.y - 70.0, MazeMap.BASE + 170 - 360))
+func look_at_point() -> Vector2: return VIEW.get_center() if map.rows else Vector2(clampf(bimo.x + player.facing * 70.0, 640.0, width - 640.0), minf(bimo.y - 70.0, MazeMap.BASE + 170 - 360))
 func _process(delta: float) -> void:
-	var to := look_at_point(); cam.position = Vector2(lerpf(cam.position.x, to.x, minf(1.0, delta * 5.0)), lerpf(cam.position.y, to.y, minf(1.0, delta * 6.0))); sky.follow(cam.position)
+	var to := look_at_point(); if not map.rows: cam.position = Vector2(lerpf(cam.position.x, to.x, minf(1.0, delta * 5.0)), lerpf(cam.position.y, to.y, minf(1.0, delta * 6.0))); if sky != null: sky.follow(cam.position)
 	for h in hides: h.node.self_modulate = Color(1.35, 1.3, 1.1) if not over and not tucked and absf(h.pos.x - bimo.x) < 56.0 and absf(h.pos.y - bimo.y) < 8.0 else Color.WHITE
 	if tucked or eyes.visible: eyes.visible = tucked; eyes.queue_redraw()
 	for i in items:
-		if not i.node.visible or absf(i.pos.x - cam.position.x) > 760.0 or absf(i.pos.y - cam.position.y) > 460.0: continue
+		if not i.node.visible or not map.rows and (absf(i.pos.x - cam.position.x) > 760.0 or absf(i.pos.y - cam.position.y) > 460.0): continue
 		if i.kind == "coin": i.node.scale.x = 0.32 * cos(clock * 3.2 + i.pos.x * 0.01)
 		elif i.kind == "map": i.node.offset.y = -80.0 + sin(clock * 3.0) * 10.0
 	for q in people: if absf(q.position.x - cam.position.x) < 760.0: q.scale.y = 0.625 * (1.0 + sin(clock * 2.0 + q.position.x) * 0.012)      # they breathe

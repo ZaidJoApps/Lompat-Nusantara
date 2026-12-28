@@ -89,7 +89,7 @@ const T := {
 	"rides_title": ["MORE GAMES", "GAME LAINNYA"],
 	"ride_teh": ["Tea Hills", "Kebun Teh"],
 	"ride_pasir": ["Sand Dunes", "Gumuk Pasir"],
-	"maze_malam": ["Night Market", "Pasar Malam"],
+	"maze_malam": ["Night Market", "Pasar Malam"], "maze_candi": ["Lost Temple", "Candi Hilang"],
 	"m_go": ["SNEAK IN!", "MENYELINAP!"], "m_again": ["TRY AGAIN", "MAIN LAGI"],
 	"m_hide": ["HIDE", "SEMBUNYI"], "m_out": ["OUT", "KELUAR"], "m_pop": ["POP!", "TEMBAK"],
 	"m_empty": ["No paper balls!", "Peluru kertas habis!"], "m_balls": ["+3 paper balls", "+3 peluru kertas"],

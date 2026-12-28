@@ -71,6 +71,11 @@ func _ready() -> void:
 			at.call(1480, 1, 1.0); m.player.position.y += 200; Input.action_press("go_up"); await snap("look_%s_climb" % look[0], 0.25); Input.action_release("go_up"); m.player.ladder = -1
 			at.call(1800, 0, 1.0); Input.action_press("special"); await wait(0.1); Input.action_release("special"); await snap("look_%s_pop" % look[0], 0.02)
 		m.treasures = 7; m.open_gate(); at.call(5900, 0, 1.0); await snap("maze_gate", 0.4); at.call(6235, 0, 1.0); await wait(2.0); await snap("maze_end", 0.4)
+	if want("candi"):
+		Game.show_rides(); await snap("ride_menu"); Game.play_maze("candi"); await wait(0.9); var m = Game.page; m.hud.root.add_child(m.hud.make_touch()); await snap("candi_start", 0.2); m.safe = 99.0
+		var at := func(x: float, f: int): m.player.place(m.map.at([x, f])); m.down = 0.0
+		at.call(1200, 4); m.player.position.y += 120; Input.action_press("go_up"); await snap("candi_climb", 0.2); Input.action_release("go_up"); m.player.ladder = -1
+		m.safe = 0.0; at.call(2500, 3); m.villains[3].position = m.map.at([2800, 3]); m.villains[3].become("alarm"); m.villains[3].last = m.bimo; await snap("candi_alarm", 0.2)
 	if want("boss"):
 		Game.play("hutan", 3); await wait(0.6)
 		var l = Game.page; l.player.place(l.at(149, 1) - Vector2(0, 3)); l.player.safe = 99.0

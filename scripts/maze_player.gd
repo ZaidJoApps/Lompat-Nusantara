@@ -31,14 +31,15 @@ func _physics_process(delta: float) -> void:
 			if Input.is_action_just_pressed("go_down") and is_on_floor(): drop = 0.2
 	super._physics_process(delta)
 func grab(i: int) -> void: ladder = i; velocity = Vector2.ZERO; buffer = 0.0; coyote = 0.0; cut = false; Sfx.play("land")
+func in_floor() -> bool: var l: Dictionary = level.map.ladders[ladder]; return level.map.rows and position.y > l.high and position.y < l.high + 140.0      # thick floors: nobody lets go inside one
 func climb(delta: float) -> void:
 	prev_y = position.y; prev_pos = position; var l: Dictionary = level.map.ladders[ladder]; var v := Input.get_axis("go_up", "go_down"); var side := Input.get_axis("left", "right")
 	position.x = move_toward(position.x, l.x, 240.0 * delta); position.y += signf(v) * CLIMB * delta if absf(v) > 0.3 else 0.0; climbed += absf(position.y - prev_y)
-	if Input.is_action_just_pressed("jump") and not Input.is_action_pressed("go_up"): ladder = -1; velocity.x = side * RUN; if side != 0.0: facing = signf(side)
+	if Input.is_action_just_pressed("jump") and not Input.is_action_pressed("go_up") and not in_floor(): ladder = -1; velocity.x = side * RUN; if side != 0.0: facing = signf(side)
 	if ladder < 0: jump(); return
 	if position.y <= l.high: position.y = l.high; ladder = -1
 	elif position.y >= l.low: position.y = l.low; ladder = -1
-	elif absf(side) > 0.6 and absf(v) < 0.3: ladder = -1; facing = signf(side)
+	elif absf(side) > 0.6 and absf(v) < 0.3 and not in_floor(): ladder = -1; facing = signf(side)
 	was_floor = true; fall_speed = 0.0
 
 func animate(delta: float) -> void:
