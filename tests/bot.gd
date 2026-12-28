@@ -38,7 +38,7 @@ func begin() -> void:                                                # each try 
 	add_child(level)
 
 static func all_done() -> void:
-	Worlds._on_verified(PackedStringArray([Worlds.BUNDLE]))              # this test only: premium levels must be playable
+	Worlds._on_verified(Worlds.product_ids())              # this test only: premium levels must be playable
 	for w in ["kampung", "pasar", "hutan", "pulau", "gunung"]: Save.data.worlds[w] = {"levels": {"1": {"done": true, "treasures": 0, "coins": 0}, "2": {"done": true, "treasures": 0, "coins": 0}, "3": {"done": true, "treasures": 0, "coins": 0}, "4": {"done": true, "treasures": 0, "coins": 0}}}
 
 func press(a: String, on: bool) -> void:

@@ -13,7 +13,7 @@ const T := {
 	"free": ["FREE", "GRATIS"], "premium": ["PREMIUM", "PREMIUM"], "soon": ["COMING SOON", "SEGERA HADIR"], "locked_by": ["Finish %s first", "Selesaikan %s dulu"],
 	"levels": ["Levels: %d", "Level: %d"], "complete": ["%d%% complete", "Selesai %d%%"], "buy": ["BUY  %s", "BELI  %s"], "bundle": ["ALL WORLDS  %s", "SEMUA DUNIA  %s"], "restore": ["RESTORE PURCHASES", "PULIHKAN PEMBELIAN"],
 	"no_shop": ["The shop is not available on this device.", "Toko tidak tersedia di perangkat ini."], "restoring": ["Checking your purchases...", "Memeriksa pembelianmu..."],
-	"restore_none": ["No purchases found.", "Tidak ada pembelian."], "restore_ok": ["Your worlds are back!", "Duniamu sudah kembali!"], "restore_fail": ["Google Play did not answer. Try again later.", "Google Play tidak menjawab. Coba lagi nanti."],
+	"restore_none": ["No purchases found.", "Tidak ada pembelian."], "restore_ok": ["Your purchases are back!", "Pembelianmu sudah kembali!"], "restore_fail": ["Google Play did not answer. Try again later.", "Google Play tidak menjawab. Coba lagi nanti."],
 	"buy_ok": ["Thank you! World unlocked!", "Terima kasih! Dunia terbuka!"], "buy_pending": ["Payment pending. The world opens when it is done.", "Pembayaran diproses. Dunia terbuka setelah selesai."], "buy_cancel": ["Purchase cancelled.", "Pembelian dibatalkan."], "buy_error": ["The purchase did not work. You were not charged by the game.", "Pembelian gagal. Coba lagi nanti."],
 	"win": ["LEVEL COMPLETE!", "LEVEL SELESAI!"], "win_all": ["THE GEM IS SAVED!", "PERMATA SELAMAT!"], "win_hutan": ["The colours of Nusantara are back. Thank you, Bimo!", "Warna Nusantara telah kembali. Terima kasih, Bimo!"], "continue": ["CONTINUE", "LANJUT"],
 	"coins": ["Coins", "Koin"], "treasures": ["Treasures", "Harta"], "over": ["GAME OVER", "PERMAINAN SELESAI"], "over_d": ["Don't give up! Your coins are safe.", "Jangan menyerah! Koinmu aman."], "retry": ["TRY AGAIN", "COBA LAGI"],
@@ -79,6 +79,12 @@ const T := {
 	"s_geyser": ["When it bubbles, stay away! Run past when the lava is gone.", "Kalau menggelegak, menjauh! Lari lewat saat lavanya hilang."],
 	"s_coconut": ["Falling coconuts! Watch for the shadow.", "Awas kelapa jatuh! Perhatikan bayangannya."],
 	"secret": ["A secret place!", "Tempat rahasia!"],
+	"premium_d": ["Special skins, only for looks. They make nothing easier.", "Kostum istimewa, hanya untuk gaya. Permainan tidak jadi lebih mudah."],
+	"garuda": ["Garuda Warrior", "Kesatria Garuda"],
+	"golden": ["Golden Hero", "Pahlawan Emas"],
+	"guardian": ["Royal Guardian", "Penjaga Nusantara"],
+	"skin_ok": ["Thank you! The skin is yours!", "Terima kasih! Kostumnya milikmu!"],
+	"skin_pending": ["Payment pending. The skin comes when it is done.", "Pembayaran diproses. Kostum datang setelah selesai."],
 	"jump_b": ["JUMP", "LOMPAT"],
 }
 func t(key: String) -> String:

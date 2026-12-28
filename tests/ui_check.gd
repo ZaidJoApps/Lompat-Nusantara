@@ -62,6 +62,8 @@ func _ready() -> void:
 	Save.data.coins = 100; await click("HATS"); await click("100"); ok("a hat can be bought", Save.data.coins == 0 and Save.data.hat in ["caping", "pancing"])
 	await click("TAKE OFF"); ok("and taken off", Save.data.hat == "")
 	await click("SKINS"); await click("Stomp 50 enemies"); ok("a goal skin is not for sale", Save.data.wear == "merah")
+	await click("PREMIUM"); ok("premium skins: COMING SOON without a shop", find("COMING SOON") != null and find("COMING SOON").disabled and find("WEAR") == null)
+	await click("RESTORE PURCHASES"); ok("restore in the shop answers honestly", Game.page.note == Loc.t("no_shop"))
 	await click("GOALS"); ok("the list of goals opens", Game.page.page == "goals")
 	await click("BACK"); ok("shop -> menu", at("main_menu.gd"))
 	if Loc.touch():

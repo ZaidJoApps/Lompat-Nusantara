@@ -64,7 +64,10 @@ Still needed for real sales:
 |---|---|
 | `lompat_pulau_legenda` | Pulau Legenda |
 | `lompat_gunung_membara` | Gunung Membara |
-| `lompat_nusantara_full_bundle` | both |
+| `lompat_nusantara_full_bundle` | both worlds (no skins) |
+| `lompat_skin_garuda` | Garuda Warrior |
+| `lompat_skin_golden` | Golden Hero |
+| `lompat_skin_guardian` | Royal Guardian |
 
 3. Upload to internal testing and test buying, cancelling, a pending payment, restoring and a refund with a licence-test account.
 4. For stronger protection, check purchase tokens on your own server.
@@ -79,14 +82,13 @@ Still needed for real sales:
 - Tides (rafts ride on the water, high water covers low reefs), lava geysers, hidden passages in hills
 - 3 hidden treasures per level, coins kept after a game over, saved progress; no coin is paid twice, a replay pays half
 - 10 goals (achievements) for coins and special skins
-- Shop with 8 outfits, 6 printed skins (3 for coins, 3 for goals) and 8 hats, never for real money
+- Shop with 8 outfits, 6 printed skins (3 for coins, 3 for goals) and 8 hats, never for real money; 3 premium skins for looks only, sold only through a real shop
 - World map with five islands and a level picker, pause, settings (music, sounds, language), result and game over screens
 - Original music and sounds, Indonesian and English
 
 ## Known limitations
 - Worlds 4 and 5 can only be played in a test build until Google Play Billing is connected.
 - Buying, restoring and starting offline after a purchase were only tested with a pretend shop, not with Google Play.
-- Desa Nelayan, Terumbu Karang and Gua Lava still use their world's general background until their own pictures arrive (`LOMPAT_NUSANTARA_ASSET_PROMPTS.md`).
-- Premium skins are planned (Garuda first) but not in the game: their art is not made yet, so nothing is shown.
+- The three premium skins show COMING SOON until Google Play Billing is connected.
 - Billing is not connected (see above).
 - Difficulty was measured with an automatic player, not with people.

@@ -93,6 +93,23 @@ func _ready() -> void:
 				var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var c: Vector2 = l.player.get_global_transform_with_canvas().origin
 				sheet.blit_rect(im, Rect2i(int(c.x) - 75, int(c.y) - 150, 150, 170), Vector2i(i * 150, r * 170))
 		sheet.save_png(out + "/skins.png")
+	if want("premium"):
+		Save.data.skin = "garuda"; Game.show_shop(); await wait(0.6); Game.page.page = "premium"; Game.page.build(); await snap("premium"); Worlds.owned.clear(); Worlds.set_provider(PriceShop.new()); Game.page.build(); await snap("premium2"); preload("res://tests/bot.gd").all_done(); Save.data.skin = ""
+	if want("pskins"):                                                     # the premium skins on the real player beside each other, with a hat
+		var sheet := Image.create(12 * 150, 3 * 170, false, Image.FORMAT_RGB8)
+		for r in 3:
+			Save.data.skin = Outfits.PREMIUM.keys()[r]; Save.data.hats = ["caping"]; Save.data.hat = "caping" if r == 1 else ""
+			Game.play("kampung"); await wait(0.7); var l = Game.page; l.player.set_physics_process(false); l.hud.visible = false
+			for i in 12:
+				l.player.sprite.frame = [0, 2, 4, 5, 6, 7, 8, 9, 10, 12, 13, 16][i]; Outfits.fit(l.player.sprite)
+				await get_tree().process_frame; await RenderingServer.frame_post_draw
+				var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var c: Vector2 = l.player.get_global_transform_with_canvas().origin
+				sheet.blit_rect(im, Rect2i(int(c.x) - 75, int(c.y) - 150, 150, 170), Vector2i(i * 150, r * 170))
+		sheet.save_png(out + "/pskins.png"); Save.data.skin = ""; Save.data.hat = ""
+	if want("newart"):
+		for k in [["pulau", 2, 26, 2], ["pulau", 2, 108, 0], ["pulau", 3, 88, 3], ["pulau", 3, 131, 1.2], ["gunung", 2, 14, 0], ["gunung", 2, 58, 1], ["gunung", 2, 106, 1.8]]:
+			Game.play(k[0], k[1]); await wait(0.6)
+			var l = Game.page; l.player.safe = 99.0; l.player.place(l.at(k[2], k[3]) - Vector2(0, 3)); await snap("new_%s%d_%d" % [k[0], k[1], k[2]], 0.6)
 	if want("shop4"):
 		Save.data.stats.stomps = 50; Save.data.stats.music = 11; Game.show_shop(); await wait(0.6)
 		for k in ["skins", "goals"]: Game.page.page = k; Game.page.build(); await snap("shop_" + k)

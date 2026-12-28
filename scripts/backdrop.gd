@@ -11,8 +11,9 @@ func setup(world: String, number := 1, art := "") -> void:
 	light = LIGHT[mini(number, 3) - 1]
 	if world == "pulau": floor_tint = Color("c79a5c")
 	if world == "gunung": light = [Color(0.95, 0.75, 0.6, 0.20), Color(0.55, 0.65, 0.95, 0.20), Color(0.55, 0.65, 0.95, 0.20), Color(1.0, 0.42, 0.25, 0.24)][number - 1]; floor_tint = Color("2a1c1c")
-	if art == "karang": light = Color(0.35, 0.9, 0.95, 0.24)
-	if art == "gua": light = Color(0.10, 0.04, 0.07, 0.50)
+	if art == "karang": light = Color(0.80, 0.97, 1.0, 0.38); floor_tint = Color("d9b88a")
+	if art == "gua": light = Color(0.20, 0.10, 0.16, 0.18); floor_tint = Color("241a1a")
+	if art == "desa": floor_tint = Color("3bbdc0")
 	layer = -10
 	far = load(own(world, art, "far"))
 	mid = load(own(world, art, "mid"))

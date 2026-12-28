@@ -18,6 +18,20 @@ const LIST := {
 	"rajadurian": {"price": -1, "shirt": Color("7d9a2c"), "shorts": Color("5a4420"), "ink": Color("d9dc5a"), "pattern": 5},
 	"pemburu": {"price": -1, "shirt": Color("17605a"), "shorts": Color("3a2a4e"), "ink": Color("ffd23c"), "pattern": 6}}
 static func is_skin(id: String) -> bool: return LIST[id].has("pattern")
+## Premium skins: complete own paintings, cosmetic only. Owned = the shop has confirmed the product (Worlds.owned), so
+## the save only remembers which one was chosen. `hat` = a hat of the player fits on this head.
+const PREMIUM := {
+	"garuda": {"product": "lompat_skin_garuda", "hat": false},
+	"golden": {"product": "lompat_skin_golden", "hat": true},
+	"guardian": {"product": "lompat_skin_guardian", "hat": false}}
+static func owns(id: String) -> bool: return PREMIUM.has(id) and Worlds.owned.has(PREMIUM[id].product)
+## What Bimo really wears now: the chosen premium skin if it is owned, else his clothes.
+static func current() -> String: return Save.data.skin if owns(Save.data.skin) else Save.data.wear
+static func dress(body: Sprite2D, id: String, hat: String) -> void:
+	body.hframes = 8; body.vframes = 3
+	body.texture = load("res://assets/chars/skin_%s.png" % id) if PREMIUM.has(id) else Player.TEX
+	body.material = null if PREMIUM.has(id) else material(id)
+	put_on(body, hat if not PREMIUM.has(id) or PREMIUM[id].hat else "")
 const SHADER := preload("res://scripts/outfit.gdshader")
 const MASK := preload("res://assets/chars/bimo_mask.png")
 static func has(id: String) -> bool: return LIST.has(id)

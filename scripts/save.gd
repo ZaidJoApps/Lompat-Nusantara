@@ -10,7 +10,7 @@ func _ready() -> void:
 	load_game()
 
 func fresh() -> Dictionary:
-	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "outfits": ["merah"], "wear": "merah", "hats": [], "hat": "",
+	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "outfits": ["merah"], "wear": "merah", "skin": "", "hats": [], "hat": "",
 		"settings": {"music": 0.7, "sfx": 0.9, "lang": "id" if OS.get_locale_language() == "id" else "en"}}
 
 func load_game() -> void:
@@ -39,6 +39,7 @@ func load_game() -> void:
 	if d.get("outfits") is Array:
 		for o in d.outfits: if o is String and Outfits.has(o) and not o in data.outfits: data.outfits.append(o)
 	if d.get("wear") is String and d.wear in data.outfits: data.wear = d.wear
+	if d.get("skin") is String and Outfits.PREMIUM.has(d.skin): data.skin = d.skin
 	if d.get("hats") is Array:
 		for o in d.hats: if o is String and Outfits.HATS.has(o) and not o in data.hats: data.hats.append(o)
 	if d.get("hat") is String and d.hat in data.hats: data.hat = d.hat
@@ -97,9 +98,11 @@ func finish(id: String, n: int, coins: int, treasures: int, bonus := 0) -> int:
 ## Coins only: outfits are never sold for real money.
 func buy_outfit(o: String) -> bool:
 	if not Outfits.has(o) or o in data.outfits or Outfits.price(o) < 0 or data.coins < Outfits.price(o): return false
-	data.coins -= Outfits.price(o); data.outfits.append(o); data.wear = o; store(); return true
+	data.coins -= Outfits.price(o); data.outfits.append(o); data.wear = o; data.skin = ""; store(); return true
 func wear(o: String) -> void:
-	if o in data.outfits: data.wear = o; store()
+	if o in data.outfits: data.wear = o; data.skin = ""; store()
+func wear_skin(o: String) -> void:                             # a premium skin: only when the shop has confirmed it
+	if Outfits.owns(o): data.skin = o; store()
 func buy_hat(o: String) -> bool:
 	if not Outfits.HATS.has(o) or o in data.hats or data.coins < Outfits.HATS[o]: return false
 	data.coins -= Outfits.HATS[o]; data.hats.append(o); data.hat = o; store(); return true

@@ -43,6 +43,7 @@ func product_ids() -> PackedStringArray:
 	var ids := PackedStringArray([BUNDLE])
 	for w in WORLDS:
 		if w.product != "": ids.append(w.product)
+	for s in Outfits.PREMIUM: ids.append(Outfits.PREMIUM[s].product)
 	return ids
 
 func get_world_info(id: String) -> Dictionary:
@@ -81,6 +82,10 @@ func price(product: String) -> String: return provider.price(product)
 func buy(id: String) -> void:
 	if can_buy(id): provider.buy(get_world_info(id).product)
 	else: purchase_finished.emit.call_deferred(get_world_info(id).get("product", ""), "unavailable")
+func can_buy_skin(id: String) -> bool: return Outfits.PREMIUM.has(id) and not Outfits.owns(id) and provider.available()
+func buy_skin(id: String) -> void:
+	if can_buy_skin(id): provider.buy(Outfits.PREMIUM[id].product)
+	else: purchase_finished.emit.call_deferred(id, "unavailable")
 func buy_bundle() -> void:
 	if can_buy_bundle(): provider.buy(BUNDLE)
 	else: purchase_finished.emit.call_deferred(BUNDLE, "unavailable")

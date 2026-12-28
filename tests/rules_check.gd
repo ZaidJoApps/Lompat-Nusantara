@@ -53,6 +53,16 @@ func _ready() -> void:
 	shop.purchases_verified.emit(PackedStringArray(["lompat_pulau_legenda", "lompat_gunung_membara"]))
 	ok("both worlds bought one by one: the bundle is not sold", not Worlds.can_buy_bundle())
 	shop.purchases_verified.emit(PackedStringArray())
+	# premium skins
+	Save.wear_skin("garuda"); ok("a skin that is not bought cannot be worn", Outfits.current() == "merah" and Save.data.skin == "")
+	Save.data.skin = "garuda"; ok("... not with an edited save either", Outfits.current() == "merah" and not Save.buy_outfit("merah"))
+	Save.data.skin = ""; shop.answer = "pending"; Worlds.buy_skin("garuda"); ok("a pending skin is not worn yet", not Outfits.owns("garuda"))
+	shop.answer = "ok"; Worlds.buy_skin("garuda"); Save.wear_skin("garuda")
+	ok("a bought skin can be worn, opens no world and no other skin", Outfits.current() == "garuda" and not Worlds.is_owned("pulau") and not Outfits.owns("golden") and not Worlds.can_buy_skin("garuda") and Worlds.can_buy_skin("golden"))
+	Save.load_game(); ok("the chosen skin is still there after a restart", Outfits.current() == "garuda")
+	shop.purchases_verified.emit(PackedStringArray()); ok("after a refund Bimo wears his own clothes", Outfits.current() == "merah")
+	shop.buy(Worlds.BUNDLE); ok("the bundle holds the worlds, not the skins", Worlds.is_owned("pulau") and not Outfits.owns("garuda")); Save.data.skin = ""
+	shop.purchases_verified.emit(PackedStringArray())
 	# offline: only a real shop's confirmed answer is remembered
 	ok("a test shop leaves no receipts", not FileAccess.file_exists(Worlds.receipts))
 	var real := RealShop.new(); Worlds.set_provider(real); real.purchases_verified.emit(PackedStringArray(["lompat_pulau_legenda"]))

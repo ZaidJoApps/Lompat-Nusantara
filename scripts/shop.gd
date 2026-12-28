@@ -1,10 +1,12 @@
 extends Control
-## The clothes shop: 8 outfits, 6 printed skins and 8 hats, for collected coins or for a goal; and the list of goals.
+## The clothes shop: 8 outfits, 6 printed skins and 8 hats, for collected coins or for a goal; 3 premium skins (Google Play); and the list of goals.
 var page := "clothes"
+var note := ""
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Sfx.song("menu")
+	Worlds.purchase_finished.connect(_bought); Worlds.restore_finished.connect(_restored); Worlds.ownership_changed.connect(build)
 	build()
 
 func build() -> void:
@@ -20,21 +22,26 @@ func build() -> void:
 	if page == "goals":
 		grid.columns = 2; hint.text = Loc.t("goals_d")
 		for id in Goals.LIST: grid.add_child(goal(id))
+	elif page == "premium":
+		grid.columns = 3; hint.text = note if note != "" else Loc.t("premium_d")
+		for id in Outfits.PREMIUM: grid.add_child(premium(id))
+		if TesterProvider.allowed(): var l := UiKit.label(Loc.t("tester"), 18, Color("ffe9a0")); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
+		else: var b := UiKit.button(Loc.t("restore"), "teal", func(): note = Loc.t("restoring"); build(); Worlds.restore(), 20, 300); b.size_flags_horizontal = SIZE_SHRINK_CENTER; v.add_child(b)
 	elif page == "hats": for id in Outfits.HATS: grid.add_child(card(id))
 	else:
 		if page == "skins": grid.columns = 3
 		for id in Outfits.LIST: if Outfits.is_skin(id) == (page == "skins"): grid.add_child(card(id))
-	var tabs := HBoxContainer.new(); tabs.add_theme_constant_override("separation", 10); tabs.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); tabs.grow_horizontal = Control.GROW_DIRECTION_BOTH; tabs.offset_top = 16; add_child(tabs)
-	for k in ["clothes", "skins", "hats", "goals"]:
-		var b := UiKit.button(Loc.t(k), "yellow" if k == page else "teal", func(): page = k; build(), 20, 150); b.focus_mode = Control.FOCUS_NONE; tabs.add_child(b)
+	var tabs := HBoxContainer.new(); tabs.add_theme_constant_override("separation", 8); tabs.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); tabs.grow_horizontal = Control.GROW_DIRECTION_BEGIN; tabs.offset_right = -20; tabs.offset_top = 16; add_child(tabs)
+	for k in ["clothes", "skins", "premium", "hats", "goals"]:
+		var b := UiKit.button(Loc.t(k), "yellow" if k == page else "teal", func(): page = k; note = ""; build(), 18, 132); b.focus_mode = Control.FOCUS_NONE; tabs.add_child(b)
 
 func card(id: String) -> PanelContainer:
 	var hats := page == "hats"
-	var on: bool = (Save.data.hat if hats else Save.data.wear) == id; var mine: bool = id in (Save.data.hats if hats else Save.data.outfits); var price: int = Outfits.HATS[id] if hats else Outfits.price(id)
+	var on: bool = (Save.data.hat if hats else Outfits.current()) == id; var mine: bool = id in (Save.data.hats if hats else Save.data.outfits); var price: int = Outfits.HATS[id] if hats else Outfits.price(id)
 	var p := PanelContainer.new(); var s := UiKit.box(Color("fff3d6") if not on else Color("ffe08a"), Color("4a2410"), 20, 4); s.set_content_margin_all(10); p.add_theme_stylebox_override("panel", s)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 4); v.custom_minimum_size.x = 250; p.add_child(v)
 	var n := UiKit.label(Loc.t(id), 20, UiKit.BROWN, 0); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(n)
-	v.add_child(bimo(Save.data.wear if hats else id, id if hats else Save.data.hat, 14 if on else 0, hats))
+	v.add_child(bimo(Outfits.current() if hats else id, id if hats else Save.data.hat, 14 if on else 0, hats))
 	var b: Button
 	if on and hats: b = UiKit.button(Loc.t("take_off"), "red", func(): Save.put_hat(""); build(), 20, 220)
 	elif on: b = UiKit.button(Loc.t("wearing"), "grey", Callable(), 20, 220); b.disabled = true
@@ -45,6 +52,30 @@ func card(id: String) -> PanelContainer:
 	if not mine and not b.disabled: b.icon = preload("res://assets/ui/coin.png"); b.expand_icon = true; b.add_theme_constant_override("icon_max_width", 30)
 	b.name = "Buy_" + id; b.custom_minimum_size.y = 48; v.add_child(b)
 	return p
+
+## A premium skin: worn when the shop has confirmed it, bought with the shop's own price, else COMING SOON.
+func premium(id: String) -> PanelContainer:
+	var on := Outfits.current() == id
+	var p := PanelContainer.new(); var s := UiKit.box(Color("f1e2ff") if not on else Color("ffe08a"), Color("4a2410"), 20, 4); s.set_content_margin_all(12); p.add_theme_stylebox_override("panel", s)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 6); v.custom_minimum_size.x = 300; p.add_child(v)
+	var n := UiKit.label(Loc.t(id), 24, UiKit.BROWN, 0); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(n)
+	var c := Control.new(); c.custom_minimum_size = Vector2(300, 290); c.mouse_filter = MOUSE_FILTER_IGNORE; v.add_child(c)
+	var b := Sprite2D.new(); Outfits.dress(b, id, ""); b.scale = Vector2.ONE * 1.05; b.position = Vector2(150, 142); c.add_child(b)
+	var frames := [0, 0, 0, 1, 0, 0, 14, 14, 14] if not on else [15, 15, 10, 10, 15, 15, 14, 14, 14]
+	var tw := b.create_tween().set_loops()                            # he moves a little
+	for f in frames: tw.tween_callback(func(): b.frame = f); tw.tween_interval(0.14 if f == 1 else 0.45)
+	var o: Button
+	if on: o = UiKit.button(Loc.t("take_off"), "red", func(): Save.wear(Save.data.wear); build(), 22, 270)
+	elif Outfits.owns(id): o = UiKit.button(Loc.t("wear"), "teal", func(): Save.wear_skin(id); Sfx.play("power"); build(), 22, 270)
+	elif Worlds.has_shop(): o = UiKit.button(Loc.t("buy") % Worlds.price(Outfits.PREMIUM[id].product), "green", func(): Worlds.buy_skin(id), 22, 270); o.disabled = not Worlds.can_buy_skin(id)
+	else: o = UiKit.button(Loc.t("soon"), "grey", Callable(), 22, 270); o.disabled = true
+	o.name = "Premium_" + id; v.add_child(o)
+	return p
+func _bought(_product: String, result: String) -> void:
+	note = Loc.t({"ok": "skin_ok", "pending": "skin_pending", "cancel": "buy_cancel", "unavailable": "no_shop"}.get(result, "buy_error")); build()
+	if result == "ok": Sfx.play("win")
+func _restored(found: bool, answered: bool) -> void:
+	note = Loc.t("restore_ok" if found else ("restore_none" if answered else ("restore_fail" if Worlds.provider.available() else "no_shop"))); build()
 
 func goal(id: String) -> PanelContainer:
 	var g: Dictionary = Goals.LIST[id]; var done := Goals.done(id)
@@ -65,8 +96,8 @@ func put(id: String) -> void:
 ## Bimo in these clothes; `close` shows his head large, with room for the tallest hat.
 func bimo(clothes: String, hat: String, frame: int, close: bool) -> Control:
 	var c := Control.new(); c.custom_minimum_size = Vector2(250, 150); c.clip_contents = true; c.mouse_filter = MOUSE_FILTER_IGNORE
-	var b := Sprite2D.new(); b.texture = Player.TEX; b.hframes = 8; b.vframes = 3; b.frame = frame; b.material = Outfits.material(clothes)
+	var b := Sprite2D.new(); Outfits.dress(b, clothes, hat); b.frame = frame
 	b.scale = Vector2.ONE * (0.82 if close else 0.55); b.position = Vector2(118, 134 if close else 86); c.add_child(b)
-	Outfits.put_on(b, hat); Outfits.fit(b)
+	Outfits.fit(b)
 	return c
 func go_back() -> void: Game.show_menu()

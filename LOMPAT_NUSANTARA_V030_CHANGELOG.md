@@ -10,11 +10,13 @@
 - **Tides** (Pantai Kelapa, Desa Nelayan, Terumbu Karang): the water rises and falls every 15 seconds. A sound and a message come 1.6 seconds before, and a small glass at the top shows the water height. Rafts and boats ride on it; high water covers the low reef rocks, which blink first.
 - **Lava geysers** (Gua Lava, Punggung Abu): bubble for 1 second, then erupt for 1 second.
 - Coconuts falling from palms, each with a shadow first.
+- Own pictures for the fishing village, the coral reef and the lava cave; 8 new platforms, 16 new objects, painted geysers.
 - New enemies: goose, cat, bat, crab, flying fish, lava rock, fire lizard.
 - Sounds for the tide and geysers; quiet sea and volcano sounds behind the music.
 
 ## Shop and goals
 - 8 hats; 6 printed skins: Kawung Batik, Parang Batik, Ocean Waves (coins), Tiger Stripes, Durian King, Treasure Hunter (goals).
+- 3 premium skins with their own drawings: Garuda Warrior, Golden Hero, Royal Guardian. They change only the looks and show COMING SOON until the shop is connected.
 - 10 goals that pay coins or a skin, once each.
 
 ## Fair coins

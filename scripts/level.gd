@@ -205,7 +205,7 @@ func platform(p: Array, moving: bool) -> Dictionary:
 	body.add_child(cs)
 	var s := Sprite2D.new()
 	s.texture = pic("world/" + p[3]); s.scale = Vector2.ONE * (w / s.texture.get_width())
-	s.offset.y = s.texture.get_height() / 2.0 - {"p_bamboo": 22.0, "p_wood": 9.0, "p_awning": 3.0, "p_shelf": 8.0, "p_moss": 13.0, "p_stone": 11.0, "p_stone2": 13.0, "p_grass": 5.0, "p_boat": 26.0, "p_drift": 34.0, "p_sand": 18.0, "p_leaf": 34.0, "p_basalt": 15.0, "p_lava": 20.0, "p_carved": 11.0, "p_grate": 46.0}[p[3]]
+	s.offset.y = s.texture.get_height() / 2.0 - {"p_bamboo": 22.0, "p_wood": 9.0, "p_awning": 3.0, "p_shelf": 8.0, "p_moss": 13.0, "p_stone": 11.0, "p_stone2": 13.0, "p_grass": 5.0, "p_boat": 26.0, "p_drift": 34.0, "p_sand": 18.0, "p_leaf": 34.0, "p_basalt": 15.0, "p_lava": 20.0, "p_carved": 11.0, "p_grate": 46.0, "p_raft": 26.0, "p_dock": 34.0, "p_reef": 20.0, "p_table": 20.0, "p_magma": 16.0, "p_hex": 22.0, "p_mine": 20.0, "p_ash": 16.0}[p[3]]
 	body.add_child(s)
 	add_child(body)
 	return {"body": body, "shape": cs, "sprite": s}
@@ -223,7 +223,7 @@ func build_things() -> void:
 	for c in d.get("drops", []):
 		var p := at(c[0], c[1])
 		var sh := put("ui/coin", p + Vector2(0, 2), 0.7, 1, false); sh.modulate = Color(0, 0, 0, 0); sh.scale = Vector2(0.7, 0.12)
-		var s := Sprite2D.new(); var k: String = style.get("drop", "durian"); s.texture = pic("world/coconut") if k == "coconut" else Enemy.TEX[k]; s.hframes = 1 if k == "coconut" else 4; s.scale = Vector2.ONE * (0.9 if k == "coconut" else 0.36); s.visible = false; s.z_index = 2; add_child(s)
+		var s := Sprite2D.new(); var k: String = "stalactite" if d.get("art", "") == "gua" else style.get("drop", "durian"); var one := k in ["coconut", "stalactite"]; s.texture = pic("world/" + k) if one else Enemy.TEX[k]; s.hframes = 1 if one else 4; s.scale = Vector2.ONE * {"coconut": 0.9, "stalactite": 0.3}.get(k, 0.36); s.visible = false; s.z_index = 2; add_child(s)
 		drops.append({"x": p.x, "floor": p.y, "every": c[2], "t": fmod(c[0] * 0.37, c[2]), "sprite": s, "shadow": sh, "y": 0.0, "v": 0.0})
 	for c in d.coins:
 		for i in c[2]:
@@ -262,11 +262,12 @@ func build_things() -> void:
 func build_scenery() -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = 76 + world.length() + number * 31 - 30 + (400 if world in ["pulau", "gunung"] else 0)
 	var bag: Array = []
-	for k in LevelData.DECO[world]:
+	for k in LevelData.DECO.get(d.get("art", ""), LevelData.DECO[world]):
 		for i in k[2]: bag.append(k)
 	var busy: Array = []
 	for list in ["checks", "signs", "bounce", "spikes"]:
 		for c in d[list]: busy.append(c[0])
+	for c in d.get("crates", []): busy.append(c[0] + 0.5)
 	for c in d.get("geysers", []): busy.append(c[0] - 0.6); busy.append(c[0] + 0.6)
 	if not d.gate.is_empty(): busy.append(d.gate[0] - 1.0); busy.append(d.gate[0] + 1.5)
 	var last := ""
@@ -413,26 +414,21 @@ func run_geysers(delta: float) -> void:
 	if steam != null: steam.queue_redraw()
 
 func _draw_geysers() -> void:
+	var vent := pic("world/vent"); var lava := pic("world/lavacolumn")
+	var vs := Vector2(vent.get_size()) * 0.42; var wide := 74.0; var head := lava.get_height() * 0.30; var foot := lava.get_height() * 0.27; var k := wide / lava.get_width()
 	for g in geysers:
 		if absf(g.x - cam_at.x) > 900.0: continue
-		var hot := clampf((g.t - g.every + WARN) / WARN, 0.0, 1.0)
-		var o := Vector2(g.x, g.y)
-		if g.y < sea:                                                     # the vent: a ring of rock with a glowing mouth
-			steam.draw_colored_polygon(PackedVector2Array([o + Vector2(-46, 4), o + Vector2(-34, -14), o + Vector2(-20, -24), o + Vector2(20, -24), o + Vector2(35, -13), o + Vector2(46, 4)]), Color("120a0c"))
-			steam.draw_colored_polygon(PackedVector2Array([o + Vector2(-40, 2), o + Vector2(-30, -12), o + Vector2(-18, -20), o + Vector2(18, -20), o + Vector2(30, -11), o + Vector2(40, 2)]), Color("8a6a62"))
-			steam.draw_polyline(PackedVector2Array([o + Vector2(-38, 1), o + Vector2(-29, -12), o + Vector2(-18, -20)]), Color("c79a86"), 3.0)
-			steam.draw_colored_polygon(PackedVector2Array([o + Vector2(-17, -20), o + Vector2(0, -25), o + Vector2(17, -20), o + Vector2(0, -14)]), Color("d8501a").lerp(Color("ffd23c"), hot))
+		var hot := clampf((g.t - g.every + WARN) / WARN, 0.0, 1.0); var o := Vector2(g.x, g.y)
+		if g.y < sea:                                                     # the vent glows brighter before it erupts
+			var glow := 0.8 + 0.7 * hot
+			steam.draw_texture_rect(vent, Rect2(o + Vector2(-vs.x / 2, -vs.y + 9), vs), false, Color(glow, glow, glow))
 		var h: float = REACH * g.big
-		if h < 50.0: continue
-		for layer in 3:
-			var half: float = [25.0, 18.0, 9.0][layer]; var left := PackedVector2Array(); var right := PackedVector2Array()
-			for i in 9:
-				var y: float = -14.0 - (h - 14.0) * i / 8.0 + layer * 5.0; var wob: float = sin(clock * 22.0 + i * 1.3 + layer) * 3.0
-				var wide: float = half * (1.0 + (0.45 if i == 8 else 0.0)); left.append(o + Vector2(-wide + wob, y)); right.insert(0, o + Vector2(wide + wob, y))
-			left.append(o + Vector2(0, -h - 20.0 + layer * 12.0)); left.append_array(right)
-			var c: Color = [Color("c2300c"), Color("ff7a1f"), Color("ffe27a")][layer]
-			steam.draw_colored_polygon(left, c)
-			for i in 5: steam.draw_circle(o + Vector2((i - 2) * half * 0.62 + sin(clock * 17.0 + i) * 3.0, -h - 4.0 + absf(i - 2) * 9.0 + sin(clock * 21.0 + i * 2.0) * 4.0 + layer * 5.0), half * 0.62, c)      # the splashing crown
+		if h < 60.0: continue
+		var wob := sin(clock * 24.0) * 2.0; var up := head * k; var low := foot * k      # crown and foot keep their shape, the middle is stretched
+		var base := o + Vector2(0, -14 if g.y < sea else 0)
+		steam.draw_texture_rect_region(lava, Rect2(base + Vector2(-wide / 2, -h + 14 + up * 0.7), Vector2(wide, h - 14 - up * 0.7 - low)), Rect2(0, head, lava.get_width(), lava.get_height() - head - foot))
+		steam.draw_texture_rect_region(lava, Rect2(base + Vector2(-wide / 2 + wob, -low), Vector2(wide, low)), Rect2(0, lava.get_height() - foot, lava.get_width(), foot))
+		steam.draw_texture_rect_region(lava, Rect2(base + Vector2(-wide / 2 - wob, -h + 14 - up * 0.3 + wob), Vector2(wide, up)), Rect2(0, 0, lava.get_width(), head))
 
 func shoot(kind: String, pos: Vector2, vel: Vector2, g: float, land := INF) -> void:
 	var s := Sprite2D.new(); s.z_index = 3; s.position = pos
