@@ -1,5 +1,9 @@
 extends Node
 ## Pictures of every screen: Godot --path . res://tests/shots.tscn -- --no-save --out=<folder> [--touch] [--only=a,b]
+class PriceShop extends BillingProvider:
+	func available() -> bool: return true
+	func price(_p: String) -> String: return "TEST 1.000"
+	func buy(_p: String) -> void: pass
 var out := ""
 var only: PackedStringArray = []
 func _ready() -> void:
@@ -31,7 +35,7 @@ func _ready() -> void:
 		l.boss.hp = 0; l.boss.enter("beaten"); l.boss_beaten(); await wait(1.3); l.player.place(l.gem_at + Vector2(0, 58)); await snap("gem", 1.0); await snap("complete", 2.2)
 	for b in ["pulau", "gunung"]:
 		if not want("boss_" + b): continue
-		Game.play(b, 3); await wait(0.6)
+		Game.play(b, 4); await wait(0.6)
 		var l = Game.page; l.player.place(l.at(l.d.arena[0] + 3.2, 1) - Vector2(0, 3)); await wait(1.5); l.player.safe = 0.0; l.boss.hp = 2; l.boss.position.x = l.player.position.x + 400
 		l.boss.enter("crouch"); await snap(b + "_1", 0.3); await snap(b + "_2", 0.65); l.boss.enter("throw"); await snap(b + "_3", 1.5); l.boss.enter("dizzy"); await snap(b + "_4", 0.3)
 	for k in [["goose", "kampung", 2], ["cat", "pasar", 1], ["bat", "hutan", 2], ["fish", "pulau", 1], ["crab", "pulau", 1], ["lizard", "gunung", 1]]:
@@ -77,6 +81,42 @@ func _ready() -> void:
 			var c: Vector2 = l.player.get_global_transform_with_canvas().origin
 			strip.blit_rect(im, Rect2i(int(c.x) - 75, int(c.y) - 140, 150, 170), Vector2i(i * 150, 0))
 		Input.action_release("right"); strip.save_png(out + "/run.png")
+	if want("skins"):                                                      # every printed skin in every drawing, on the real player
+		Game.play("kampung"); await wait(0.6)
+		var l = Game.page; l.player.set_physics_process(false); l.hud.visible = false; Outfits.put_on(l.player.sprite, "")
+		var ids := Outfits.LIST.keys().filter(Outfits.is_skin); var sheet := Image.create(12 * 150, 6 * 170, false, Image.FORMAT_RGB8)
+		for r in 6:
+			l.player.sprite.material = Outfits.material(ids[r])
+			for i in 12:
+				l.player.sprite.frame = [0, 2, 4, 6, 7, 8, 9, 10, 12, 13, 16, 19][i]; Outfits.fit(l.player.sprite)
+				await get_tree().process_frame; await RenderingServer.frame_post_draw
+				var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var c: Vector2 = l.player.get_global_transform_with_canvas().origin
+				sheet.blit_rect(im, Rect2i(int(c.x) - 75, int(c.y) - 150, 150, 170), Vector2i(i * 150, r * 170))
+		sheet.save_png(out + "/skins.png")
+	if want("shop4"):
+		Save.data.stats.stomps = 50; Save.data.stats.music = 11; Game.show_shop(); await wait(0.6)
+		for k in ["skins", "goals"]: Game.page.page = k; Game.page.build(); await snap("shop_" + k)
+	if want("map3"): Worlds.owned.clear(); Game.show_map("pulau"); await snap("map3"); preload("res://tests/bot.gd").all_done(); Game.show_map("pulau"); await snap("map4")
+	if want("map5"):                                                       # the card as a real shop would fill it (a test shop with made-up prices)
+		Worlds.owned.clear(); Worlds.set_provider(PriceShop.new()); Game.show_map("pulau"); await snap("map5")
+		preload("res://tests/bot.gd").all_done()
+	if want("tide"):
+		Game.play("pulau", 3); await wait(0.6)
+		var l = Game.page; l.player.safe = 99.0; l.player.place(l.at(48, 4) - Vector2(0, 3))
+		for t in [["low", 1.0], ["warn", 4.6], ["high", 9.0]]: l.clock = t[1]; await snap("tide_" + t[0], 0.4)
+	if want("geyser"):
+		Game.play("gunung", 2); await wait(0.6)
+		var l = Game.page; l.player.safe = 99.0; l.player.place(l.at(34, 2) - Vector2(0, 3)); await wait(0.6)
+		for t in [["still", 0.5], ["warn", 2.9], ["blow", 3.9]]:
+			for g in l.geysers: g.t = t[1]
+			await snap("geyser_" + t[0], 0.25)
+	if want("secret"):
+		for k in [["kampung", 1, 73.4, 77, 0], ["pasar", 2, 22.4, 26, 1], ["gunung", 3, 60.4, 64, 1]]:
+			Game.play(k[0], k[1]); await wait(0.6)
+			var l = Game.page; l.player.safe = 99.0; l.player.place(l.at(k[2], k[4]) - Vector2(0, 3)); await snap("secret_%s_a" % k[0], 0.6); l.player.place(l.at(k[3], k[4]) - Vector2(0, 3)); await snap("secret_%s_b" % k[0], 0.6)
+	if want("coconut"):
+		Game.play("pulau", 1); await wait(0.6)
+		var l = Game.page; l.player.safe = 99.0; l.player.place(l.at(23, 0) - Vector2(0, 3)); await snap("coconut", 1.6)
 	if want("pause"): Game.play("pasar"); await wait(0.8); Game.page.hud.toggle_pause(); await snap("pause")
 	if want("over"): Game.play("pasar"); await wait(0.8); Game.page.lives = 1; Game.page.lost_life(); await snap("ko", 0.8); await snap("over", 1.5)
 	Game.quit()

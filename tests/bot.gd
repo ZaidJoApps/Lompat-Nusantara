@@ -39,7 +39,7 @@ func begin() -> void:                                                # each try 
 
 static func all_done() -> void:
 	Worlds._on_verified(PackedStringArray([Worlds.BUNDLE]))              # this test only: premium levels must be playable
-	for w in ["kampung", "pasar", "hutan", "pulau", "gunung"]: Save.data.worlds[w] = {"levels": {"1": {"done": true, "treasures": 0, "coins": 0}, "2": {"done": true, "treasures": 0, "coins": 0}, "3": {"done": true, "treasures": 0, "coins": 0}}}
+	for w in ["kampung", "pasar", "hutan", "pulau", "gunung"]: Save.data.worlds[w] = {"levels": {"1": {"done": true, "treasures": 0, "coins": 0}, "2": {"done": true, "treasures": 0, "coins": 0}, "3": {"done": true, "treasures": 0, "coins": 0}, "4": {"done": true, "treasures": 0, "coins": 0}}}
 
 func press(a: String, on: bool) -> void:
 	if on and not Input.is_action_pressed(a): Input.action_press(a)
@@ -58,6 +58,10 @@ func surfaces(soon := 0.0) -> Array:                                            
 			var w: float = q.get_child(0).shape.size.x
 			var c: Vector2 = q.position
 			if soon > 0.0:
+				for m in level.floats: if m.body == q: c.y += lerpf(576 - level.d.tide[0] * 64, 576 - level.d.tide[1] * 64, level.tide_at(level.clock + soon)) - level.sea
+				var drowned := false
+				for m in level.reefs: if m.body == q: for a in [0.5, 0.9, 1.3, 1.7]: if level.tide_at(level.clock + a) > 0.15: drowned = true
+				if drowned: c.x += 90000.0
 				for m in level.movers: if m.body == q: c = m.from + m.move * (0.5 - 0.5 * cos(TAU * (level.clock + soon) / m.time))
 			out.append([c.x - w / 2, c.x + w / 2, c.y, false])
 	return out
@@ -111,12 +115,19 @@ func travel(p: Player) -> void:
 		for e in level.enemies:
 			if is_instance_valid(e) and not e.dead and absf(e.position.y - y) < 40 and e.position.x > x and e.position.x - x < react + (60 if e.kind != "chicken" else 0): jump = true; goal = []
 		for q in level.shots: if q.kind == "fire" and absf(q.pos.y - 40 - y) < 70 and absf(q.pos.x - x) < 150 and signf(x - q.pos.x) == signf(q.vel.x): jump = true; goal = []
+		for g in level.geysers:                                              # would the lava be up when Bimo passes?
+			var far: float = g.x - x
+			if far < 58 or far > 330: continue
+			for c in [0.0, g.every + 1.0]:
+				if (far - 75) / 340.0 < g.every + 1.1 - g.t + c and (far + 75) / 340.0 > g.every - 0.05 - g.t + c: go = 0; jump = false
 		for k in level.spikes: if absf(k.end.y - y) < 10 and k.position.x > x and k.position.x - x < 60: jump = true
 	elif not goal.is_empty() and p.velocity.y > -100 and not goal[3]:
 		for q in s: if q[3] == false and absf(q[2] - goal[2]) < 90 and absf(q[0] - goal[0]) < 150: goal = q
 		if x > (goal[0] + goal[1]) / 2: go = -1 if x > goal[1] - 24 else 0
 	for m in level.mushrooms:                                            # a wall too high to jump: walk back onto the mushroom
 		if x > m.pos.x + 20 and x - m.pos.x < 260 and y > m.pos.y - 6 and p.is_on_floor(): back = 0.6
+	for q in level.secrets:                                              # a dead end: out again
+		if q.room.has_point(p.position - Vector2(0, 20)) and x > q.room.end.x - 34: back = 1.3
 	if back > 0.0: back -= get_physics_process_delta_time(); go = -1; jump = false
 	press_jump(p, jump)
 	press("right", go > 0); press("left", go < 0)

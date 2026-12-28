@@ -10,7 +10,7 @@ func _ready() -> void:
 	load_game()
 
 func fresh() -> Dictionary:
-	return {"version": 2, "coins": 0, "worlds": {}, "outfits": ["merah"], "wear": "merah", "hats": [], "hat": "",
+	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "outfits": ["merah"], "wear": "merah", "hats": [], "hat": "",
 		"settings": {"music": 0.7, "sfx": 0.9, "lang": "id" if OS.get_locale_language() == "id" else "en"}}
 
 func load_game() -> void:
@@ -29,8 +29,12 @@ func load_game() -> void:
 			var levels := {}
 			if w.get("levels") is Dictionary:
 				for n in w.levels:
-					if w.levels[n] is Dictionary and str(n) in ["1", "2", "3"]: levels[str(n)] = _record(w.levels[n])
+					if w.levels[n] is Dictionary and str(n).is_valid_int() and int(n) >= 1 and int(n) <= Worlds.get_world_info(str(id)).levels: levels[str(n)] = _record(w.levels[n])
 			elif w.has("done"): levels["3" if id == "hutan" else "1"] = _record(w)      # version 1 had one level per world
+			if _num(d.get("version"), 1) == 2 and str(id) in MOVED:              # version 2 had 3 levels in these worlds
+				var now := {}
+				for n in levels: now[MOVED[str(id)].get(n, n)] = levels[n]
+				levels = now
 			if not levels.is_empty(): data.worlds[str(id)] = {"levels": levels}
 	if d.get("outfits") is Array:
 		for o in d.outfits: if o is String and Outfits.has(o) and not o in data.outfits: data.outfits.append(o)
@@ -38,12 +42,18 @@ func load_game() -> void:
 	if d.get("hats") is Array:
 		for o in d.hats: if o is String and Outfits.HATS.has(o) and not o in data.hats: data.hats.append(o)
 	if d.get("hat") is String and d.hat in data.hats: data.hat = d.hat
+	if d.get("goals") is Array:
+		for g in d.goals: if g is String and Goals.LIST.has(g) and not g in data.goals: data.goals.append(g)
+	if d.get("stats") is Dictionary:
+		for k in data.stats: data.stats[k] = maxi(0, _num(d.stats.get(k), 0))
+	else: data.stats.earned = data.coins                             # an older save: at least what is in the purse now
 	if d.get("settings") is Dictionary:
 		for k in ["music", "sfx"]:
 			if d.settings.get(k) is float: data.settings[k] = clampf(d.settings[k], 0, 1)
 		if d.settings.get("lang") is String and d.settings.lang in ["id", "en"]: data.settings.lang = d.settings.lang
 
-func _record(w: Dictionary) -> Dictionary: return {"done": w.get("done") is bool and w.done, "treasures": clampi(_num(w.get("treasures"), 0), 0, 7), "coins": maxi(0, _num(w.get("coins"), 0))}
+const MOVED := {"pulau": {"3": "4"}, "gunung": {"2": "3", "3": "4"}}      # a new level was put before these
+func _record(w: Dictionary) -> Dictionary: return {"done": w.get("done") is bool and w.done, "treasures": clampi(_num(w.get("treasures"), 0), 0, 7), "coins": maxi(0, _num(w.get("coins"), 0)), "paid": maxi(0, _num(w.get("paid"), _num(w.get("coins"), 0)))}
 func _num(v, fallback: int) -> int: return int(v) if (v is float or v is int) else fallback
 
 func store() -> void:
@@ -54,7 +64,7 @@ func store() -> void:
 	f.store_string(JSON.stringify(data)); f.close()
 	DirAccess.rename_absolute(path + ".tmp", path)
 
-const EMPTY := {"done": false, "treasures": 0, "coins": 0}
+const EMPTY := {"done": false, "treasures": 0, "coins": 0, "paid": 0}
 func level(id: String, n: int) -> Dictionary:
 	return data.worlds[id].levels.get(str(n), EMPTY) if data.worlds.has(id) else EMPTY
 func level_done(id: String, n: int) -> bool: return level(id, n).done
@@ -62,19 +72,31 @@ func is_done(id: String) -> bool:                              # the whole world
 	var many: int = Worlds.get_world_info(id).get("levels", 0)
 	for n in many: if not level_done(id, n + 1): return false
 	return many > 0
-func started(id: String) -> bool: return data.worlds.has(id)
-func bank(coins: int) -> void:
-	if coins > 0: data.coins += coins; store()
-func finish(id: String, n: int, coins: int, treasures: int) -> void:
-	var w := level(id, n).duplicate()
-	w.done = true; w.treasures = int(w.treasures) | treasures; w.coins = maxi(int(w.coins), coins)
+func started(id: String) -> bool:                              # at least one level finished
+	if data.worlds.has(id): for n in data.worlds[id].levels: if data.worlds[id].levels[n].done: return true
+	return false
+func _write(id: String, n: int, w: Dictionary) -> void:
 	if not data.worlds.has(id): data.worlds[id] = {"levels": {}}
 	data.worlds[id].levels[str(n)] = w
-	data.coins += coins
-	store()
+func earn(coins: int) -> void: data.coins += coins; data.stats.earned += coins
+func count(what: String) -> void: data.stats[what] += 1               # stored with the next save
+## COINS. A level pays each coin once: `paid` remembers the best run that was paid out, so leaving, losing or starting
+## again never pays the same coins twice. A finished level that is played again pays half of that run, and a treasure or
+## a boss pays its bonus only the first time.
+func bank(id: String, n: int, coins: int) -> int:                      # left or lost: only coins beyond the best run
+	var w := level(id, n).duplicate(); var got := maxi(0, coins - int(w.get("paid", 0)))
+	if got > 0: w.paid = coins; earn(got); _write(id, n, w)
+	store(); return got
+func finish(id: String, n: int, coins: int, treasures: int, bonus := 0) -> int:
+	var w := level(id, n).duplicate(); var again: bool = w.done
+	var got := maxi(0, coins - int(w.get("paid", 0))) + 10 * count_bits(treasures & ~int(w.treasures))
+	if again: got = maxi(got, coins / 2 + 10 * count_bits(treasures & ~int(w.treasures)))
+	else: got += bonus
+	w.done = true; w.treasures = int(w.treasures) | treasures; w.coins = maxi(int(w.coins), coins); w.paid = maxi(int(w.get("paid", 0)), coins)
+	_write(id, n, w); earn(got); store(); return got
 ## Coins only: outfits are never sold for real money.
 func buy_outfit(o: String) -> bool:
-	if not Outfits.has(o) or o in data.outfits or data.coins < Outfits.price(o): return false
+	if not Outfits.has(o) or o in data.outfits or Outfits.price(o) < 0 or data.coins < Outfits.price(o): return false
 	data.coins -= Outfits.price(o); data.outfits.append(o); data.wear = o; store(); return true
 func wear(o: String) -> void:
 	if o in data.outfits: data.wear = o; store()

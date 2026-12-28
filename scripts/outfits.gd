@@ -9,7 +9,15 @@ const LIST := {
 	"manggis": {"price": 150, "shirt": Color("8b3fae"), "shorts": Color("dfe6c8")},
 	"malam": {"price": 250, "shirt": Color("343a52"), "shorts": Color("c23a34")},
 	"kelapa": {"price": 250, "shirt": Color("f3eedf"), "shorts": Color("3b9c8c")},
-	"emas": {"price": 500, "shirt": Color("ffd23c"), "shorts": Color("fff0b0")}}
+	"emas": {"price": 500, "shirt": Color("ffd23c"), "shorts": Color("fff0b0")},
+	# skins with a printed pattern: three for coins, three for a goal (goals.gd)
+	"kawung": {"price": 300, "shirt": Color("7a4522"), "shorts": Color("e8d6a8"), "ink": Color("f2dfae"), "pattern": 1},
+	"parang": {"price": 350, "shirt": Color("f0e0b8"), "shorts": Color("5a3218"), "ink": Color("6b3a1c"), "pattern": 2},
+	"ombak": {"price": 400, "shirt": Color("1f6fc0"), "shorts": Color("123f78"), "ink": Color("e4f6ff"), "pattern": 3},
+	"harimau": {"price": -1, "shirt": Color("f2902a"), "shorts": Color("40291c"), "ink": Color("3a2016"), "pattern": 4},
+	"rajadurian": {"price": -1, "shirt": Color("7d9a2c"), "shorts": Color("5a4420"), "ink": Color("d9dc5a"), "pattern": 5},
+	"pemburu": {"price": -1, "shirt": Color("17605a"), "shorts": Color("3a2a4e"), "ink": Color("ffd23c"), "pattern": 6}}
+static func is_skin(id: String) -> bool: return LIST[id].has("pattern")
 const SHADER := preload("res://scripts/outfit.gdshader")
 const MASK := preload("res://assets/chars/bimo_mask.png")
 static func has(id: String) -> bool: return LIST.has(id)
@@ -18,6 +26,7 @@ static func material(id: String) -> ShaderMaterial:
 	if id == "merah" or not has(id): return null                 # the painting itself
 	var m := ShaderMaterial.new(); m.shader = SHADER
 	m.set_shader_parameter("mask", MASK); m.set_shader_parameter("shirt", LIST[id].shirt); m.set_shader_parameter("shorts", LIST[id].shorts)
+	if is_skin(id): m.set_shader_parameter("ink", LIST[id].ink); m.set_shader_parameter("pattern", LIST[id].pattern)
 	return m
 
 ## Hats: price, and the place of the headband in each of Bimo's 24 drawings [x, y, tilt in degrees].
@@ -35,6 +44,8 @@ static func put_on(body: Sprite2D, hat: String) -> void:
 		var s := Sprite2D.new(); s.texture = HAT_TEX; s.hframes = 8; s.vframes = 2; s.frame = row * 8 + HAT_ROW.find(hat)
 		s.offset.y = -32; s.show_behind_parent = row == 1; body.add_child(s)
 static func fit(body: Sprite2D) -> void:                             # after every change of drawing or direction
+	var at: Array = HEAD[body.frame]
+	if body.material != null: body.material.set_shader_parameter("head", Vector2(at[0], at[1]))
 	if body.get_child_count() == 0: return
-	var at: Array = HEAD[body.frame]; var side := -1.0 if body.flip_h else 1.0
+	var side := -1.0 if body.flip_h else 1.0
 	for s in body.get_children(): s.position = body.offset + Vector2((at[0] - 136) * side, at[1] - 128 + 5); s.rotation = deg_to_rad(at[2]) * side; s.flip_h = body.flip_h

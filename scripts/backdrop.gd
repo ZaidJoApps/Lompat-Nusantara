@@ -7,18 +7,25 @@ var view: Control
 const LIGHT := [Color(0.90, 0.97, 1.0, 0.16), Color(1.0, 0.86, 0.55, 0.22), Color(0.95, 0.52, 0.42, 0.26)]      # morning, afternoon, sunset
 var light := LIGHT[0]
 var floor_tint := Color("2f4a33")
-func setup(world: String, number := 1) -> void:
-	light = LIGHT[number - 1]
+func setup(world: String, number := 1, art := "") -> void:
+	light = LIGHT[mini(number, 3) - 1]
 	if world == "pulau": floor_tint = Color("c79a5c")
-	if world == "gunung": light = [Color(0.95, 0.75, 0.6, 0.20), Color(0.55, 0.65, 0.95, 0.20), Color(1.0, 0.42, 0.25, 0.24)][number - 1]; floor_tint = Color("2a1c1c")
+	if world == "gunung": light = [Color(0.95, 0.75, 0.6, 0.20), Color(0.55, 0.65, 0.95, 0.20), Color(0.55, 0.65, 0.95, 0.20), Color(1.0, 0.42, 0.25, 0.24)][number - 1]; floor_tint = Color("2a1c1c")
+	if art == "karang": light = Color(0.35, 0.9, 0.95, 0.24)
+	if art == "gua": light = Color(0.10, 0.04, 0.07, 0.50)
 	layer = -10
-	far = load("res://assets/world/bg_%s_far.png" % world)
-	mid = load("res://assets/world/bg_%s_mid.png" % world)
+	far = load(own(world, art, "far"))
+	mid = load(own(world, art, "mid"))
 	view = Control.new()
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.draw.connect(_paint)
 	add_child(view)
+
+## A level with its own background uses it as soon as the picture exists.
+static func own(world: String, art: String, part: String) -> String:
+	var p := "res://assets/world/bg_%s_%s.png" % [art, part]
+	return p if art != "" and ResourceLoader.exists(p) else "res://assets/world/bg_%s_%s.png" % [world, part]
 
 var cam := Vector2.ZERO
 func follow(center: Vector2) -> void:

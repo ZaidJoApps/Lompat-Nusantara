@@ -6,47 +6,76 @@ class FakeShop extends BillingProvider:
 	func buy(product: String) -> void:
 		if answer == "ok": purchases_verified.emit(PackedStringArray([product]))
 		purchase_result.emit(product, answer)
+class RealShop extends FakeShop:
+	func keeps_receipts() -> bool: return true
 var bad := 0
 func ok(what: String, good: bool) -> void:
 	if not good: bad += 1
 	print("  ok   " if good else "  FAIL ", what)
 func _ready() -> void:
 	Game.host = self
-	Save.path = "user://rules_check.json"; Save.enabled = true
+	Save.path = "user://rules_check.json"; Save.enabled = true; Worlds.receipts = "user://rules_check.dat"; DirAccess.remove_absolute(Worlds.receipts)
 	DirAccess.remove_absolute(Save.path); Save.load_game()
 	ok("new game: only world 1 is open", Worlds.can_enter("kampung") and not Worlds.can_enter("pasar") and not Worlds.can_enter("hutan"))
-	ok("premium worlds are locked", not Worlds.can_enter("pulau") and not Worlds.can_enter("gunung"))
+	ok("premium worlds: only the free try of level 1", Worlds.can_enter("pulau") and Worlds.is_trial("gunung", 1) and not Worlds.can_enter("pulau", 2) and not Worlds.can_enter("gunung", 4) and not Worlds.is_owned("pulau"))
 	ok("only level 1 of it", not Worlds.can_enter("kampung", 2) and not Worlds.can_enter("kampung", 4) and not Worlds.can_enter("kampung", 0))
 	Save.finish("kampung", 1, 30, 5); Save.finish("kampung", 1, 12, 2)
 	ok("level 1 opens level 2, not world 2", Worlds.can_enter("kampung", 2) and not Worlds.can_enter("kampung", 3) and not Worlds.can_enter("pasar") and Worlds.next_level("kampung") == 2)
 	Save.finish("kampung", 2, 0, 0); Save.finish("kampung", 3, 0, 0)
 	ok("finishing world 1 opens world 2", Worlds.can_enter("pasar") and not Worlds.can_enter("hutan"))
 	Save.load_game()
-	ok("progress is still there after a restart", Save.is_done("kampung") and Save.data.coins == 42 and Save.level_percent("kampung", 1) == 100 and Save.percent("kampung") == 80)
+	ok("progress is still there after a restart", Save.is_done("kampung") and Save.data.coins == 66 and Save.level_percent("kampung", 1) == 100 and Save.percent("kampung") == 80)
 	for n in 3: Save.finish("pasar", n + 1, 0, 0); Save.finish("hutan", n + 1, 0, 0)
-	ok("a finished campaign opens no premium world", not Worlds.can_enter("pulau") and not Worlds.can_enter("gunung"))
+	ok("a finished campaign opens no premium world", not Worlds.can_enter("pulau", 2) and not Worlds.can_enter("gunung", 2))
 	Save.data.worlds["pulau"] = {"levels": {"1": {"done": true, "treasures": 7, "coins": 1}}}; Save.store(); Save.load_game()
-	ok("an edited save opens no premium world", not Worlds.can_enter("pulau"))
+	ok("an edited save (or a finished free try) opens no premium world", not Worlds.can_enter("pulau", 2))
 	Save.data.worlds.erase("pulau")
-	ok("play() refuses a locked world", not Game.play("pulau"))
-	var l := Game.LEVEL.instantiate(); l.world = "gunung"; add_child(l)
+	ok("play() refuses a locked world", not Game.play("pulau", 2))
+	var l := Game.LEVEL.instantiate(); l.world = "gunung"; l.number = 2; add_child(l)
 	ok("the level scene refuses a locked world by itself", l.player == null and not l.is_processing()); 
 	await get_tree().create_timer(0.6).timeout
 	if is_instance_valid(l): l.queue_free()
 	Worlds.buy("pulau"); await get_tree().process_frame
 	ok("pressing buy without a shop unlocks nothing", not Worlds.is_owned("pulau"))
 	var shop := FakeShop.new(); Worlds.set_provider(shop)
-	Worlds.buy("pulau"); await get_tree().process_frame
-	ok("the shop sells the worlds and the bundle", Worlds.is_owned("pulau") and Worlds.can_buy("gunung") and Worlds.can_buy_bundle())
+	ok("the shop sells the worlds and the bundle", Worlds.can_buy("pulau") and Worlds.can_buy("gunung") and Worlds.can_buy_bundle())
+	Worlds.buy("pulau"); await get_tree().process_frame; ok("buying through the shop unlocks it", Worlds.is_owned("pulau"))
 	shop.purchases_verified.emit(PackedStringArray())
 	ok("no test access in this build", not TesterProvider.allowed())
 	for a in ["cancel", "error", "pending"]:
 		shop.answer = a; shop.buy("lompat_pulau_legenda"); ok("answer '%s' unlocks nothing" % a, not Worlds.is_owned("pulau"))
 	shop.answer = "ok"; shop.buy("lompat_pulau_legenda")
 	ok("a verified purchase unlocks its world only", Worlds.is_owned("pulau") and not Worlds.is_owned("gunung"))
-	ok("... its first level only", Worlds.can_enter("pulau") and not Worlds.can_enter("pulau", 2) and not Worlds.can_enter("gunung"))
+	ok("... its first level only", Worlds.can_enter("pulau") and not Worlds.can_enter("pulau", 2) and not Worlds.can_enter("gunung", 2))
+	ok("owning one world: the bundle is not sold any more", not Worlds.can_buy_bundle() and Worlds.can_buy("gunung"))
 	shop.buy(Worlds.BUNDLE); ok("the bundle unlocks both", Worlds.is_owned("pulau") and Worlds.is_owned("gunung"))
-	shop.purchases_verified.emit(PackedStringArray()); ok("a refund locks it again", not Worlds.is_owned("pulau") and not Worlds.can_enter("pulau"))
+	shop.purchases_verified.emit(PackedStringArray()); ok("a refund locks it again", not Worlds.is_owned("pulau") and Worlds.is_trial("pulau", 1))
+	shop.purchases_verified.emit(PackedStringArray(["lompat_pulau_legenda", "lompat_gunung_membara"]))
+	ok("both worlds bought one by one: the bundle is not sold", not Worlds.can_buy_bundle())
+	shop.purchases_verified.emit(PackedStringArray())
+	# offline: only a real shop's confirmed answer is remembered
+	ok("a test shop leaves no receipts", not FileAccess.file_exists(Worlds.receipts))
+	var real := RealShop.new(); Worlds.set_provider(real); real.purchases_verified.emit(PackedStringArray(["lompat_pulau_legenda"]))
+	Worlds.owned.clear(); Worlds.set_provider(RealShop.new())
+	ok("bought earlier, now offline: still open", Worlds.is_owned("pulau") and not Worlds.is_owned("gunung"))
+	Worlds.provider.purchases_verified.emit(PackedStringArray()); Worlds.owned.clear(); Worlds.set_provider(RealShop.new())
+	ok("a refund also clears the receipts", not Worlds.is_owned("pulau"))
+	Worlds.owned["lompat_pulau_legenda"] = true; Worlds.store_receipts(); Worlds.owned.clear()
+	var raw := FileAccess.get_file_as_bytes(Worlds.receipts); var rf := FileAccess.open(Worlds.receipts, FileAccess.WRITE); rf.store_string('{"time":9999999999,"products":["lompat_pulau_legenda"]}'); rf.close(); Worlds.load_receipts()
+	ok("hand-written receipts open nothing", not Worlds.is_owned("pulau") and raw.size() > 40)
+	DirAccess.remove_absolute(Worlds.receipts); Worlds.set_provider(FakeShop.new())
+	# coins: nothing is paid twice
+	Save.data = Save.fresh()
+	ok("leaving pays the coins once", Save.bank("kampung", 1, 20) == 20 and Save.bank("kampung", 1, 20) == 0 and Save.bank("kampung", 1, 25) == 5 and not Save.level_done("kampung", 1) and not Save.started("kampung"))
+	ok("then finishing pays only the rest + treasures", Save.finish("kampung", 1, 40, 1) == 25)
+	ok("a replay pays half, an old treasure nothing", Save.finish("kampung", 1, 40, 1) == 20 and Save.finish("kampung", 1, 0, 1) == 0 and Save.finish("kampung", 1, 0, 2) == 10)
+	for n in 4: Save.finish("pulau", n + 1, 1, 0)
+	Save.load_game(); ok("a 4th level is saved", Save.level_done("pulau", 4) and Save.is_done("pulau"))
+	Save.data = Save.fresh(); Save.data.stats.stomps = 50; Save.finish("kampung", 1, 10, 7); var won := Goals.check()
+	ok("a goal gives its skin once", won == ["g_stomp"] and "harimau" in Save.data.outfits and Goals.check().is_empty())
+	ok("a goal skin cannot be bought", not Save.buy_outfit("pemburu"))
+	Save.load_game(); ok("goals are still there after a restart", Goals.done("g_stomp") and Save.data.stats.stomps == 50 and "harimau" in Save.data.outfits)
+	Save.data = Save.fresh()
 	Save.data.coins = 100
 	ok("an outfit costs coins", Save.buy_outfit("laut") and Save.data.coins == 20 and Save.data.wear == "laut")
 	ok("not twice, and not without enough coins", not Save.buy_outfit("laut") and not Save.buy_outfit("emas") and Save.data.coins == 20)
@@ -57,6 +86,9 @@ func _ready() -> void:
 	Save.wear("emas"); ok("only your own clothes can be worn", Save.data.wear == "laut")
 	var f := FileAccess.open(Save.path, FileAccess.WRITE); f.store_string('{"version":1,"coins":77,"worlds":{"kampung":{"done":true,"treasures":3,"coins":9},"pasar":{"done":true,"treasures":0,"coins":1},"hutan":{"done":true,"treasures":1,"coins":2}},"settings":{}}'); f.close(); Save.load_game()
 	ok("a save from the first version keeps its progress", Save.data.coins == 77 and Save.level_done("kampung", 1) and not Save.level_done("kampung", 2) and Worlds.can_enter("pasar", 2) and Save.level_done("hutan", 3) and Worlds.can_enter("hutan", 1) and Worlds.can_enter("hutan", 3))
+	f = FileAccess.open(Save.path, FileAccess.WRITE); f.store_string('{"version":2,"coins":310,"outfits":["merah","laut"],"wear":"laut","hats":["caping"],"hat":"caping","worlds":{"kampung":{"levels":{"1":{"done":true,"treasures":7,"coins":60}}},"gunung":{"levels":{"1":{"done":true,"treasures":1,"coins":5},"2":{"done":true,"treasures":2,"coins":6},"3":{"done":true,"treasures":4,"coins":7}}}},"settings":{"music":0.2,"sfx":0.3,"lang":"id"}}'); f.close(); Save.load_game()
+	ok("a 0.3.0 save keeps coins, clothes, settings and levels", Save.data.coins == 310 and Save.data.wear == "laut" and Save.data.hat == "caping" and Save.data.settings.lang == "id" and Save.level("kampung", 1).treasures == 7 and Save.level_done("gunung", 3) and Save.level("gunung", 4).treasures == 4 and not Save.level_done("gunung", 2))
+	ok("... and is not paid again for old coins", Save.bank("kampung", 1, 60) == 0)
 	f = FileAccess.open(Save.path, FileAccess.WRITE); f.store_string("{broken"); f.close(); Save.load_game()
 	ok("a damaged save starts clean without a crash", Save.data.coins == 0 and not Save.is_done("kampung"))
 	f = FileAccess.open(Save.path, FileAccess.WRITE); f.store_string('{"coins":"x","worlds":{"kampung":5,"pasar":{"done":"yes","treasures":[]}},"settings":{"music":"loud"}}'); f.close(); Save.load_game()

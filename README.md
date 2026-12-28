@@ -26,7 +26,7 @@ fingers work together, and the layout follows the screen size and the camera cut
 | Folder | Content |
 |---|---|
 | `scenes/` | `main.tscn` (start), `level.tscn` (every level) |
-| `scripts/` | `game.gd` pages, `level_data.gd` the fifteen levels as data, `level.gd` builds and runs one, `player.gd`, `enemy.gd`, `boss.gd`, `hud.gd`, `touch_controls.gd`, `main_menu.gd`, `world_map.gd`, `ui_kit.gd` look of the buttons, `save.gd`, `outfits.gd` and `shop.gd`, `loc.gd` Indonesian and English text, `sfx.gd` |
+| `scripts/` | `game.gd` pages, `level_data.gd` the seventeen levels as data, `level.gd` builds and runs one, `player.gd`, `enemy.gd`, `boss.gd`, `hud.gd`, `goals.gd` (achievements), `touch_controls.gd`, `main_menu.gd`, `world_map.gd`, `ui_kit.gd` look of the buttons, `save.gd`, `outfits.gd` and `shop.gd`, `loc.gd` Indonesian and English text, `sfx.gd` |
 | `scripts/world_unlock_manager.gd` | the only place that decides which world may be entered |
 | `scripts/billing/` | shop interface: `billing_provider.gd` (no shop), `google_play_provider.gd` and `tester_provider.gd` (test builds only) |
 | `assets/` | finished pictures and sound |
@@ -36,7 +36,7 @@ fingers work together, and the layout follows the screen size and the camera cut
 A new level is one more entry in `level_data.gd` plus its `levels` count in `world_unlock_manager.gd`.
 
 ## Checks
-`bash tests/run.sh <path to Godot.exe>` plays all fifteen levels with an automatic player, climbs to all 45 treasures,
+`bash tests/run.sh <path to Godot.exe>` plays all seventeen levels with an automatic player, climbs to all 51 treasures, walks into the 11 hidden passages,
 clicks every button, tries the touch buttons with two fingers and tests saving and the premium locks. The checks never
 touch the player's save.
 
@@ -44,6 +44,7 @@ touch the player's save.
 1. Install the Android export templates of the same Godot version, a JDK 17 and the Android SDK; set both paths in *Editor Settings > Export > Android*.
 2. *Project > Export > Android Debug > Export Project* makes a test APK in `builds/`.
 3. Google Play needs an **AAB**: install the Android build template, turn on *Use Gradle Build*, choose AAB, and sign with your own upload key. Never put the key or its password in this folder.
+   *User Data Backup > Allow* is on: Android keeps the save (coins, progress) with the player's Google backup.
 4. Raise `version/code` for every upload. The package name `com.zlaystudio.lompatnusantara` can no longer change after the first upload, so decide on it before that.
 
 ## Google Play Billing
@@ -51,7 +52,9 @@ touch the player's save.
 The export preset *Android Debug* has the feature `premium_test`: in such a debug build both worlds are open for testing, with a
 "TEST VERSION" note and no payment. Never give this feature to a release preset (a release build ignores it anyway).
 Ready in the code: the shop interface, price and purchase states, restore, and the lock. A world opens only after a verified
-answer from the shop; nothing about ownership is written to the save file.
+answer from the shop; nothing about ownership is written to the save file. The shop's last confirmed answer is kept for 30 days in
+`user://receipts.dat` (encrypted, bound to the device), so a buyer can start without internet; a refund clears it.
+Level 1 of both premium worlds can be tried for free. The bundle is offered only while neither world is owned.
 
 Still needed for real sales:
 1. Turn on *Use Gradle Build*, enable `addons/GodotGooglePlayBilling` in the project settings and remove `addons/*` from the export's exclude filter.
@@ -68,18 +71,22 @@ Still needed for real sales:
 
 ## Features
 - 3 free worlds with 3 levels each: Kampung Ceria, Pasar Misterius, Hutan Durian (level 3 ends with the Giant Durian, four hits)
-- 2 premium worlds with 3 levels each: Pulau Legenda (boss: Giant Coconut Crab, four hits) and Gunung Membara (boss: Lava Giant, five hits)
+- 2 premium worlds with 4 levels each, level 1 free to try: Pulau Legenda (boss: Giant Coconut Crab, four hits) and Gunung Membara (boss: Lava Giant, five hits)
 - Running, high and low jumps, forgiving jump timing, stomping, hearts, lives, checkpoints
 - Sambal Rush, Bamboo Jump, angklung power
 - Chickens, monkeys, rolling durians and lava rocks, charging geese, pouncing cats, diving bats, crabs, flying fish, fire-spitting lizards
-- Spikes, water and lava, moving and sleeping platforms, bouncy mushrooms, falling platforms, durians dropping from trees
-- 3 hidden treasures per level, coins kept after a game over, saved progress
-- Shop with 8 outfits and 8 hats for Bimo, paid with collected coins only (never real money)
+- Spikes, water and lava, moving and sleeping platforms, bouncy mushrooms, falling platforms, durians and coconuts dropping from trees
+- Tides (rafts ride on the water, high water covers low reefs), lava geysers, hidden passages in hills
+- 3 hidden treasures per level, coins kept after a game over, saved progress; no coin is paid twice, a replay pays half
+- 10 goals (achievements) for coins and special skins
+- Shop with 8 outfits, 6 printed skins (3 for coins, 3 for goals) and 8 hats, never for real money
 - World map with five islands and a level picker, pause, settings (music, sounds, language), result and game over screens
 - Original music and sounds, Indonesian and English
 
 ## Known limitations
 - Worlds 4 and 5 can only be played in a test build until Google Play Billing is connected.
-- A player who bought a world and starts the game without internet might find it locked; to be checked when billing is connected.
+- Buying, restoring and starting offline after a purchase were only tested with a pretend shop, not with Google Play.
+- Desa Nelayan, Terumbu Karang and Gua Lava still use their world's general background until their own pictures arrive (`LOMPAT_NUSANTARA_ASSET_PROMPTS.md`).
+- Premium skins are planned (Garuda first) but not in the game: their art is not made yet, so nothing is shown.
 - Billing is not connected (see above).
 - Difficulty was measured with an automatic player, not with people.

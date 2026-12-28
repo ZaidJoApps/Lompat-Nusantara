@@ -1,0 +1,28 @@
+# Lompat Nusantara 0.3.0: what changed since 0.2.0
+
+## Worlds and levels
+- Two premium worlds with four levels each. **Pulau Legenda:** Pantai Kelapa, Desa Nelayan, Terumbu Karang, Sarang Kepiting (boss: Giant Coconut Crab). **Gunung Membara:** Kaki Gunung, Gua Lava, Punggung Abu, Kawah Membara (boss: Lava Giant). 17 levels in all, 51 hidden treasures.
+- Every level has a name, in English and Indonesian.
+- Level 1 of each premium world is free to try.
+- 11 hidden passages: a hill wall that looks solid fades when Bimo walks into it; 5 coins inside.
+
+## New things in the levels
+- **Tides** (Pantai Kelapa, Desa Nelayan, Terumbu Karang): the water rises and falls every 15 seconds. A sound and a message come 1.6 seconds before, and a small glass at the top shows the water height. Rafts and boats ride on it; high water covers the low reef rocks, which blink first.
+- **Lava geysers** (Gua Lava, Punggung Abu): bubble for 1 second, then erupt for 1 second.
+- Coconuts falling from palms, each with a shadow first.
+- New enemies: goose, cat, bat, crab, flying fish, lava rock, fire lizard.
+- Sounds for the tide and geysers; quiet sea and volcano sounds behind the music.
+
+## Shop and goals
+- 8 hats; 6 printed skins: Kawung Batik, Parang Batik, Ocean Waves (coins), Tiger Stripes, Durian King, Treasure Hunter (goals).
+- 10 goals that pay coins or a skin, once each.
+
+## Fair coins
+- No coin is paid twice: leaving or losing pays only what is beyond the best earlier run, a finished level pays half when played again, and treasures and bosses pay their bonus only the first time. Endless boss helpers pay nothing.
+
+## Saving and premium
+- The save now holds four levels per world, goals and counters. Saves from 0.1, 0.2 and earlier 0.3.0 test versions are taken over.
+- The bundle was still offered to someone who already owned the worlds: fixed. It is now offered only while neither world is owned, so nobody pays for a world twice.
+- "Already owned" no longer reports success before Google Play confirms it.
+- A confirmed purchase is remembered on the device (encrypted) for 30 days for playing offline; a refund clears it.
+- Android backup of the save is turned on.

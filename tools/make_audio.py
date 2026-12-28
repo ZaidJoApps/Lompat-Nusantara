@@ -101,6 +101,13 @@ def sfx():
     x=t(.2); r["bat"]=(sweep(2300,1500,.2)+.5*sweep(3100,2100,.2))*(.5+.5*np.sign(np.sin(2*np.pi*28*x)))*np.exp(-x*8)*.5
     x=t(.2); r["crab"]=sum(np.pad(pluck(n,.06)*3,(int(SR*d),0))[:len(x)] if int(SR*d)+int(SR*.06)>=len(x) else np.pad(pluck(n,.06)*3,(int(SR*d),len(x)-int(SR*d)-len(pluck(n,.06)))) for n,d in((62,0),(67,.09)))
     x=t(.4); r["fire"]=lp(noise(len(x)),5)*np.minimum(1,x*30)*np.exp(-x*8)*1.3+.3*sweep(420,140,.4)*np.exp(-x*9)
+    x=t(1.3); r["tide"]=lp(noise(len(x)),7)*np.sin(np.pi*x/1.3)**2*1.4+.25*np.sin(2*np.pi*np.cumsum(180+120*x)/SR)*np.sin(np.pi*x/1.3)**2
+    x=t(.9); r["bubble"]=sum(np.pad(sweep(160+30*i,420+40*i,.08)*np.sin(np.pi*t(.08)/.08),(int(SR*.1*i),0))[:len(x)] if int(SR*.1*i)+int(SR*.08)>=len(x) else np.pad(sweep(160+30*i,420+40*i,.08)*np.sin(np.pi*t(.08)/.08),(int(SR*.1*i),len(x)-int(SR*.1*i)-int(SR*.08))) for i in range(8))*.7
+    x=t(.9); r["geyser"]=lp(noise(len(x)),9)*np.minimum(1,x*25)*np.exp(-x*3.2)*1.5+.5*sweep(150,60,.9)*np.exp(-x*4)
+    # ambience: loops without a seam (the end is faded over the beginning)
+    def loop(a,f): a[:f]=a[:f]*np.linspace(0,1,f)+a[-f:]*np.linspace(1,0,f); return a[:-f]
+    x=t(9.); w=.35+.65*np.sin(np.pi*((x%4.)/4.))**2; r["amb_sea"]=loop(lp(noise(len(x)),9)*w,SR)
+    x=t(9.); r["amb_volcano"]=loop(lp(lp(noise(len(x)),40),40)*(1+.4*np.sin(2*np.pi*x/4.))*3+.02*lp(noise(len(x)),3)*(rng.random(len(x))>.9995),SR)
     x=t(.16); r["shoo"]=sweep(300,520,.16)*np.sin(np.pi*x/.16)*.6
     return r
 def write(name,a,peak):

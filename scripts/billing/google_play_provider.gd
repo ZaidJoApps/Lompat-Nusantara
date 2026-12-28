@@ -29,6 +29,7 @@ func start(ids: PackedStringArray) -> void:
 
 func _connect() -> void:
 	if client.get_connection_state() in [0, 3]: client.start_connection()
+func keeps_receipts() -> bool: return true
 func available() -> bool: return client != null and client.is_ready() and not details.is_empty()
 func price(product: String) -> String: return prices.get(product, "")
 
@@ -38,7 +39,7 @@ func buy(product: String) -> void:
 		_connect(); purchase_result.emit.call_deferred(product, "error"); return
 	buying = product
 	var code := int(client.purchase(product).get("response_code", 0))
-	if code == 7: client.query_purchases(0); _answer("ok")        # already owned: the list above unlocks it
+	if code == 7: client.query_purchases(0)                       # already owned: the answer to this decides
 	elif code != 0: _answer("error")
 
 func restore() -> void:
@@ -81,12 +82,13 @@ func _accept(p: Dictionary) -> void:                             # only state 1 
 	if not bool(p.get("is_acknowledged", false)): client.acknowledge_purchase(str(p.get("purchase_token", "")))
 
 func _on_purchases(r: Dictionary) -> void:
-	if int(r.get("response_code", -1)) != 0: _end_restore(false); return
+	if int(r.get("response_code", -1)) != 0: _end_restore(false); _answer("error"); return
 	paid.clear()                                                   # a refunded product is no longer in the list
 	for p in r.get("purchases", []):
 		if int(p.get("purchase_state", 0)) == 1: _accept(p)
 	purchases_verified.emit(PackedStringArray(paid.keys()))
 	_end_restore(true)
+	if buying in paid: _answer("ok")
 
 func _on_updated(r: Dictionary) -> void:
 	var code := int(r.get("response_code", -1))
@@ -98,5 +100,5 @@ func _on_updated(r: Dictionary) -> void:
 				if state == 1: purchases_verified.emit(PackedStringArray(paid.keys())); _answer("ok")
 				elif state == 2: _answer("pending")
 	elif code == 1: _answer("cancel")
-	elif code == 7: client.query_purchases(0); _answer("ok")
+	elif code == 7: client.query_purchases(0)
 	else: _answer("error")

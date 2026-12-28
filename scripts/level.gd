@@ -36,6 +36,8 @@ var gem: Sprite2D
 var gem_at := Vector2.INF
 var clock := 0.0
 var over := false
+var earned := 0
+var new_goals: Array = []
 var shake := 0.0
 var cam_at := Vector2.ZERO
 var look := 0.0
@@ -43,6 +45,14 @@ var bubble: PanelContainer
 var bubble_text: Label
 var pics := {}
 var shots: Array = []                  # {pos, vel, g, land, kind, life, sprite, shadow}: fireballs, coconuts, falling rocks
+var bonus := 0                         # first-time treasures and boss: paid when the level is finished
+var hearts_lost := 0
+var secrets: Array = []               # {room, cover, found}: hidden passages
+var floats: Array = []                 # {body, off}: they ride on the tide
+var reefs: Array = []                  # {body, shape, sprite}: covered at high water
+var geysers: Array = []                # {x, y, every, t}
+var sea := 664.0                       # y of the water line
+var steam: Node2D
 var style: Dictionary                   # colours and pictures of this world
 const EDGE := Color("3a1a0c")
 const SOIL := Color("2a130a")
@@ -50,8 +60,8 @@ const LOOKS := {
 	"kampung": {"deep": SOIL, "edge": EDGE, "water": Color("2f9fc4"), "foam": Color("8fe0ee")},
 	"pasar": {"deep": Color("2b100c"), "edge": EDGE, "water": Color("2b8f9b"), "foam": Color("9fe3d6")},
 	"hutan": {"deep": Color("0d1a14"), "edge": Color("12241a"), "water": Color("1d6f6a"), "foam": Color("7fd6b4"), "boss": "durian"},
-	"pulau": {"deep": Color("4a2c12"), "edge": Color("7a4a1e"), "water": Color("18a6b8"), "foam": Color("c8fbf4"), "boss": "crab", "spikes": ["urchin", 0.24, 12.0], "bounce": ["clam", 0.52]},
-	"gunung": {"deep": Color("140c0c"), "edge": Color("1c1216"), "water": Color("e0480e"), "foam": Color("ffd23c"), "boss": "giant", "spikes": ["lavaspikes", 0.26, 6.0], "crate": "boulder", "drop": "rock"}}
+	"pulau": {"deep": Color("4a2c12"), "edge": Color("7a4a1e"), "water": Color("18a6b8"), "foam": Color("c8fbf4"), "boss": "crab", "drop": "coconut", "spikes": ["urchin", 0.24, 12.0], "bounce": ["clam", 0.52]},
+	"gunung": {"deep": Color("140c0c"), "edge": Color("1c1216"), "water": Color("e0480e"), "foam": Color("ffd23c"), "boss": "giant", "dream": Color(1.3, 1.5, 1.9, 0.6), "spikes": ["lavaspikes", 0.26, 6.0], "crate": "boulder", "drop": "rock"}}
 
 func _ready() -> void:
 	if not Worlds.can_enter(world, number):                             # opened directly, or a locked world: never playable
@@ -61,8 +71,8 @@ func _ready() -> void:
 	d = LevelData.L[world + str(number)]; style = LOOKS[world]
 	width = d.length * TILE
 	backdrop = preload("res://scripts/backdrop.gd").new()
-	add_child(backdrop); backdrop.setup(world, number)
-	build_water(); build_scenery(); build_ground(); build_things()
+	add_child(backdrop); backdrop.setup(world, number, d.get("art", ""))
+	build_water(); build_scenery(); build_ground(); build_things(); build_tide()
 	fx = preload("res://scripts/fx.gd").new()
 	player = Player.new(); player.level = self
 	player.position = at(d.start[0], d.start[1])
@@ -80,7 +90,7 @@ func _ready() -> void:
 	cam_at = Vector2(player.position.x, 360)
 	hud = SCORE_SCRIPT.new(); hud.level = self
 	add_child(hud)
-	Sfx.song(world)
+	Sfx.song(world); Sfx.ambience({"pulau": "sea", "gunung": "volcano"}.get(world, ""))
 	hud_dirty()
 
 func at(x: float, h: float) -> Vector2: return Vector2(x * TILE, BASE - h * TILE)
@@ -108,6 +118,9 @@ func build_ground() -> void:
 		var cs := CollisionShape2D.new(); var box := RectangleShape2D.new()
 		box.size = r.size; cs.shape = box; cs.position = r.get_center()
 		body.add_child(cs); add_child(body)
+		for q in d.get("secrets", []):
+			if q[0] == g[0]: hollow(g, q, body, tex); break
+		if body.get_child_count() > 1: continue
 		var s := Sprite2D.new()
 		s.texture = tex; s.centered = false; s.region_enabled = true
 		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -143,6 +156,45 @@ func build_ground() -> void:
 		box.size = Vector2(40, 4000); cs.shape = box; cs.position = Vector2(w[0], -600)
 		body.add_child(cs); add_child(body)
 
+## A hidden passage in a hill: [left edge of the hill, end of the passage, floor h]. The wall in front looks solid and
+## fades when Bimo walks into it. Passage up to the end of the hill = a tunnel, shorter = a dead end.
+func hollow(g: Array, q: Array, body: StaticBody2D, tex: Texture2D) -> void:
+	var top: float = BASE - g[2] * TILE; var floor_at: float = BASE - q[2] * TILE; var roof := top + 0.4 * TILE; var up := top - GROUND_TOP
+	var x0: float = g[0] * TILE; var x1: float = q[1] * TILE; var end: float = g[1] * TILE
+	body.get_child(0).free()
+	for b in [Rect2(x0, top, end - x0, roof - top), Rect2(x0, floor_at, end - x0, 1000.0 - floor_at), Rect2(x1, top, end - x1, floor_at - top)]:
+		if b.size.x < 1.0: continue
+		var cs := CollisionShape2D.new(); var box := RectangleShape2D.new(); box.size = b.size; cs.shape = box; cs.position = b.get_center(); body.add_child(cs)
+	for part in [[roof, 96.0, floor_at - roof + 2, -1, Color(0.36, 0.33, 0.36)], [up + (floor_at - top), 0.0, GROUND_TOP, 1, Color(0.62, 0.6, 0.62)]]:      # inside: a dark wall and the floor
+		var s := Sprite2D.new(); s.texture = tex; s.centered = false; s.region_enabled = true; s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED; s.modulate = part[4]; s.z_index = part[3]
+		s.region_rect = Rect2(x0, part[1], x1 - x0, part[2]); s.position = Vector2(x0, part[0]); add_child(s)
+	var cover := Node2D.new(); cover.z_index = 5; add_child(cover)
+	for part in [[x0, end, up, roof, self], [x0, x1, roof, floor_at, cover], [x1, end, roof, floor_at, self], [x0, end, floor_at, up + tex.get_height(), self]]:
+		if part[1] - part[0] < 1.0: continue
+		var s := Sprite2D.new(); s.texture = tex; s.centered = false; s.region_enabled = true; s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		s.region_rect = Rect2(part[0], part[2] - up, part[1] - part[0], part[3] - part[2]); s.position = Vector2(part[0], part[2]); s.z_index = 1 if part[4] == self else 0
+		part[4].add_child(s)
+	if up + tex.get_height() < 760.0:
+		var c := ColorRect.new(); c.color = style.deep; c.position = Vector2(x0, up + tex.get_height()); c.size = Vector2(end - x0, 400); c.z_index = 1; add_child(c)
+	for side in ([[x0, 1.0], [end, -1.0]] if x1 >= end else [[x0, 1.0]]):
+		var line := Line2D.new(); line.points = [Vector2(side[0] + side[1] * 2, top), Vector2(side[0] + side[1] * 2, floor_at)]; line.width = 5; line.default_color = style.edge; cover.add_child(line)
+		var sh := Polygon2D.new(); sh.polygon = [Vector2(side[0], top + 34), Vector2(side[0] + side[1] * 26, top + 34), Vector2(side[0] + side[1] * 26, floor_at), Vector2(side[0], floor_at)]
+		sh.vertex_colors = [Color(0, 0, 0, 0.30), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.30)]; cover.add_child(sh)
+	if x1 < end:                                                         # the other side of the hill
+		var i: int = d.ground.find(g); var ro: float = d.ground[i + 1][2] if i + 1 < d.ground.size() and d.ground[i + 1][0] == g[1] else -99.0
+		if ro < g[2]:
+			var line := Line2D.new(); line.points = [Vector2(end - 2, top), Vector2(end - 2, minf(BASE - ro * TILE, 900.0))]; line.width = 5; line.default_color = style.edge; line.z_index = 1; add_child(line)
+	secrets.append({"room": Rect2(x0, roof, x1 - x0, floor_at - roof), "cover": cover, "found": false})
+	for i in 5:
+		var p := Vector2(x0 + (1.4 + i * 0.75) * TILE, floor_at - 0.75 * TILE)
+		items.append({"kind": "coin", "pos": p, "node": put("ui/coin", p, 0.36, 2, false), "reach": 44.0})
+
+func run_secrets(delta: float) -> void:
+	for q in secrets:
+		var inside: bool = q.room.intersects(player.box())
+		q.cover.modulate.a = move_toward(q.cover.modulate.a, 0.0 if inside else 1.0, delta * 5.0)
+		if inside and not q.found: q.found = true; Sfx.play("chest"); fx.text(player.position + Vector2(0, -110), Loc.t("secret"))
+
 func platform(p: Array, moving: bool) -> Dictionary:
 	var body: PhysicsBody2D = AnimatableBody2D.new() if moving else StaticBody2D.new()
 	var w: float = p[2] * TILE
@@ -165,13 +217,13 @@ func build_things() -> void:
 			q.from = q.body.position; q.move = Vector2(p[4], -p[5]) * TILE; q.time = float(p[6]); movers.append(q)
 	for p in d.sleepers:
 		var q := platform(p, false)
-		q.awake = 0.0; q.shape.disabled = true; q.sprite.modulate = Color(0.6, 0.75, 1.0, 0.34); sleepers.append(q)
+		q.awake = 0.0; q.shape.disabled = true; q.sprite.modulate = style.get("dream", Color(0.6, 0.75, 1.0, 0.34)); sleepers.append(q)
 	for p in d.get("crumbs", []):
 		var q := platform(p, false); q.t = -1.0; q.sprite.modulate = Color(1.0, 0.86, 0.72); q.home = q.sprite.position; crumbs.append(q)
 	for c in d.get("drops", []):
 		var p := at(c[0], c[1])
 		var sh := put("ui/coin", p + Vector2(0, 2), 0.7, 1, false); sh.modulate = Color(0, 0, 0, 0); sh.scale = Vector2(0.7, 0.12)
-		var s := Sprite2D.new(); s.texture = Enemy.TEX[style.get("drop", "durian")]; s.hframes = 4; s.scale = Vector2.ONE * 0.36; s.visible = false; s.z_index = 2; add_child(s)
+		var s := Sprite2D.new(); var k: String = style.get("drop", "durian"); s.texture = pic("world/coconut") if k == "coconut" else Enemy.TEX[k]; s.hframes = 1 if k == "coconut" else 4; s.scale = Vector2.ONE * (0.9 if k == "coconut" else 0.36); s.visible = false; s.z_index = 2; add_child(s)
 		drops.append({"x": p.x, "floor": p.y, "every": c[2], "t": fmod(c[0] * 0.37, c[2]), "sprite": s, "shadow": sh, "y": 0.0, "v": 0.0})
 	for c in d.coins:
 		for i in c[2]:
@@ -215,6 +267,7 @@ func build_scenery() -> void:
 	var busy: Array = []
 	for list in ["checks", "signs", "bounce", "spikes"]:
 		for c in d[list]: busy.append(c[0])
+	for c in d.get("geysers", []): busy.append(c[0] - 0.6); busy.append(c[0] + 0.6)
 	if not d.gate.is_empty(): busy.append(d.gate[0] - 1.0); busy.append(d.gate[0] + 1.5)
 	var last := ""
 	for g in d.ground:
@@ -252,7 +305,7 @@ func _draw_water(w: Node2D) -> void:
 			var x: float = p[0]
 			while x < p[1] + 18.0:
 				var px := minf(x, p[1])
-				pts.append(Vector2(px, 664 + layer * 9 + sin(px * 0.028 + clock * (2.0 + layer)) * 5.0)); x += 18.0
+				pts.append(Vector2(px, sea + layer * 9 + sin(px * 0.028 + clock * (2.0 + layer)) * 5.0)); x += 18.0
 			var edge := pts.duplicate()
 			pts.append(Vector2(p[1], 1100)); pts.append(Vector2(p[0], 1100))
 			w.draw_colored_polygon(pts, tint[0].darkened(layer * 0.12))
@@ -302,6 +355,84 @@ func spawn(kind: String, p: Vector2) -> Enemy:
 func roof_over(p: Vector2) -> bool:
 	for q in d.plats: if q.size() < 5 and p.x > q[0] * TILE and p.x < (q[0] + q[2]) * TILE and absf(BASE - q[1] * TILE + 108.0 - p.y) < 20.0: return true
 	return false
+
+# ------------------------------------------------------------------ tide and geysers
+const TIDE := 15.0                     # low 0 - 5.5 · rising - 7.5 · high - 12 · falling - 14
+func has_tide() -> bool: return d.has("tide")
+func tide_at(t: float) -> float:       # 0 = low water, 1 = high water
+	var c := fmod(t, TIDE)
+	return smoothstep(5.5, 7.5, c) - smoothstep(12.0, 14.0, c)
+func tide_turns_in() -> float:         # seconds until the water starts to rise
+	return fposmod(5.5 - fmod(clock, TIDE), TIDE)
+func build_tide() -> void:
+	for c in d.get("geysers", []):
+		var p := at(c[0], c[1]); geysers.append({"x": p.x, "y": p.y, "every": c[2], "t": fmod(c[0] * 0.53, c[2] * 0.6), "big": 0.0})
+	if not geysers.is_empty():
+		steam = Node2D.new(); steam.z_index = 2; steam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		steam.draw.connect(_draw_geysers); add_child(steam)
+	if not has_tide(): return
+	sea = BASE - d.tide[0] * TILE
+	for p in d.get("floats", []): var q := platform([p[0], d.tide[0] + 0.5, p[2], p[3]], true); floats.append(q)
+	for p in d.get("reefs", []): reefs.append(platform(p, false))
+
+func run_tide() -> void:
+	if not has_tide(): return
+	var k := tide_at(clock); var c := fmod(clock, TIDE)
+	sea = lerpf(BASE - d.tide[0] * TILE, BASE - d.tide[1] * TILE, k)
+	for i in floats.size(): floats[i].body.position.y = sea - 0.5 * TILE + sin(clock * 2.0 + i) * 2.0
+	for q in reefs:
+		var under: bool = sea < q.body.position.y - 6.0
+		if q.shape.disabled != under: q.shape.set_deferred("disabled", under)
+		q.sprite.modulate = Color(0.45, 0.8, 0.95, 0.4) if under else (Color(0.7, 0.92, 1.0) if c > 3.9 and c < 7.5 and fmod(c, 0.3) > 0.15 else Color.WHITE)
+	for turn in [[3.9, "tide_up"], [10.8, "tide_down"]]:                # 1.6 s before the water moves
+		if c >= turn[0] and c - get_physics_process_delta_time() < turn[0] and near_water(): Sfx.play("tide"); fx.text(player.position + Vector2(0, -130), Loc.t(turn[1]))
+	if player.alive() and not over and player.position.y > sea + 50.0:
+		for p in pits: if player.position.x > p[0] and player.position.x < p[1]: fell(); break
+func near_water() -> bool:
+	for p in pits: if player.position.x > p[0] - 700 and player.position.x < p[1] + 200: return true
+	return false
+
+const WARN := 1.0                      # it bubbles this long, then
+const BLOW := 1.0                      # it erupts this long
+const REACH := 4.4 * 64.0
+func geyser_soon(g: Dictionary, ahead := 0.0) -> bool: return g.t + ahead > g.every - WARN
+func run_geysers(delta: float) -> void:
+	for g in geysers:
+		if absf(g.x - player.position.x) > 1100.0: continue
+		var old: float = g.t; g.t += delta
+		var near: bool = absf(g.x - player.position.x) < 620.0
+		if g.t > g.every - WARN and old <= g.every - WARN and near: Sfx.play("bubble")
+		if g.t > g.every and old <= g.every:
+			fx.burst(Vector2(g.x, g.y - 30), Color("ffb03a"), 12)
+			if near: Sfx.play("geyser")
+		if g.t > g.every - WARN and g.t < g.every and fmod(g.t, 0.09) < delta: fx.flame(Vector2(g.x + randf_range(-14, 14), g.y - 16))
+		var on := clampf((g.t - g.every) * 7.0, 0.0, 1.0) * clampf((g.every + BLOW - g.t) * 5.0, 0.0, 1.0)
+		g.big = on
+		if on > 0.5 and Rect2(g.x - 17, g.y - REACH * on, 34, REACH * on).intersects(player.box()): player.hurt(g.x)
+		if g.t > g.every + BLOW: g.t = 0.0
+	if steam != null: steam.queue_redraw()
+
+func _draw_geysers() -> void:
+	for g in geysers:
+		if absf(g.x - cam_at.x) > 900.0: continue
+		var hot := clampf((g.t - g.every + WARN) / WARN, 0.0, 1.0)
+		var o := Vector2(g.x, g.y)
+		if g.y < sea:                                                     # the vent: a ring of rock with a glowing mouth
+			steam.draw_colored_polygon(PackedVector2Array([o + Vector2(-46, 4), o + Vector2(-34, -14), o + Vector2(-20, -24), o + Vector2(20, -24), o + Vector2(35, -13), o + Vector2(46, 4)]), Color("120a0c"))
+			steam.draw_colored_polygon(PackedVector2Array([o + Vector2(-40, 2), o + Vector2(-30, -12), o + Vector2(-18, -20), o + Vector2(18, -20), o + Vector2(30, -11), o + Vector2(40, 2)]), Color("8a6a62"))
+			steam.draw_polyline(PackedVector2Array([o + Vector2(-38, 1), o + Vector2(-29, -12), o + Vector2(-18, -20)]), Color("c79a86"), 3.0)
+			steam.draw_colored_polygon(PackedVector2Array([o + Vector2(-17, -20), o + Vector2(0, -25), o + Vector2(17, -20), o + Vector2(0, -14)]), Color("d8501a").lerp(Color("ffd23c"), hot))
+		var h: float = REACH * g.big
+		if h < 50.0: continue
+		for layer in 3:
+			var half: float = [25.0, 18.0, 9.0][layer]; var left := PackedVector2Array(); var right := PackedVector2Array()
+			for i in 9:
+				var y: float = -14.0 - (h - 14.0) * i / 8.0 + layer * 5.0; var wob: float = sin(clock * 22.0 + i * 1.3 + layer) * 3.0
+				var wide: float = half * (1.0 + (0.45 if i == 8 else 0.0)); left.append(o + Vector2(-wide + wob, y)); right.insert(0, o + Vector2(wide + wob, y))
+			left.append(o + Vector2(0, -h - 20.0 + layer * 12.0)); left.append_array(right)
+			var c: Color = [Color("c2300c"), Color("ff7a1f"), Color("ffe27a")][layer]
+			steam.draw_colored_polygon(left, c)
+			for i in 5: steam.draw_circle(o + Vector2((i - 2) * half * 0.62 + sin(clock * 17.0 + i) * 3.0, -h - 4.0 + absf(i - 2) * 9.0 + sin(clock * 21.0 + i * 2.0) * 4.0 + layer * 5.0), half * 0.62, c)      # the splashing crown
 
 func shoot(kind: String, pos: Vector2, vel: Vector2, g: float, land := INF) -> void:
 	var s := Sprite2D.new(); s.z_index = 3; s.position = pos
@@ -361,8 +492,8 @@ func _physics_process(delta: float) -> void:
 		if s.awake > 0.0:
 			s.awake -= delta
 			s.sprite.modulate = Color.WHITE if s.awake > 2.0 or fmod(s.awake, 0.3) > 0.15 else Color(0.7, 0.85, 1.0, 0.5)
-			if s.awake <= 0.0: s.shape.set_deferred("disabled", true); s.sprite.modulate = Color(0.6, 0.75, 1.0, 0.34)
-	run_crumbs(delta); run_drops(delta); run_shots(delta)
+			if s.awake <= 0.0: s.shape.set_deferred("disabled", true); s.sprite.modulate = style.get("dream", Color(0.6, 0.75, 1.0, 0.34))
+	run_crumbs(delta); run_drops(delta); run_shots(delta); run_tide(); run_geysers(delta); run_secrets(delta)
 	enemies = enemies.filter(func(e): return is_instance_valid(e) and not e.is_queued_for_deletion())
 	if over: return
 	var p: Vector2 = player.position
@@ -404,7 +535,7 @@ func run_drops(delta: float) -> void:
 		if not q.sprite.visible:
 			var warn := clampf((q.t - q.every + 0.7) / 0.7, 0.0, 1.0)     # the shadow grows first
 			q.shadow.modulate.a = 0.45 * warn; q.shadow.scale.x = 0.25 + 0.45 * warn
-			if fmod(q.t, 0.2) < delta and warn > 0.0: fx.leaf(Vector2(q.x + randf_range(-30, 30), q.floor - 470)) if world == "hutan" else fx.flame(Vector2(q.x + randf_range(-20, 20), q.floor - 470))
+			if fmod(q.t, 0.2) < delta and warn > 0.0: fx.leaf(Vector2(q.x + randf_range(-30, 30), q.floor - 470)) if world != "gunung" else fx.flame(Vector2(q.x + randf_range(-20, 20), q.floor - 470))
 			if q.t >= q.every: q.y = q.floor - 620.0; q.v = 0.0; q.sprite.visible = true; q.sprite.position = Vector2(q.x, q.y); q.sprite.reset_physics_interpolation()
 			continue
 		q.v = minf(q.v + 1500.0 * delta, 900.0); q.y += q.v * delta; q.sprite.rotation += 3.0 * delta
@@ -420,7 +551,9 @@ func take(it: Dictionary) -> void:
 		"chest":
 			treasures |= it.bit
 			it.node.texture = pic("ui/chest_open"); it.node.offset.y = -it.node.texture.get_height() / 2.0
-			Sfx.play("chest"); fx.burst(it.pos, Color("ffd83d"), 20); fx.text(it.pos + Vector2(0, -50), Loc.t("treasure") + " +10"); add_coins(10); hud_dirty(); return
+			Sfx.play("chest"); fx.burst(it.pos, Color("ffd83d"), 20); fx.text(it.pos + Vector2(0, -50), Loc.t("treasure") + (" +10" if int(Save.level(world, number).treasures) & it.bit == 0 else ""))
+			if int(Save.level(world, number).treasures) & it.bit == 0: bonus += 10
+			hud_dirty(); return
 		"heart":
 			if player.hearts < 3: player.hearts += 1
 			else: lives += 1; fx.text(it.pos + Vector2(0, -40), Loc.t("extra"))
@@ -453,8 +586,8 @@ func shockwave(from: Vector2) -> void:
 
 func fell() -> void:
 	if over or player.mode != "play": return
-	Sfx.play("splash"); fx.burst(Vector2(player.position.x, 670), Color("bff0ff"), 16)
-	player.hearts -= 1; hud_dirty()
+	Sfx.play("splash"); fx.burst(Vector2(player.position.x, sea + 6), Color("bff0ff"), 16)
+	player.hearts -= 1; hearts_lost += 1; hud_dirty()
 	if player.hearts <= 0: lost_life(); return
 	player.place(player.safe_spot); player.safe = Player.SAFE_TIME
 
@@ -464,7 +597,7 @@ func lost_life() -> void:
 	await get_tree().create_timer(1.3, false).timeout
 	if over: return
 	if lives <= 0:
-		over = true; Save.bank(coins); Sfx.song(""); Sfx.play("lose"); hud.show_game_over(); return
+		over = true; Save.bank(world, number, coins); Sfx.song(""); Sfx.play("lose"); hud.show_game_over(); return
 	player.hearts = 3; player.place(checkpoint); player.set_mode("play"); player.safe = Player.SAFE_TIME; player.safe_spot = checkpoint
 	if boss != null and boss.state != "beaten":                  # he walks back to his place
 		var old := boss
@@ -483,7 +616,8 @@ func boss_beaten() -> void:
 	for q in shots: clear_shot(q)
 	shots.clear()
 	for e in enemies: if is_instance_valid(e) and e.one_way: e.queue_free()
-	add_coins(25)
+	if not Save.level_done(world, number): bonus += 25
+	hud_dirty()
 	for i in 4: fx.burst(boss.position + Vector2(randf_range(-80, 80), randf_range(-190, -40)), Color("ffe27a"), 14)
 	gem_at = Vector2(clampf(boss.position.x + (260 if boss.position.x < (boss.left + boss.right) / 2 else -260), boss.left + 100, boss.right - 100), boss.floor_y - 60)
 	gem = put("ui/gem", boss.position + Vector2(0, -160), 0.62, 5, false)
@@ -497,7 +631,9 @@ func take_gem() -> void:
 func win(with_gem := false) -> void:
 	if over: return
 	over = true
-	Save.finish(world, number, coins, treasures)
+	if hearts_lost == 0: Save.count("clean")
+	earned = Save.finish(world, number, coins, treasures, bonus - 10 * Save.count_bits(treasures & ~int(Save.level(world, number).treasures)))
+	new_goals = Goals.check()
 	Sfx.song("")
 	player.set_mode("gem" if with_gem else "win"); player.safe = 0.0
 	if not with_gem: player.velocity.y = -620
@@ -518,6 +654,7 @@ func _process(delta: float) -> void:
 	look = lerpf(look, player.facing * 110.0, minf(1.0, delta * 2.2))
 	cam_at.x = lerpf(cam_at.x, p.x + look, minf(1.0, delta * 9.0))
 	var goal := minf(360.0, p.y - 216.0)
+	if has_tide() and p.y > 60.0 and near_water(): goal = 360.0                 # the moving water stays in sight
 	if boss != null and boss.state not in ["sleep", "beaten"]: goal = 360.0 - d.arena[2] * TILE * 0.5
 	if player.is_on_floor() or p.y - cam_at.y > 190.0 or p.y - cam_at.y < -130.0: cam_at.y = lerpf(cam_at.y, goal, minf(1.0, delta * 5.0))
 	shake = maxf(0, shake - delta * 30.0)

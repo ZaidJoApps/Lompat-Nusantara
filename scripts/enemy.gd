@@ -200,7 +200,7 @@ func fish(delta: float) -> void:
 	spr.rotation = -dir * atan2(hop_v, 330.0) * 0.8
 	if position.y >= SEA and hop_v < 0.0: position.y = SEA; visible = false; wait = 1.3; splash(); start("")
 func splash() -> void:
-	level.fx.burst(Vector2(position.x, 668), level.style.foam, 7)
+	level.fx.burst(Vector2(position.x, level.sea + 4), level.style.foam, 7)
 	if absf(level.player.position.x - position.x) < 520.0: Sfx.play("splash", 1.6)
 
 func touch(p: Player) -> void:
@@ -222,8 +222,9 @@ func beaten(p: Player) -> void:
 	p.bounce(720.0 if Input.is_action_pressed("jump") else 470.0)
 	Sfx.play("stomp")
 	level.fx.burst(position + Vector2(0, -h * 0.6), Color("ffe27a"), 10)
+	if one_way: return                                             # a boss makes these without end: no coins, no goal
 	level.fx.text(position + Vector2(0, -h - 20), "+1")
-	level.add_coins(1)
+	level.add_coins(1); Save.count("stomps")
 
 func stunned() -> void:
 	if dead or kind == "fish": return

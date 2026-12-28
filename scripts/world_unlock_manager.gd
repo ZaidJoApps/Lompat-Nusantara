@@ -2,7 +2,10 @@ extends Node
 ## WORLD UNLOCK MANAGER (autoload "Worlds"): the one place that knows which worlds exist, which are free, which are
 ## premium, and who may enter. Add a premium world = add one entry to WORLDS (and its product id in Play Console).
 ## OWNERSHIP comes only from the billing provider's verified answer and lives in memory: a save file can never
-## unlock a premium world. The provider is asked on every start and on RESTORE.
+## unlock a premium world. The provider is asked on every start and on RESTORE. So that a paying player can also start
+## without internet, the shop's last CONFIRMED answer is kept in an encrypted file bound to this device (RECEIPTS); it
+## counts for 30 days and every new answer of the shop replaces it, also after a refund. This is client-side only:
+## real protection needs a server that checks the purchase tokens.
 signal ownership_changed
 signal purchase_finished(product: String, result: String)      # ok / pending / cancel / error / unavailable
 signal restore_finished(found: bool, answered: bool)
@@ -12,10 +15,12 @@ const WORLDS := [
 	{"id": "kampung", "premium": false, "levels": 3, "needs": "", "product": ""},
 	{"id": "pasar", "premium": false, "levels": 3, "needs": "kampung", "product": ""},
 	{"id": "hutan", "premium": false, "levels": 3, "needs": "pasar", "product": ""},
-	{"id": "pulau", "premium": true, "levels": 3, "needs": "", "product": "lompat_pulau_legenda"},
-	{"id": "gunung", "premium": true, "levels": 3, "needs": "", "product": "lompat_gunung_membara"},
+	{"id": "pulau", "premium": true, "levels": 4, "needs": "", "product": "lompat_pulau_legenda"},
+	{"id": "gunung", "premium": true, "levels": 4, "needs": "", "product": "lompat_gunung_membara"},
 ]
 const GOOGLE := preload("res://scripts/billing/google_play_provider.gd")
+const KEEP_DAYS := 30
+var receipts := "user://receipts.dat"
 var provider: BillingProvider
 var owned := {}                    # product id -> true, only from a verified provider answer
 
@@ -31,6 +36,7 @@ func set_provider(p: BillingProvider) -> void:
 	p.purchase_result.connect(func(product, result): purchase_finished.emit(product, result))
 	p.restore_done.connect(func(found, answered): restore_finished.emit(found, answered))
 	p.prices_changed.connect(func(): ownership_changed.emit())
+	if p.keeps_receipts(): load_receipts()
 	p.start(product_ids())
 
 func product_ids() -> PackedStringArray:
@@ -52,10 +58,13 @@ func is_owned(id: String) -> bool:
 func is_ready_to_play(id: String) -> bool: return has_world(id) and get_world_info(id).levels > 0
 ## The access check used before every level launch.
 func can_enter(id: String, level := 1) -> bool:
-	if not is_ready_to_play(id) or not is_owned(id) or level < 1 or level > get_world_info(id).levels: return false
+	if not is_ready_to_play(id) or level < 1 or level > get_world_info(id).levels: return false
+	if not is_owned(id): return is_trial(id, level)
 	if level > 1: return can_enter(id) and (Save.level_done(id, level - 1) or Save.level_done(id, level))
 	var needs: String = get_world_info(id).needs
 	return needs == "" or Save.is_done(needs) or Save.started(id)      # a world that was open once stays open
+## The first level of a premium world may be tried for free; everything behind it needs a verified purchase.
+func is_trial(id: String, level: int) -> bool: return is_premium(id) and is_ready_to_play(id) and level == 1 and not is_owned(id)
 ## The first open level that is not finished yet (all finished: the last one).
 func next_level(id: String) -> int:
 	for n in get_world_info(id).levels: if can_enter(id, n + 1) and not Save.level_done(id, n + 1): return n + 1
@@ -64,7 +73,7 @@ func next_level(id: String) -> int:
 func can_buy(id: String) -> bool: return is_premium(id) and is_ready_to_play(id) and not is_owned(id) and provider.available()
 func can_buy_bundle() -> bool:
 	for w in WORLDS:
-		if w.premium and w.levels == 0: return false               # never sell a bundle with an unfinished world
+		if w.premium and (w.levels == 0 or is_owned(w.id)): return false      # never an unfinished world, never a world twice
 	return provider.available() and not owned.has(BUNDLE)
 ## Is there a real shop on this device? (Without one a premium world is only shown as COMING SOON.)
 func has_shop() -> bool: return provider.available() or GOOGLE.supported()
@@ -81,4 +90,21 @@ func _on_verified(products: PackedStringArray) -> void:
 	owned.clear()
 	for p in products:
 		if p in product_ids(): owned[p] = true
+	if provider.keeps_receipts(): store_receipts()
 	ownership_changed.emit()
+
+func _secret() -> String: return "lompat" + OS.get_unique_id()
+func store_receipts() -> void:
+	var f := FileAccess.open_encrypted_with_pass(receipts, FileAccess.WRITE, _secret())
+	if f != null: f.store_string(JSON.stringify({"time": Time.get_unix_time_from_system(), "products": owned.keys()}))
+func load_receipts() -> void:
+	if not FileAccess.file_exists(receipts): return
+	var raw := FileAccess.get_file_as_bytes(receipts)
+	if raw.size() < 40 or raw.slice(0, 4).get_string_from_ascii() != "GDEC": return
+	var f := FileAccess.open_encrypted_with_pass(receipts, FileAccess.READ, _secret())
+	if f == null: return                                             # another device, or a changed file: ask the shop
+	var d = JSON.parse_string(f.get_as_text())
+	if not d is Dictionary or not d.get("time") is float or not d.get("products") is Array: return
+	var age: float = Time.get_unix_time_from_system() - d.time
+	if age < -86400.0 or age > KEEP_DAYS * 86400.0: return
+	for p in d.products: if p is String and p in product_ids(): owned[p] = true

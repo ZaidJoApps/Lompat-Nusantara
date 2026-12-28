@@ -56,11 +56,13 @@ func _ready() -> void:
 	Save.finish("kampung", 2, 0, 0); Game.play("kampung", 3); await wait(); Game.page.over = true; Save.finish("kampung", 3, 0, 0); Game.page.hud.show_complete(false); await wait(0.4)
 	await click("CONTINUE"); ok("last level: continue -> map on the next world", at("world_map.gd") and Game.page.pick == "pasar")
 	await click("1"); ok("level button on the map", at("level.gd") and Game.page.world == "pasar" and Game.page.number == 1)
-	Save.data.coins = 90; Game.show_map(); await wait(); await click("SHOP"); ok("shop opens", at("shop.gd"))
+	Goals.check(); Save.data.coins = 90; Game.show_map(); await wait(); await click("SHOP"); ok("shop opens", at("shop.gd"))
 	await click("80"); ok("an outfit can be bought", Save.data.coins == 10 and Save.data.wear in ["laut", "padi"])
 	await click("WEAR"); ok("clothes can be changed", Save.data.wear == "merah")
 	Save.data.coins = 100; await click("HATS"); await click("100"); ok("a hat can be bought", Save.data.coins == 0 and Save.data.hat in ["caping", "pancing"])
 	await click("TAKE OFF"); ok("and taken off", Save.data.hat == "")
+	await click("SKINS"); await click("Stomp 50 enemies"); ok("a goal skin is not for sale", Save.data.wear == "merah")
+	await click("GOALS"); ok("the list of goals opens", Game.page.page == "goals")
 	await click("BACK"); ok("shop -> menu", at("main_menu.gd"))
 	if Loc.touch():
 		Game.play("kampung"); await wait(); var t: Control = Game.page.hud.touch; var p: Player = Game.page.player

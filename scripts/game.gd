@@ -45,6 +45,7 @@ func _swap(make: Callable, fade := true) -> void:
 	else: shade.modulate.a = 1.0
 	if is_instance_valid(page): page.free()
 	get_tree().paused = false
+	Sfx.ambience("")
 	page = make.call()
 	host.add_child(page)
 	await get_tree().process_frame

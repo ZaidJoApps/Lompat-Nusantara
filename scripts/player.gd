@@ -121,12 +121,12 @@ func bounce(speed: float) -> void:
 func shake() -> void:
 	if shake_wait > 0.0: return
 	shake_wait = SHAKE_COOLDOWN; shake_show = 0.55
-	Sfx.play("angklung")
+	Sfx.play("angklung"); Save.count("music")
 	level.shockwave(position + Vector2(0, -TALL / 2))
 
 func hurt(from_x: float) -> void:
 	if safe > 0.0 or mode != "play": return
-	hearts -= 1
+	hearts -= 1; level.hearts_lost += 1
 	safe = SAFE_TIME; stagger = 0.32
 	velocity = Vector2(260.0 * (1.0 if position.x >= from_x else -1.0), -430)
 	cut = false

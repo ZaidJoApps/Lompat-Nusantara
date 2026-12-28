@@ -44,7 +44,7 @@ func refresh() -> void:
 		var s := UiKit.box(Color("ffc531") if id == pick else UiKit.CREAM, UiKit.BROWN, 16, 3); s.content_margin_left = 12; s.content_margin_right = 12; s.content_margin_top = 3; s.content_margin_bottom = 7
 		tag.add_theme_stylebox_override("panel", s)
 		var row := HBoxContainer.new(); tag.add_child(row)
-		if not Worlds.can_enter(id): row.add_child(lock(24))
+		if not Worlds.can_enter(id) or not Worlds.is_owned(id): row.add_child(lock(24))
 		row.add_child(UiKit.label(Loc.t(id), 20, UiKit.BROWN, 0))
 		if Save.is_done(id): row.add_child(UiKit.icon("ui/coin", 24))
 		tag.reset_size()
@@ -81,7 +81,7 @@ func fill_card() -> void:
 	for c in card.get_children(): card.remove_child(c); c.queue_free()
 	var w := Worlds.get_world_info(pick)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); card.add_child(v)
-	var frame := PanelContainer.new(); var fs := UiKit.box(Color.BLACK, UiKit.BROWN, 10, 0); fs.set_content_margin_all(5); frame.add_theme_stylebox_override("panel", fs); v.add_child(frame)
+	var frame := PanelContainer.new(); var fs := UiKit.box(Color.BLACK, UiKit.BROWN, 10, 0); fs.set_content_margin_all(5); frame.add_theme_stylebox_override("panel", fs); v.add_child(frame); frame.visible = not (w.premium and Worlds.has_shop() and not Worlds.is_owned(pick))      # room for the shop buttons
 	var art := TextureRect.new(); art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; art.custom_minimum_size = Vector2(420, 96); art.clip_contents = true
 	var at := AtlasTexture.new()
 	at.atlas = load("res://assets/world/bg_%s_far.png" % pick); at.region = Rect2(0, 300, 1248, 420)
@@ -94,16 +94,19 @@ func fill_card() -> void:
 	v.add_child(text(Loc.t(pick + "_d"), 19))
 	var info := HBoxContainer.new(); info.add_theme_constant_override("separation", 16); v.add_child(info)
 	info.add_child(UiKit.label(Loc.t("levels") % w.levels, 19, Color.WHITE, 5))
-	if w.levels > 0:
+	if Worlds.is_trial(pick, 1): info.add_child(UiKit.label(Loc.t("trial"), 19, Color("b8f0a0"), 5))
+	elif w.levels > 0:
 		info.add_child(UiKit.label(Loc.t("complete") % Save.percent(pick), 19, Color.WHITE, 5))
 	if Worlds.can_enter(pick):
 		var next := Worlds.next_level(pick)
 		var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 12); row.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(row)
 		for n in range(1, int(w.levels) + 1): row.add_child(level_button(n, next))
+		if Worlds.is_owned(pick): v.add_child(text("%d  %s" % [next, Loc.t("l_%s%d" % [pick, next])], 19, Color("ffd95e")))
+	if Worlds.is_owned(pick) and Worlds.can_enter(pick): pass
 	elif not w.premium:
 		var b := UiKit.button(Loc.t("locked_by") % Loc.t(w.needs), "grey", Callable(), 22); b.disabled = true; v.add_child(b)
 	elif w.levels == 0 or not Worlds.has_shop():                     # not on sale here: shown, never sold
-		var b := UiKit.button(Loc.t("soon"), "grey", Callable(), 26); b.disabled = true; v.add_child(b)
+		var b := UiKit.button(Loc.t("soon"), "grey", Callable(), 24); b.disabled = true; v.add_child(b)
 	else:
 		var b := UiKit.button(Loc.t("buy") % Worlds.price(w.product), "green", func(): Worlds.buy(pick), 26); b.disabled = not Worlds.can_buy(pick); v.add_child(b)
 		if Worlds.can_buy_bundle(): v.add_child(UiKit.button(Loc.t("bundle") % Worlds.price(Worlds.BUNDLE), "teal", func(): Worlds.buy_bundle(), 22))
@@ -112,15 +115,16 @@ func fill_card() -> void:
 	if note != "": v.add_child(text(note, 18, Color("ffe9a0")))
 
 func level_button(n: int, next: int) -> Button:
-	var open := Worlds.can_enter(pick, n); var id := pick
-	var b := UiKit.button(str(n) if open else "", "yellow" if n == next else "green", func(): Game.play(id, n), 32, 130)
+	var open := Worlds.can_enter(pick, n); var id := pick; var wide := 130 if Worlds.get_world_info(pick).levels < 4 else 96
+	var b := UiKit.button(str(n) if open else "", "yellow" if n == next else "green", func(): Game.play(id, n), 32, wide)
 	b.name = "Level%d" % n; b.disabled = not open; b.custom_minimum_size.y = 104
-	if not open: var l := lock(46); l.position = Vector2(42, 24); l.size = Vector2(46, 46); b.add_child(l); return b
+	if not open: var l := lock(46); l.position = Vector2(wide / 2 - 23, 24); l.size = Vector2(46, 46); b.add_child(l); return b
 	for k in ["normal", "hover", "pressed"]: var s: StyleBoxFlat = b.get_theme_stylebox(k).duplicate(); s.content_margin_bottom = 44; b.add_theme_stylebox_override(k, s)
 	for i in 3:
 		var got: bool = ((int(Save.level(pick, n).treasures) >> i) & 1) == 1
 		var c := UiKit.icon("ui/chest_open" if got else "ui/chest", 32); c.modulate = Color.WHITE if got else Color(0.3, 0.2, 0.15, 0.6)
-		c.position = Vector2(13 + i * 36, 56); c.size = Vector2(32, 32); b.add_child(c)
+		var px := 32.0 if wide == 130 else 26.0; c.custom_minimum_size = Vector2(px, px); c.position = Vector2(wide / 2.0 + (i - 1.5) * (px + 2), 57); c.size = Vector2(px, px); b.add_child(c)
+	if Worlds.is_trial(pick, n): b.tooltip_text = Loc.t("trial")
 	if n == next: focus_on.call_deferred(b.get_instance_id())
 	return b
 

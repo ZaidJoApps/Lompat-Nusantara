@@ -6,6 +6,7 @@ signal purchase_result(product: String, result: String)    # ok / pending / canc
 signal restore_done(found: bool, answered: bool)
 signal prices_changed
 func start(_products: PackedStringArray) -> void: pass
+func keeps_receipts() -> bool: return false              # true = a real shop whose confirmed answer may be remembered
 func available() -> bool: return false
 func price(_product: String) -> String: return ""
 func buy(product: String) -> void: purchase_result.emit.call_deferred(product, "unavailable")
