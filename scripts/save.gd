@@ -10,7 +10,7 @@ func _ready() -> void:
 	load_game()
 
 func fresh() -> Dictionary:
-	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "rides": {}, "outfits": ["merah"], "wear": "merah", "skin": "", "hats": [], "hat": "",
+	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "rides": {}, "outfits": ["merah"], "wear": "merah", "skin": "", "hats": [], "hat": "", "seen": ["kampung"], "waiting": [],
 		"settings": {"music": 0.7, "sfx": 0.9, "lang": "id" if OS.get_locale_language() == "id" else "en"}}
 
 func load_game() -> void:
@@ -56,6 +56,14 @@ func load_game() -> void:
 		for k in ["music", "sfx"]:
 			if d.settings.get(k) is float: data.settings[k] = clampf(d.settings[k], 0, 1)
 		if d.settings.get("lang") is String and d.settings.lang in ["id", "en"]: data.settings.lang = d.settings.lang
+	# what the unlock show has already celebrated (an older save: all that is open), and purchases the shop still works on
+	if d.get("seen") is Array:
+		for o in d.seen: if o is String and (Worlds.has_world(o) or Outfits.has(o)) and not o in data.seen: data.seen.append(o)
+	else:
+		for w in Worlds.WORLDS: if Worlds.is_free(w.id) and Worlds.can_enter(w.id) and not w.id in data.seen: data.seen.append(w.id)
+		for o in data.outfits: if not o in data.seen: data.seen.append(o)
+	if d.get("waiting") is Array:
+		for o in d.waiting: if o is String and o in Worlds.product_ids() and not o in data.waiting: data.waiting.append(o)
 
 const MOVED := {"pulau": {"3": "4"}, "gunung": {"2": "3", "3": "4"}}      # a new level was put before these
 func _record(w: Dictionary) -> Dictionary: return {"done": w.get("done") is bool and w.done, "treasures": clampi(_num(w.get("treasures"), 0), 0, 7), "coins": maxi(0, _num(w.get("coins"), 0)), "paid": maxi(0, _num(w.get("paid"), _num(w.get("coins"), 0)))}

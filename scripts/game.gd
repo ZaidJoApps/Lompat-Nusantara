@@ -60,6 +60,7 @@ func _swap(make: Callable, fade := true) -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	if fade: await create_tween().tween_property(shade, "modulate:a", 1.0, 0.18).finished
 	else: shade.modulate.a = 1.0
+	if is_instance_valid(UnlockShow.now): UnlockShow.now.free()
 	if is_instance_valid(page): page.free()
 	get_tree().paused = false
 	Sfx.ambience("")
@@ -80,4 +81,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if is_instance_valid(page) and "hud" in page and page.hud != null and not page.over: page.hud.leave()
 		quit()
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_instance_valid(page) and page.has_method("go_back"): page.go_back()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_instance_valid(UnlockShow.now):
+		if UnlockShow.now.ready_now: UnlockShow.now.next()
+		else: UnlockShow.now.skip()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_instance_valid(page) and page.has_method("go_back"): page.go_back()

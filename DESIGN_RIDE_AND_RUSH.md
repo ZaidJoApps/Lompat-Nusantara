@@ -40,7 +40,7 @@ Seeing: a cone of 5 tiles, blocked by walls; it takes 0.6 s to be noticed (a rin
 
 **Fair:** nobody starts within 8 tiles of Bimo, always two ways to every goal, villains never stand on the gate, light stays bright enough.
 
-**Maps:** Pasar Malam (first), Kampung Labirin, Museum Rahasia. The harbour store house can come later.
+**Maps:** Pasar Malam (built), Candi Hilang (built: a giant maze on one screen without scrolling), Kampung Labirin, Museum Rahasia. The harbour store house can come later.
 **First version, as built:** Pasar Malam, 3 map pieces, 8 villains, 29 hiding places, time limit 4:20.
 **Performance risks:** at most 8 villains, path search over the ladders only when the goal changes, sight checked 10 times a second.
 

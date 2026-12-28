@@ -129,6 +129,8 @@ const T := {
 	"h_sambal_t": ["Sambal! Smash through everything!", "Sambal! Terobos semuanya!"],
 	"r_again": ["SLIDE AGAIN", "MELUNCUR LAGI"],
 	"jump_b": ["JUMP", "LOMPAT"],
+	"u_outfit": ["NEW LOOK!", "GAYA BARU!"], "u_hat": ["NEW HAT!", "TOPI BARU!"], "u_premium": ["PREMIUM SKIN!", "KOSTUM PREMIUM!"], "u_world": ["NEW WORLD UNLOCKED!", "DUNIA BARU TERBUKA!"],
+	"u_great": ["GREAT!", "ASYIK!"], "u_later": ["LATER", "NANTI"], "u_thanks": ["Thank you for supporting the game!", "Terima kasih sudah mendukung game ini!"], "u_test": ["TEST: SEE THE UNLOCK", "TES: LIHAT ANIMASINYA"],
 }
 func t(key: String) -> String:
 	if not T.has(key): push_error("no text for " + key); return key

@@ -32,7 +32,7 @@ func _ready() -> void:
 	pick = focus if focus != "" else "kampung"
 	if focus == "":
 		for w in Worlds.WORLDS: if Worlds.can_enter(w.id) and not Save.is_done(w.id): pick = w.id; break
-	refresh()
+	refresh(); UnlockShow.start.call_deferred(UnlockShow.due(true))
 
 func point(id: String) -> Vector2:                                  # island place on the covered picture
 	var t := Vector2(map.texture.get_size()); var k := maxf(size.x / t.x, size.y / t.y)
@@ -111,7 +111,7 @@ func fill_card() -> void:
 	else:
 		var b := UiKit.button(Loc.t("buy") % Worlds.price(w.product), "green", func(): Worlds.buy(pick), 26); b.disabled = not Worlds.can_buy(pick); v.add_child(b)
 		if Worlds.can_buy_bundle(): v.add_child(UiKit.button(Loc.t("bundle") % Worlds.price(Worlds.BUNDLE), "teal", func(): Worlds.buy_bundle(), 22))
-	if w.premium and TesterProvider.allowed(): v.add_child(text(Loc.t("tester"), 17, Color("ffe9a0")))
+	if w.premium and TesterProvider.allowed(): v.add_child(text(Loc.t("tester"), 17, Color("ffe9a0"))); var id := pick; v.add_child(UiKit.button(Loc.t("u_test"), "teal", func(): UnlockShow.start([{"kind": "world", "id": id, "paid": true}]), 17))
 	elif w.premium: v.add_child(UiKit.button(Loc.t("restore"), "teal", func(): note = Loc.t("restoring"); fill_card(); place(); Worlds.restore(), 20))
 	if note != "": v.add_child(text(note, 18, Color("ffe9a0")))
 
@@ -129,9 +129,8 @@ func level_button(n: int, next: int) -> Button:
 	if n == next: focus_on.call_deferred(b.get_instance_id())
 	return b
 
-func _bought(_product: String, result: String) -> void:
-	note = Loc.t({"ok": "buy_ok", "pending": "buy_pending", "cancel": "buy_cancel", "unavailable": "no_shop"}.get(result, "buy_error")); refresh()
-	if result == "ok": Sfx.play("win")
+func _bought(product: String, result: String) -> void:
+	note = Loc.t({"ok": "buy_ok", "pending": "buy_pending", "cancel": "buy_cancel", "unavailable": "no_shop"}.get(result, "buy_error")); refresh(); UnlockShow.bought(product, result)
 func _restored(found: bool, answered: bool) -> void:
 	note = Loc.t("restore_ok" if found else ("restore_none" if answered else ("restore_fail" if Worlds.provider.available() else "no_shop"))); refresh()
 

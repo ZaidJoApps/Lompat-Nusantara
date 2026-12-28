@@ -112,6 +112,10 @@ def sfx():
     x=t(.14); r["pop"]=(sweep(900,240,.14,.5)*np.exp(-x*30)+.6*noise(len(x))*np.exp(-x*90))*.9
     r["notice"]=seq([76,81],.09,lambda n:pluck(n,.25),.25); r["alarm"]=seq([79,85,79,85],.08,lambda n:metal(n,.3,1.4),.3)
     x=t(2.6); r["gong"]=sum(a*np.sin(2*np.pi*98*m*x)*np.exp(-x*k) for m,a,k in((1,1,1.3),(1.51,.5,1.9),(2.03,.4,2.4),(2.9,.2,4)))*np.minimum(1,x*120)
+    x=t(.4); r["rattle"]=sum(np.pad(metal(n,.16,2.2),(int(SR*d),0))[:len(x)] if int(SR*d)+int(SR*.16)>=len(x) else np.pad(metal(n,.16,2.2),(int(SR*d),len(x)-int(SR*d)-int(SR*.16))) for n,d in((86,0),(91,.05),(83,.1),(93,.16),(88,.21)))*.6+lp(noise(len(x)),10)*np.exp(-x*22)*.5
+    x=t(1.6); r["burst"]=(sweep(150,38,1.6,.4)*np.exp(-x*4.5)+lp(noise(len(x)),5)*np.exp(-x*7)*1.1+.5*np.pad(seq([84,88,91,96,100,103],.055,lambda n:metal(n,1.),1.),(int(SR*.06),SR*2))[:len(x)])
+    def lay(*q): a=np.zeros(max(len(z)+int(SR*d) for z,d in q)); [np.add.at(a,slice(int(SR*d),int(SR*d)+len(z)),z) for z,d in q]; return a
+    chord=lambda ns,d:sum(angklung(n,d) for n in ns); r["fanfare"]=lay((drum("k"),0),(chord((60,67,72),.5),0),(drum("t"),.16),(chord((60,67,72),.5),.16),(drum("t"),.32),(chord((64,72,76),.5),.32),(drum("k"),.48),(chord((67,76,79),.9),.48),(drum("k"),.88),(chord((69,77,81),.6),.88),(drum("t"),1.06),(chord((71,79,83),.6),1.06),(drum("g"),1.26),(chord((60,72,76,79,84),2.2),1.26),(seq([84,88,91,96,91,96,100,103],.075,lambda n:metal(n,.9),.9)*.5,1.34))
     x=t(.16); r["shoo"]=sweep(300,520,.16)*np.sin(np.pi*x/.16)*.6
     return r
 def write(name,a,peak):

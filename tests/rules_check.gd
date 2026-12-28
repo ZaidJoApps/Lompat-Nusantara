@@ -56,6 +56,14 @@ func _ready() -> void:
 	# premium skins
 	Save.wear_skin("garuda"); ok("a skin that is not bought cannot be worn", Outfits.current() == "merah" and Save.data.skin == "")
 	Save.data.skin = "garuda"; ok("... not with an edited save either", Outfits.current() == "merah" and not Save.buy_outfit("merah"))
+	# the unlock show: only for what the shop has confirmed
+	if UnlockShow.now != null: UnlockShow.now.free()
+	Save.data.waiting = []; UnlockShow.bought("lompat_skin_garuda", "ok"); ok("an unconfirmed 'ok' is not celebrated", UnlockShow.now == null)
+	UnlockShow.bought("lompat_skin_garuda", "cancel"); UnlockShow.bought("lompat_skin_garuda", "error"); ok("a cancelled or failed purchase is not celebrated", UnlockShow.now == null and Save.data.waiting.is_empty())
+	UnlockShow.bought("lompat_skin_garuda", "pending"); Save.load_game(); ok("a pending purchase is remembered, not celebrated", UnlockShow.now == null and Save.data.waiting == ["lompat_skin_garuda"] and not UnlockShow.due(false).any(func(q): return q.kind == "premium"))
+	shop.purchases_verified.emit(PackedStringArray(["lompat_skin_garuda"])); ok("it is celebrated when the shop confirms it, once", UnlockShow.due(false).any(func(q): return q.kind == "premium" and q.id == "garuda" and q.paid) and UnlockShow.due(false).is_empty())
+	ok("the bundle shows both worlds", UnlockShow.of_product(Worlds.BUNDLE).map(func(q): return q.id) == ["pulau", "gunung"])
+	ok("the show unlocks nothing by itself", not Worlds.is_owned("pulau") and not Outfits.owns("golden")); shop.purchases_verified.emit(PackedStringArray())
 	Save.data.skin = ""; shop.answer = "pending"; Worlds.buy_skin("garuda"); ok("a pending skin is not worn yet", not Outfits.owns("garuda"))
 	shop.answer = "ok"; Worlds.buy_skin("garuda"); Save.wear_skin("garuda")
 	ok("a bought skin can be worn, opens no world and no other skin", Outfits.current() == "garuda" and not Worlds.is_owned("pulau") and not Outfits.owns("golden") and not Worlds.can_buy_skin("garuda") and Worlds.can_buy_skin("golden"))
@@ -104,6 +112,8 @@ func _ready() -> void:
 	f = FileAccess.open(Save.path, FileAccess.WRITE); f.store_string('{"version":2,"coins":310,"outfits":["merah","laut"],"wear":"laut","hats":["caping"],"hat":"caping","worlds":{"kampung":{"levels":{"1":{"done":true,"treasures":7,"coins":60}}},"gunung":{"levels":{"1":{"done":true,"treasures":1,"coins":5},"2":{"done":true,"treasures":2,"coins":6},"3":{"done":true,"treasures":4,"coins":7}}}},"settings":{"music":0.2,"sfx":0.3,"lang":"id"}}'); f.close(); Save.load_game()
 	ok("a 0.3.0 save keeps coins, clothes, settings and levels", Save.data.coins == 310 and Save.data.wear == "laut" and Save.data.hat == "caping" and Save.data.settings.lang == "id" and Save.level("kampung", 1).treasures == 7 and Save.level_done("gunung", 3) and Save.level("gunung", 4).treasures == 4 and not Save.level_done("gunung", 2))
 	ok("... and is not paid again for old coins", Save.bank("kampung", 1, 60) == 0)
+	var had: Dictionary = Save.data.duplicate(true); had.erase("seen"); had.erase("waiting"); f = FileAccess.open(Save.path, FileAccess.WRITE); f.store_string(JSON.stringify(had)); f.close(); Save.load_game()
+	ok("an older save is not flooded with celebrations", UnlockShow.due(true).is_empty())
 	f = FileAccess.open(Save.path, FileAccess.WRITE); f.store_string("{broken"); f.close(); Save.load_game()
 	ok("a damaged save starts clean without a crash", Save.data.coins == 0 and not Save.is_done("kampung"))
 	f = FileAccess.open(Save.path, FileAccess.WRITE); f.store_string('{"coins":"x","worlds":{"kampung":5,"pasar":{"done":"yes","treasures":[]}},"settings":{"music":"loud"}}'); f.close(); Save.load_game()

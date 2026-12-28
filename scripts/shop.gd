@@ -7,7 +7,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Sfx.song("menu")
 	Worlds.purchase_finished.connect(_bought); Worlds.restore_finished.connect(_restored); Worlds.ownership_changed.connect(build)
-	build()
+	build(); UnlockShow.start.call_deferred(UnlockShow.due(false))
 
 func build() -> void:
 	Goals.check()
@@ -47,7 +47,7 @@ func card(id: String) -> PanelContainer:
 	elif on: b = UiKit.button(Loc.t("wearing"), "grey", Callable(), 20, 220); b.disabled = true
 	elif mine: b = UiKit.button(Loc.t("wear"), "teal", put.bind(id), 20, 220)
 	elif not hats and price < 0: b = UiKit.button(Loc.t(Goals.of_skin(id)), "grey", Callable(), 17, 220); b.disabled = true
-	elif Save.data.coins >= price: b = UiKit.button(str(price), "green", func(): if (Save.buy_hat(id) if hats else Save.buy_outfit(id)): Sfx.play("chest"); build(), 22, 220)
+	elif Save.data.coins >= price: b = UiKit.button(str(price), "green", func(): if (Save.buy_hat(id) if hats else Save.buy_outfit(id)): UnlockShow.start([{"kind": "hat" if hats else "outfit", "id": id, "coins": true}]); build(), 22, 220)
 	else: b = UiKit.button(Loc.t("need") % (price - int(Save.data.coins)), "grey", Callable(), 18, 220); b.disabled = true
 	if not mine and not b.disabled: b.icon = preload("res://assets/ui/coin.png"); b.expand_icon = true; b.add_theme_constant_override("icon_max_width", 30)
 	b.name = "Buy_" + id; b.custom_minimum_size.y = 48; v.add_child(b)
@@ -70,10 +70,10 @@ func premium(id: String) -> PanelContainer:
 	elif Worlds.has_shop(): o = UiKit.button(Loc.t("buy") % Worlds.price(Outfits.PREMIUM[id].product), "green", func(): Worlds.buy_skin(id), 22, 270); o.disabled = not Worlds.can_buy_skin(id)
 	else: o = UiKit.button(Loc.t("soon"), "grey", Callable(), 22, 270); o.disabled = true
 	o.name = "Premium_" + id; v.add_child(o)
+	if TesterProvider.allowed(): v.add_child(UiKit.button(Loc.t("u_test"), "teal", func(): UnlockShow.start([{"kind": "premium", "id": id, "paid": true}]), 17, 270))
 	return p
-func _bought(_product: String, result: String) -> void:
-	note = Loc.t({"ok": "skin_ok", "pending": "skin_pending", "cancel": "buy_cancel", "unavailable": "no_shop"}.get(result, "buy_error")); build()
-	if result == "ok": Sfx.play("win")
+func _bought(product: String, result: String) -> void:
+	note = Loc.t({"ok": "skin_ok", "pending": "skin_pending", "cancel": "buy_cancel", "unavailable": "no_shop"}.get(result, "buy_error")); build(); UnlockShow.bought(product, result)
 func _restored(found: bool, answered: bool) -> void:
 	note = Loc.t("restore_ok" if found else ("restore_none" if answered else ("restore_fail" if Worlds.provider.available() else "no_shop"))); build()
 

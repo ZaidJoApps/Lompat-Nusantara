@@ -12,6 +12,16 @@
 - Seen from the side (first version was from above): six different painted buildings (batik house, scaffolding, tea house, banyan tree, fruit store, drum tower), each used once. Bimo walks on their real balconies and roofs, over a rope bridge and a bamboo bridge, up painted ladders, over cart roofs and alleys. Jumping on a head makes a villain dizzy. Clothes, hats and premium skins are shown. Market people sit, cook, paint batik and sleep; lamps glow; a painted town lies behind.
 - The button SLIDE on the map is now called GAMES.
 
+## New game: Candi Hilang (Lost Temple), a giant maze on one screen
+- The whole maze is always in view, nothing scrolls: a temple under the jungle, cut open, six levels, walls, 20 ladders, two holes to fall through, 8 villains, 23 hiding places, 3 map pieces. Bimo is small and has a light around him.
+- The deep levels are narrower, so the thumb stick and the buttons lie on rock and never cover a room.
+
+## Unlocking is a show
+- Clothes, skins and hats: the coins fly into a chest, it shakes and bursts, a dark figure spins up and becomes Bimo in the new look (a hat falls on his head).
+- Worlds: a chained golden lock rattles and breaks, the picture of the world gets its colours, Bimo jumps in.
+- Real purchases also get a fanfare, fireworks and a thank-you, and only after the shop has confirmed them. A payment that was pending is celebrated when it is confirmed.
+- New worlds and skins earned by playing are celebrated once, on the map or in the shop. A tap skips to the end.
+
 ## Size and speed
 - Pictures are stored more compactly: the game content went from 36 MB to 15.7 MB, both slides and the maze included, with no visible difference.
 

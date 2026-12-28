@@ -25,6 +25,10 @@ func tap(p: Vector2) -> void:
 		get_viewport().push_input(e, true)
 func finger(i: int, p: Vector2, down: bool) -> void:
 	var e := InputEventScreenTouch.new(); e.index = i; e.position = p; e.pressed = down; get_viewport().push_input(e, true)
+func party(kind: String, id: String, button: String) -> void:             # the unlock show: seen, skipped with a tap, closed
+	var u = UnlockShow.now; ok("unlocking %s is celebrated" % id, u != null and u.item.kind == kind and u.item.id == id)
+	if u == null: return
+	ok("it takes a moment", not u.ready_now); tap(Vector2(640, 300)); await wait(0.3); ok("a tap skips to the end", u.ready_now); await click(button); ok("and it closes", UnlockShow.now == null)
 func at(script: String) -> bool: return Game.page.get_script().resource_path.ends_with(script)
 
 func _ready() -> void:
@@ -54,12 +58,12 @@ func _ready() -> void:
 	Game.play("kampung"); await wait(); Game.page.over = true; Save.finish("kampung", 1, 9, 1); Game.page.hud.show_complete(false); await wait(0.4)
 	await click("NEXT LEVEL"); ok("next level", at("level.gd") and Game.page.number == 2)
 	Save.finish("kampung", 2, 0, 0); Game.play("kampung", 3); await wait(); Game.page.over = true; Save.finish("kampung", 3, 0, 0); Game.page.hud.show_complete(false); await wait(0.4)
-	await click("CONTINUE"); ok("last level: continue -> map on the next world", at("world_map.gd") and Game.page.pick == "pasar")
+	await click("CONTINUE"); ok("last level: continue -> map on the next world", at("world_map.gd") and Game.page.pick == "pasar"); await party("world", "pasar", "LATER")
 	await click("1"); ok("level button on the map", at("level.gd") and Game.page.world == "pasar" and Game.page.number == 1)
-	Goals.check(); Save.data.coins = 90; Game.show_map(); await wait(); await click("SHOP"); ok("shop opens", at("shop.gd"))
-	await click("80"); ok("an outfit can be bought", Save.data.coins == 10 and Save.data.wear in ["laut", "padi"])
+	Goals.check(); Save.data.coins = 90; Game.show_map(); await wait(); ok("a new world is celebrated once", UnlockShow.now == null); await click("SHOP"); ok("shop opens", at("shop.gd"))
+	await click("80"); await party("outfit", Save.data.wear, "GREAT!"); ok("an outfit can be bought", Save.data.coins == 10 and Save.data.wear in ["laut", "padi"])
 	await click("WEAR"); ok("clothes can be changed", Save.data.wear == "merah")
-	Save.data.coins = 100; await click("HATS"); await click("100"); ok("a hat can be bought", Save.data.coins == 0 and Save.data.hat in ["caping", "pancing"])
+	Save.data.coins = 100; await click("HATS"); await click("100"); await party("hat", Save.data.hat, "GREAT!"); ok("a hat can be bought", Save.data.coins == 0 and Save.data.hat in ["caping", "pancing"])
 	await click("TAKE OFF"); ok("and taken off", Save.data.hat == "")
 	await click("SKINS"); await click("Stomp 50 enemies"); ok("a goal skin is not for sale", Save.data.wear == "merah")
 	await click("PREMIUM"); ok("premium skins: COMING SOON without a shop", find("COMING SOON") != null and find("COMING SOON").disabled and find("WEAR") == null)

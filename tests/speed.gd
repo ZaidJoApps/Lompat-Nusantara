@@ -18,14 +18,14 @@ func _ready() -> void:
 		Input.action_release("right"); times.sort()
 		print("SPEED %s: middle %.1f ms, 99%% under %.1f ms, longest %.1f ms, over 16 ms: %d, opening %d ms, draw calls up to %d, picture memory %d MB" % [k, times[times.size() / 2], times[int(times.size() * 0.99)], times[-1], times.filter(func(t): return t > 16.0).size(), worst, draws, int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0)])
 	if only == "" or "ride" in only:
-		for id in ["malam", "candi", "teh", "pasir"]: await slide(id)
+		for id in ["teh", "malam", "candi", "pasir"]: await slide(id)
 	Game.quit()
 
 func slide(id: String) -> void:
 		if MazeData.MAZES.has(id): Game.play_maze(id)
 		else: Game.play_ride(id)
 		await get_tree().create_timer(1.0).timeout; var l = Game.page; var times: Array = []; var draws := 0; var last := Time.get_ticks_usec(); var from := Time.get_ticks_msec()
-		while Time.get_ticks_msec() - from < 12000:
+		while Time.get_ticks_msec() - from < 8000:
 			l.safe = 9.0; if MazeData.MAZES.has(id): Input.action_press("right" if times.size() % 400 < 250 else "go_up")
 			await get_tree().process_frame
 			var now := Time.get_ticks_usec(); times.append((now - last) / 1000.0); last = now; draws = maxi(draws, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
