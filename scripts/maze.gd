@@ -30,6 +30,8 @@ var won := false
 var end_time := 0.0
 var shown := false
 var earned := 0
+var continued := false               # once per run, for an ad: then no gold medal
+var banked := 0                      # paid out when this run was lost
 var medal := 0
 var clock := 0.0
 var balls: Array = []               # [node, direction, distance left]
@@ -237,11 +239,15 @@ func caught(v: Node) -> void:
 	hearts -= 1; tucked = false; hide_known = false; player.visible = true; player.ladder = -1; player.set_mode("ko"); down = 1.5; v.become("laugh"); fx.burst(bimo + Vector2(0, -60), Color("ff5a48"), 10); hud.refresh()
 	for b in balls: b[0].queue_free()
 	balls.clear()
-	if hearts <= 0: over = true; Sfx.play("ko"); Save.bank_ride(ride, coins)
+	if hearts <= 0: over = true; Sfx.play("ko"); banked += Save.bank_ride(ride, coins)
 	else: Sfx.play("hurt"); say("m_h7", 6.0)
+func go_on() -> void:                                                 # one more heart, from the entrance; the map pieces stay
+	if continued or not over or won: return
+	continued = true; over = false; shown = false; end_time = 0.0; hearts = 1; put_home(); Sfx.play("heart"); hud.refresh()
 func finish() -> void:
 	over = true; won = true; player.set_mode("win"); score += hearts * 500 + maxi(0, int(info.time - time)) * 10 + (1000 if alarms == 0 else 0); medal = 3 if score >= info.gold else (2 if score >= info.silver else 1)
-	earned = Save.finish_ride(ride, coins, treasures, score, medal); Sfx.play("win"); hud.refresh()
+	if continued: medal = mini(medal, 2)
+	earned = Save.finish_ride(ride, coins, treasures, score, medal, banked); Sfx.play("win"); hud.refresh()
 	for i in 26: fx.add(bimo + Vector2(randf_range(-200, 200), randf_range(-260, -90)), Vector2(randf_range(-60, 60), randf_range(20, 90)), randf_range(0.8, 1.4), [Color("ff5a48"), Color("ffd83d"), Color("4fc3f7"), Color("7ed957")][i % 4], 9, 1)
 
 func look_at_point() -> Vector2: return VIEW.get_center() if map.rows else Vector2(clampf(bimo.x + player.facing * 70.0, 640.0, width - 640.0), minf(bimo.y - 70.0, MazeMap.BASE + 170 - 360))

@@ -101,7 +101,7 @@ func show_complete(all: bool) -> void:
 	var v := UiKit.board(root, Loc.t("win_all" if all else "win"), 520)
 	if all: var s := UiKit.label(Loc.t("win_" + level.world), 22, UiKit.CREAM, 5); s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
 	var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 12); v.add_child(row)
-	row.add_child(UiKit.icon("ui/coin", 56)); var n := UiKit.label("0", 40); row.add_child(n)
+	row.add_child(UiKit.icon("ui/coin", 56)); var n := UiKit.label("0", 40); row.add_child(n); UiKit.double_coins(row, n, level.earned)
 	create_tween().tween_method(func(x: float): n.text = "+%d" % int(x), 0.0, float(level.earned), 0.9)
 	if level.earned < level.coins: var s := UiKit.label(Loc.t("half"), 18, UiKit.CREAM, 5); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
 	var row2 := HBoxContainer.new(); row2.alignment = BoxContainer.ALIGNMENT_CENTER; row2.add_theme_constant_override("separation", 14); v.add_child(row2)
@@ -119,4 +119,7 @@ func show_game_over() -> void:
 	if touch != null: touch.release_all(); touch.visible = false
 	var v := UiKit.board(root, Loc.t("over"), 440)
 	var s := UiKit.label(Loc.t("over_d"), 22, UiKit.CREAM, 5); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
-	fill(v, [["retry", "yellow", func(): Game.play(level.world, level.number)], ["map", "teal", func(): Game.show_map(level.world)], ["menu", "red", func(): Game.show_menu()]])
+	var ad: Button = null if level.continued else Ads.button("continue", Loc.t("ad_go"), func(): UiKit.close(v); ended = false; touch_back(); level.go_on())
+	if ad != null: v.add_child(ad); var a := UiKit.label(Loc.t("ad_go_d"), 18, UiKit.CREAM, 5); a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(a)
+	fill(v, [["retry", "green" if ad != null else "yellow", func(): Game.play(level.world, level.number)], ["map", "teal", func(): Game.show_map(level.world)], ["menu", "red", func(): Game.show_menu()]])
+func touch_back() -> void: if touch != null: touch.visible = true

@@ -34,6 +34,9 @@ WORLDS > GAMES > Night Market, seen from the side. Arrows or WASD run and climb 
 `maze_scene.gd` and `maze_sky.gd` the drawing, `maze_hud.gd` and `maze_touch.gd` the screen. The buildings, things and people are cut by `tools/prepare_market.py`; floors are measured on the pictures (`HOUSE` in `maze_data.gd`), so change them together.
 `candi` in `maze_data.gd` is the one-screen maze: rows, walls and holes instead of buildings, drawn by `maze_temple.gd`.
 
+## Ads
+`ads.gd` holds every rule; `Ads.button()` is the only way to an ad and returns null when none is allowed. `pretend_ad.gd` stands in on the PC. See ADS_PLAN.md.
+
 ## Unlock show
 `unlock_show.gd` celebrates what is unlocked; it never unlocks anything itself. `Save.data.seen` and `waiting` remember what was shown and which payments are still pending. In a test build the premium cards have a button to look at it.
 

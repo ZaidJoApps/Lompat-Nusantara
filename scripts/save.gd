@@ -10,7 +10,7 @@ func _ready() -> void:
 	load_game()
 
 func fresh() -> Dictionary:
-	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "rides": {}, "outfits": ["merah"], "wear": "merah", "skin": "", "hats": [], "hat": "", "seen": ["kampung"], "waiting": [],
+	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "rides": {}, "outfits": ["merah"], "wear": "merah", "skin": "", "hats": [], "hat": "", "seen": ["kampung"], "waiting": [], "ads": {"day": 0, "all": 0, "shop": 0},
 		"settings": {"music": 0.7, "sfx": 0.9, "lang": "id" if OS.get_locale_language() == "id" else "en"}}
 
 func load_game() -> void:
@@ -56,6 +56,8 @@ func load_game() -> void:
 		for k in ["music", "sfx"]:
 			if d.settings.get(k) is float: data.settings[k] = clampf(d.settings[k], 0, 1)
 		if d.settings.get("lang") is String and d.settings.lang in ["id", "en"]: data.settings.lang = d.settings.lang
+	if d.get("ads") is Dictionary:
+		for k in data.ads: data.ads[k] = maxi(0, _num(d.ads.get(k), 0))
 	# what the unlock show has already celebrated (an older save: all that is open), and purchases the shop still works on
 	if d.get("seen") is Array:
 		for o in d.seen: if o is String and (Worlds.has_world(o) or Outfits.has(o)) and not o in data.seen: data.seen.append(o)
@@ -100,10 +102,11 @@ func bank(id: String, n: int, coins: int) -> int:                      # left or
 	var w := level(id, n).duplicate(); var got := maxi(0, coins - int(w.get("paid", 0)))
 	if got > 0: w.paid = coins; earn(got); _write(id, n, w)
 	store(); return got
-func finish(id: String, n: int, coins: int, treasures: int, bonus := 0) -> int:
+## `before` = coins this same run was already paid when it was lost and then continued: they are not paid again.
+func finish(id: String, n: int, coins: int, treasures: int, bonus := 0, before := 0) -> int:
 	var w := level(id, n).duplicate(); var again: bool = w.done
 	var got := maxi(0, coins - int(w.get("paid", 0))) + 10 * count_bits(treasures & ~int(w.treasures))
-	if again: got = maxi(got, coins / 2 + 10 * count_bits(treasures & ~int(w.treasures)))
+	if again: got = maxi(got, coins / 2 - before + 10 * count_bits(treasures & ~int(w.treasures)))
 	else: got += bonus
 	w.done = true; w.treasures = int(w.treasures) | treasures; w.coins = maxi(int(w.coins), coins); w.paid = maxi(int(w.get("paid", 0)), coins)
 	_write(id, n, w); earn(got); store(); return got
@@ -113,11 +116,13 @@ func bank_ride(id: String, coins: int) -> int:
 	var w := ride(id).duplicate(); var got := maxi(0, coins - int(w.paid))
 	if got > 0: w.paid = coins; earn(got); data.rides[id] = w
 	store(); return got
-func finish_ride(id: String, coins: int, treasures: int, score: int, medal: int) -> int:
+func finish_ride(id: String, coins: int, treasures: int, score: int, medal: int, before := 0) -> int:
 	var w := ride(id).duplicate(); var extra := 10 * count_bits(treasures & ~int(w.treasures)) + 20 * maxi(0, medal - int(w.medal))
-	var got := maxi(maxi(0, coins - int(w.paid)), coins / 2 if int(w.medal) > 0 else 0) + extra
+	var got := maxi(maxi(0, coins - int(w.paid)), coins / 2 - before if int(w.medal) > 0 else 0) + extra
 	data.rides[id] = {"best": maxi(int(w.best), score), "medal": maxi(int(w.medal), medal), "treasures": int(w.treasures) | treasures, "paid": maxi(int(w.paid), coins)}
 	earn(got); store(); return got
+## Coins from an ad: they fill the purse, but do not count as collected for the goals.
+func gift(coins: int) -> void: data.coins += coins
 ## Coins only: outfits are never sold for real money.
 func buy_outfit(o: String) -> bool:
 	if not Outfits.has(o) or o in data.outfits or Outfits.price(o) < 0 or data.coins < Outfits.price(o): return false

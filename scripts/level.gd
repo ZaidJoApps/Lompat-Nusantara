@@ -37,6 +37,8 @@ var gem_at := Vector2.INF
 var clock := 0.0
 var over := false
 var earned := 0
+var continued := false                 # once per run, for an ad
+var banked := 0                        # paid out when this run was lost
 var new_goals: Array = []
 var shake := 0.0
 var cam_at := Vector2.ZERO
@@ -593,7 +595,13 @@ func lost_life() -> void:
 	await get_tree().create_timer(1.3, false).timeout
 	if over: return
 	if lives <= 0:
-		over = true; Save.bank(world, number, coins); Sfx.song(""); Sfx.play("lose"); hud.show_game_over(); return
+		over = true; banked += Save.bank(world, number, coins); Sfx.song(""); Sfx.play("lose"); hud.show_game_over(); return
+	come_back()
+## One more life after the last one, from the last flag. Coins and treasures of the run stay.
+func go_on() -> void:
+	if continued or not over or lives > 0: return
+	continued = true; over = false; lives = 1; Sfx.song(world); Sfx.play("heart"); come_back()
+func come_back() -> void:
 	player.hearts = 3; player.place(checkpoint); player.set_mode("play"); player.safe = Player.SAFE_TIME; player.safe_spot = checkpoint
 	if boss != null and boss.state != "beaten":                  # he walks back to his place
 		var old := boss
@@ -628,7 +636,7 @@ func win(with_gem := false) -> void:
 	if over: return
 	over = true
 	if hearts_lost == 0: Save.count("clean")
-	earned = Save.finish(world, number, coins, treasures, bonus - 10 * Save.count_bits(treasures & ~int(Save.level(world, number).treasures)))
+	earned = Save.finish(world, number, coins, treasures, bonus - 10 * Save.count_bits(treasures & ~int(Save.level(world, number).treasures)), banked)
 	new_goals = Goals.check()
 	Sfx.song("")
 	player.set_mode("gem" if with_gem else "win"); player.safe = 0.0

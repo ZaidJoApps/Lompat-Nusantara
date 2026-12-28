@@ -15,6 +15,9 @@ func build() -> void:
 	add_child(UiKit.cover("ui/menu")); add_child(UiKit.veil(0.5))
 	var back := UiKit.button(Loc.t("back"), "red", go_back, 24, 150); back.position = Vector2(20, 18); add_child(back)
 	var purse := HBoxContainer.new(); purse.position = Vector2(196, 24); purse.add_child(UiKit.icon("ui/coin", 44)); purse.add_child(UiKit.label(str(int(Save.data.coins)), 30)); add_child(purse)
+	if page != "premium" and page != "goals":                       # never beside a real-money button
+		var ad := Ads.button("shop", "+%d" % Ads.SHOP_COINS, func(): Save.gift(Ads.SHOP_COINS); Sfx.play("coin"); build.call_deferred(), 20, 130)
+		if ad != null: ad.text = Loc.t("ad_shop") % Ads.SHOP_COINS; ad.custom_minimum_size.x = 185; purse.add_child(ad)
 	var middle := CenterContainer.new(); middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); middle.offset_top = 70; middle.mouse_filter = MOUSE_FILTER_IGNORE; add_child(middle)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); middle.add_child(v)
 	var hint := UiKit.label(Loc.t("shop_d"), 22, Color("ffe9a0")); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(hint)

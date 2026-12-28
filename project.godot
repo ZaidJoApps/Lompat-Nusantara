@@ -17,6 +17,7 @@ Save="*res://scripts/save.gd"
 Loc="*res://scripts/loc.gd"
 Sfx="*res://scripts/sfx.gd"
 Game="*res://scripts/game.gd"
+Ads="*res://scripts/ads.gd"
 
 [display]
 

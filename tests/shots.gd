@@ -71,6 +71,14 @@ func _ready() -> void:
 			at.call(1480, 1, 1.0); m.player.position.y += 200; Input.action_press("go_up"); await snap("look_%s_climb" % look[0], 0.25); Input.action_release("go_up"); m.player.ladder = -1
 			at.call(1800, 0, 1.0); Input.action_press("special"); await wait(0.1); Input.action_release("special"); await snap("look_%s_pop" % look[0], 0.02)
 		m.treasures = 7; m.open_gate(); at.call(5900, 0, 1.0); await snap("maze_gate", 0.4); at.call(6235, 0, 1.0); await wait(2.0); await snap("maze_end", 0.4)
+	if want("ads"):
+		for lang in ["en", "id"]:
+			Save.data.settings.lang = lang; Save.data.ads = {"day": 0, "all": 0, "shop": 0}; Save.data.coins = 160; Save.data.seen.append_array(Save.data.outfits); UnlockShow.due(true)
+			Game.show_shop(); await snap("ad_shop_" + lang)
+			Game.play("kampung", 2); await wait(0.7); Game.page.lives = 1; Game.page.lost_life(); await wait(1.5); await snap("ad_over_" + lang, 0.5)
+			Game.play("hutan", 2); await wait(0.7); Game.page.coins = 48; Game.page.treasures = 3; Game.page.win(); await wait(1.8); await snap("ad_done_" + lang, 1.3)
+			Game.play_maze("candi"); await wait(0.7); Game.page.coins = 48; Game.page.treasures = 7; Game.page.continued = true; Game.page.score = 9000; Game.page.finish(); await wait(1.6); await snap("ad_maze_" + lang, 0.6)
+		Ads.watch("shop", func(): pass); await snap("ad_pretend", 0.5); Ads.source.left = 0.0; Ads.source.end()
 	if want("unlock"):
 		Save.data.coins = 400; Game.show_shop(); await wait(0.6)
 		for q in [["outfit", "ombak", false], ["hat", "mahkota", false], ["premium", "garuda", true], ["world", "gunung", true]]:

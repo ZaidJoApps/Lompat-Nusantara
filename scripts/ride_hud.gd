@@ -84,12 +84,19 @@ func show_end() -> void:
 	if ride.won:
 		v.add_child(medal(ride.medal, 110)); line(v, Loc.t("r_medal%d" % ride.medal), 26, Color("ffd95e"))
 		line(v, Loc.t("r_points") % ride.score, 34, Color.WHITE)
-		if ride.medal < 3: line(v, Loc.t("r_next") % (ride.info.gold if ride.medal == 2 else ride.info.silver), 20, UiKit.CREAM)
+		if ride.medal < 3 and ride.score >= ride.info.gold: line(v, Loc.t("ad_nogold"), 20, UiKit.CREAM)
+		elif ride.medal < 3: line(v, Loc.t("r_next") % (ride.info.gold if ride.medal == 2 else ride.info.silver), 20, UiKit.CREAM)
 		var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 12); v.add_child(row)
-		row.add_child(UiKit.icon("ui/coin", 48)); row.add_child(UiKit.label("+%d" % ride.earned, 34))
+		row.add_child(UiKit.icon("ui/coin", 48)); var n := UiKit.label("+%d" % ride.earned, 34); row.add_child(n); UiKit.double_coins(row, n, ride.earned)
 		for i in 3: var got: bool = ((ride.treasures >> i) & 1) == 1; var c := UiKit.icon(mark[0] if got else mark[1], 56); c.modulate = Color.WHITE if got else Color(0.3, 0.2, 0.15, 0.7); row.add_child(c)
 	else: line(v, Loc.t("r_over_d"), 22, UiKit.CREAM)
-	fill(v, [[again_key, "yellow", again], ["map", "teal", func(): Game.show_rides()]])
+	var ad: Button = null if ride.won or ride.continued else Ads.button("continue", Loc.t("ad_go"), func(): UiKit.close(v); go_on())
+	if ad != null: v.add_child(ad); line(v, Loc.t("ad_go_ride"), 18, UiKit.CREAM)
+	fill(v, [[again_key, "yellow" if ad == null else "green", again], ["map", "teal", func(): Game.show_rides()]])
+func go_on() -> void:
+	ended = false; hint.visible = true
+	if touch != null: touch.visible = true
+	ride.go_on()
 func line(v: Node, s: String, px: int, c: Color) -> void: var l := UiKit.label(s, px, c, 7); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 static func medal(n: int, px: float) -> Control:
 	var c := Control.new(); c.custom_minimum_size = Vector2(px, px); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

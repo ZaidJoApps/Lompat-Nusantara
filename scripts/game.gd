@@ -81,6 +81,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if is_instance_valid(page) and "hud" in page and page.hud != null and not page.over: page.hud.leave()
 		quit()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and Ads.showing: return             # the ad has its own way out
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_instance_valid(UnlockShow.now):
 		if UnlockShow.now.ready_now: UnlockShow.now.next()
 		else: UnlockShow.now.skip()

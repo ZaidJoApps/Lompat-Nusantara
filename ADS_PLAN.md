@@ -1,6 +1,6 @@
 # Lompat Nusantara: ads plan (28 December 2026)
 
-Status: PLAN ONLY, nothing built. The owner wants more income from ads, but only ads the player asks for.
+Status: STEP 1 BUILT (28 December): rules, buttons and a pretend ad on the PC, all tested by `tests/ads_check`. Google is not connected; on a phone no ad button appears yet. Choice of the owner: A, child-safe ads for everybody. The owner wants more income from ads, but only ads the player asks for.
 
 ## The promise
 - An ad starts ONLY after the player taps a yellow WATCH AD button. No banners, no ads between levels, none at the start.
@@ -12,7 +12,7 @@ Status: PLAN ONLY, nothing built. The owner wants more income from ads, but only
 ## Where (first version: three places)
 | Place | Offer | Limit |
 |---|---|---|
-| Out of lives (level), out of hearts (slide, maze) | CONTINUE from the last checkpoint with 1 life / heart | once per run |
+| Out of lives (level), out of hearts (slide, maze) | CONTINUE with 1 life from the last flag (level), 1 heart behind the gap (slide) or from the entrance with the map pieces kept (maze) | once per run |
 | End of a level, slide or maze | DOUBLE the coins just earned | once per finished run, from 10 coins |
 | Shop | +40 coins | 3 times a day |
 

@@ -24,6 +24,8 @@ var over := false                    # finished or out of hearts
 var end_time := 0.0
 var won := false
 var earned := 0
+var continued := false               # once per run, for an ad: then no gold medal
+var banked := 0                      # paid out when this run was lost
 var medal := 0
 var shown := false
 var body: Node2D
@@ -132,14 +134,21 @@ func hurt(slow := true) -> void:
 	if slow and rider.ground: rider.vel = rider.vel.normalized() * RideRider.SLOWEST
 	elif slow: rider.vel.x = maxf(RideRider.SLOWEST, rider.vel.x * 0.6)
 	fx.burst(rider.pos + Vector2(0, -50), Color("ff5a48"), 9)
-	if hearts <= 0: over = true; Sfx.play("ko"); Save.bank_ride(ride, coins)
+	if hearts <= 0: over = true; Sfx.play("ko"); banked += Save.bank_ride(ride, coins)
 	else: Sfx.play("hurt")
 	hud.refresh()
 
+func go_on() -> void:                                                 # one more heart, behind the gap he fell into
+	if continued or not over or won: return
+	continued = true; over = false; shown = false; end_time = 0.0; hearts = 1; safe = 3.0; tumble = 0.0
+	back_on(rider.fell); Sfx.play("heart"); hud.refresh()
 func fall() -> void:
 	Sfx.play("splash"); safe = 0.0; last_hit = "gap"; hurt(false)
 	if over: return
-	var g := track.gap_at(rider.pos.x); var to: float = (g[1] if not g.is_empty() else rider.pos.x) + 90.0
+	back_on(true)
+func back_on(gap: bool) -> void:
+	var g := track.gap_at(rider.pos.x); var to: float = (g[1] if not g.is_empty() else rider.pos.x) + 90.0 if gap else rider.pos.x
+	if not gap and not g.is_empty() and rider.pos.x < g[1] + 90.0: to = g[1] + 90.0
 	rider = RideRider.new(track, to); rider.vel = Vector2(430, 0); prev = rider.pos; prev_angle = rider.angle; body.visible = true; Input.action_release("jump")
 
 func box() -> Rect2:
@@ -195,7 +204,8 @@ func take(t: Dictionary) -> void:
 
 func finish() -> void:
 	over = true; won = true; score += hearts * 300; medal = 3 if score >= info.gold else (2 if score >= info.silver else 1)
-	earned = Save.finish_ride(ride, coins, treasures, score, medal); Sfx.play("win"); hud.refresh()
+	if continued: medal = mini(medal, 2)
+	earned = Save.finish_ride(ride, coins, treasures, score, medal, banked); Sfx.play("win"); hud.refresh()
 	for i in 24: fx.add(rider.pos + Vector2(randf_range(-160, 260), randf_range(-330, -150)), Vector2(randf_range(-60, 60), randf_range(20, 90)), randf_range(0.8, 1.4), [Color("ff5a48"), Color("ffd83d"), Color("4fc3f7"), Color("7ed957")][i % 4], 9, 1)
 
 func _process(delta: float) -> void:
