@@ -65,10 +65,9 @@ func _closed(earned: bool) -> void:
 	if earned: r.call()
 	if a.is_valid(): a.call(earned)
 
-## The only way to an ad: a yellow button that says what the player gets, or null.
-func button(place: String, text: String, reward: Callable, size := 22, wide := 340.0) -> Button:
+## The only way to an ad: a violet button that says what the player gets, or null.
+func button(place: String, text: String, reward: Callable, size := 28, wide := 340.0) -> Button:
 	if not can(place): return null
-	var b := UiKit.button(text, "yellow", Callable(), size, wide); b.name = "Ad_" + place; b.add_to_group("ad_buttons"); b.set_meta("place", place)
-	b.icon = preload("res://assets/ui/watch.png"); b.add_theme_constant_override("icon_max_width", int(size * 1.5))
+	var b := AdButton.new().setup(text, preload("res://assets/ui/heart.png") if place == "continue" else preload("res://assets/ui/coin.png"), size, wide); b.name = "Ad_" + place; b.add_to_group("ad_buttons"); b.set_meta("place", place)
 	b.pressed.connect(func(): Sfx.play("click"); watch(place, reward, func(earned: bool): if not earned and is_instance_valid(b): b.visible = can(place)))
 	return b

@@ -1,6 +1,10 @@
 extends Control
-## The painted sea with five islands. Tap an island = its card (picture, story, progress, FREE / PREMIUM, play).
+## The painted sea with five islands. Tap an island = its details (picture, story, progress, FREE / PREMIUM, play)
+## in the panel on the right. The panel has its own place: it never covers an island.
 const SPOT := {"kampung": Vector2(0.20, 0.72), "pasar": Vector2(0.305, 0.36), "hutan": Vector2(0.525, 0.48), "pulau": Vector2(0.80, 0.585), "gunung": Vector2(0.835, 0.235)}
+const SEA := Vector2(1264, 848)       # the painted part of map_long.png; below it there is only more sea
+const LAND := Rect2(40, 0, 1195, 775) # all islands
+const PANEL := 488.0
 const FACE := preload("res://assets/chars/bimo.png")
 var focus := ""
 var pick := "kampung"
@@ -13,12 +17,11 @@ var clock := 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Sfx.song("menu")
-	map = UiKit.cover("ui/map"); add_child(map)
+	map = TextureRect.new(); map.texture = preload("res://assets/ui/map_long.png"); map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; map.mouse_filter = MOUSE_FILTER_IGNORE; add_child(map)
 	var paths := Control.new(); paths.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); paths.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	paths.draw.connect(_draw_path.bind(paths)); add_child(paths)
 	for w in Worlds.WORLDS:
 		var b := Button.new(); b.flat = true; b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(230, 190); b.size = b.custom_minimum_size
 		b.pressed.connect(choose.bind(w.id)); add_child(b)
 		var tag := PanelContainer.new(); tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(tag); pins[w.id] = {"button": b, "tag": tag}
@@ -35,8 +38,10 @@ func _ready() -> void:
 	refresh(); UnlockShow.start.call_deferred(UnlockShow.due(true))
 
 func point(id: String) -> Vector2:                                  # island place on the covered picture
-	var t := Vector2(map.texture.get_size()); var k := maxf(size.x / t.x, size.y / t.y)
-	return (size - t * k) / 2 + t * k * SPOT[id]
+	return map.position + SEA * zoom() * SPOT[id]
+func zoom() -> float:                                                # all islands fit left of the panel, and the sea reaches it
+	var free := size.x - PANEL
+	return maxf(minf(free / LAND.size.x, size.y / LAND.size.y), free / SEA.x)
 
 func refresh() -> void:
 	for id in pins:
@@ -63,12 +68,13 @@ func place() -> void:
 	put_cards()
 	put_cards.call_deferred()                                        # again when the texts know their height
 func put_cards() -> void:
+	var k := zoom(); var free := size.x - PANEL
+	map.size = map.texture.get_size() * k; map.position = Vector2(minf(0.0, (free - LAND.size.x * k) / 2 - LAND.position.x * k), 0)
 	for id in pins:
 		var p := point(id)
-		pins[id].button.position = p - pins[id].button.size / 2
-		pins[id].tag.position = p + Vector2(-pins[id].tag.size.x / 2, 62)
-	card.reset_size()
-	card.position = Vector2(size.x - card.size.x - 18, size.y - card.size.y - 14) if pick in ["kampung", "pasar", "hutan"] else Vector2(18, size.y - card.size.y - 14)
+		pins[id].button.size = Vector2(310, 250) * k; pins[id].button.position = p - pins[id].button.size / 2
+		pins[id].tag.position = Vector2(clampf(p.x - pins[id].tag.size.x / 2, 6, free - pins[id].tag.size.x - 6), p.y + 84 * k)
+	card.position = Vector2(free, -20); card.size = Vector2(PANEL + 26, size.y + 40)
 
 func choose(id: String) -> void:
 	Sfx.play("click"); note = ""
@@ -81,9 +87,9 @@ func text(s: String, px: int, c := UiKit.CREAM) -> Label:
 func fill_card() -> void:
 	for c in card.get_children(): card.remove_child(c); c.queue_free()
 	var w := Worlds.get_world_info(pick)
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); card.add_child(v)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.size_flags_horizontal = SIZE_SHRINK_BEGIN; card.add_child(v)
 	var frame := PanelContainer.new(); var fs := UiKit.box(Color.BLACK, UiKit.BROWN, 10, 0); fs.set_content_margin_all(5); frame.add_theme_stylebox_override("panel", fs); v.add_child(frame); frame.visible = not (w.premium and Worlds.has_shop() and not Worlds.is_owned(pick))      # room for the shop buttons
-	var art := TextureRect.new(); art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; art.custom_minimum_size = Vector2(420, 96); art.clip_contents = true
+	var art := TextureRect.new(); art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; art.custom_minimum_size = Vector2(420, 96 if w.premium else 190); art.clip_contents = true
 	var at := AtlasTexture.new()
 	at.atlas = load("res://assets/world/bg_%s_far.png" % pick); at.region = Rect2(0, 300, 1248, 420)
 	art.texture = at; frame.add_child(art)

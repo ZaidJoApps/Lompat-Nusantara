@@ -15,7 +15,8 @@ func _ready() -> void:
 	Game.host = self
 	if want("menu"): Game.show_menu(false); await snap("menu")
 	if want("settings"): UiKit.settings(Game.page, func(): pass); await snap("settings")
-	if want("map"): Game.show_map("hutan"); await snap("map")
+	if want("map"): for w in Worlds.WORLDS: Save.data.seen.append(w.id)
+	if want("map"): Save.data.waiting.clear(); Game.show_map("hutan"); await snap("map")
 	if want("shop"): Game.show_shop(); await snap("shop")
 	if want("shop2"): Save.data.hats = ["koki"]; Save.data.hat = "koki"; Game.show_shop(); await snap("shop2"); Game.page.page = "hats"; Game.page.build(); await snap("shop3"); Save.data.hat = ""
 	if want("map2"): Game.show_map("gunung"); await snap("map2")

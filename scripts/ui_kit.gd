@@ -62,7 +62,7 @@ static func button(s: String, look := "yellow", on_press := Callable(), size := 
 ## Beside the coins of a finished run: the same coins once more, for an ad.
 static func double_coins(row: Node, n: Label, coins: int) -> void:
 	if coins < Ads.DOUBLE_FROM: return
-	var got: Array = []; var b := Ads.button("double", Loc.t("ad_x2"), func(): Save.gift(coins); Sfx.play("coin"); got[0].queue_free(); n.create_tween().tween_method(func(x: float): n.text = "+%d" % int(x), float(coins), coins * 2.0, 0.7), 19, 250)
+	var got: Array = []; var b := Ads.button("double", Loc.t("ad_x2"), func(): Save.gift(coins); Sfx.play("coin"); got[0].queue_free(); n.create_tween().tween_method(func(x: float): n.text = "+%d" % int(x), float(coins), coins * 2.0, 0.7), 21, 240)
 	if b != null: got.append(b); row.add_child(b)
 static func icon(path: String, px: float) -> TextureRect:
 	var t := TextureRect.new()

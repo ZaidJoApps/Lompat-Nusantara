@@ -22,8 +22,11 @@
 - Real purchases also get a fanfare, fireworks and a thank-you, and only after the shop has confirmed them. A payment that was pending is celebrated when it is confirmed.
 - New worlds and skins earned by playing are celebrated once, on the map or in the shop. A tap skips to the end.
 
+## World map
+- The details of a world have their own panel on the right; all five islands stay visible.
+
 ## Ads, only on request (Google's test ads)
-- Yellow WATCH AD buttons: continue once when out of lives, double the coins of a finished run, +40 coins in the shop (3 a day). 12 a day in all, none before the first finished level. Closing early gives nothing. No ad ever opens by itself.
+- Violet and gold WATCH AD buttons with the prize on them: continue once when out of lives, double the coins of a finished run, +40 coins in the shop (3 a day). 12 a day in all, none before the first finished level. Closing early gives nothing. No ad ever opens by itself.
 - A pretend ad on the PC, Google's test ads in the test APK: made for children, rating G, no advertising ID. No real ads yet.
 
 ## New app icon

@@ -12,7 +12,7 @@ func _ready() -> void:
 
 func add_ad(purse: Node) -> void:
 	if page == "premium" or page == "goals" or purse.has_node("Ad_shop"): return      # never beside a real-money button
-	var ad := Ads.button("shop", Loc.t("ad_shop") % Ads.SHOP_COINS, func(): Save.gift(Ads.SHOP_COINS); Sfx.play("coin"); build.call_deferred(), 20, 185)
+	var ad := Ads.button("shop", Loc.t("ad_shop") % Ads.SHOP_COINS, func(): Save.gift(Ads.SHOP_COINS); Sfx.play("coin"); build.call_deferred(), 20, 180)
 	if ad != null: purse.add_child(ad)
 func ad_came() -> void: add_ad(box)                                # an ad got ready while the shop was open
 func build() -> void:

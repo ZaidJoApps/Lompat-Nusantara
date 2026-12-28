@@ -90,6 +90,11 @@ func _ready() -> void:
 		ok("the thumb slides to the left arrow", Input.is_action_pressed("left") and not Input.is_action_pressed("right"))
 		finger(0, o + s.left[0], false); await wait(0.5); finger(2, o + s.special[0], true); await wait(0.1); ok("angklung button", p.shake_wait > 0)
 		finger(2, o + s.special[0], false); finger(3, o + s.right[0], true); Game.page.hud.toggle_pause(); ok("pausing lets go of the arrows", not Input.is_action_pressed("right")); Game.page.hud.toggle_pause()
+	var free := true
+	for w in Worlds.WORLDS:
+		Game.show_map(w.id); await wait(); var m = Game.page
+		for id in m.pins: free = free and not m.card.get_global_rect().intersects(m.pins[id].tag.get_global_rect()) and not m.card.get_global_rect().has_point(m.pins[id].button.get_global_rect().get_center()) and Rect2(Vector2.ZERO, m.size).encloses(m.pins[id].tag.get_global_rect())
+	ok("the details never cover an island", free)
 	Game.show_map(); await wait(); await click("GAMES"); ok("the slides open", at("ride_menu.gd")); await click("SLIDE!"); ok("a slide starts", at("ride.gd"))
 	if Loc.touch():
 		var r = Game.page; finger(0, Vector2(900, 400), true); await wait(0.1); ok("a touch on the right half jumps", not r.rider.ground); finger(0, Vector2(900, 400), false)
