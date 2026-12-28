@@ -85,6 +85,10 @@ func _ready() -> void:
 	ok("a goal gives its skin once", won == ["g_stomp"] and "harimau" in Save.data.outfits and Goals.check().is_empty())
 	ok("a goal skin cannot be bought", not Save.buy_outfit("pemburu"))
 	Save.load_game(); ok("goals are still there after a restart", Goals.done("g_stomp") and Save.data.stats.stomps == 50 and "harimau" in Save.data.outfits)
+	Save.data = Save.fresh(); ok("leaving a slide pays its coins once", Save.bank_ride("teh", 30) == 30 and Save.bank_ride("teh", 30) == 0 and Save.ride("teh").medal == 0)
+	ok("arriving pays the rest, the treasures and the medal", Save.finish_ride("teh", 50, 3, 9000, 2) == 20 + 20 + 40)
+	ok("sliding again pays half and keeps the best", Save.finish_ride("teh", 50, 1, 4000, 1) == 25 and Save.ride("teh").best == 9000 and Save.ride("teh").medal == 2)
+	Save.load_game(); ok("the slide is still there after a restart", Save.ride("teh").best == 9000 and Save.ride("teh").treasures == 3 and Save.ride("teh").medal == 2)
 	Save.data = Save.fresh()
 	Save.data.coins = 100
 	ok("an outfit costs coins", Save.buy_outfit("laut") and Save.data.coins == 20 and Save.data.wear == "laut")

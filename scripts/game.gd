@@ -37,6 +37,15 @@ func play(world: String, number := 1) -> bool:
 		return l)
 	return true
 
+func show_rides() -> void: _swap(func(): return preload("res://scripts/ride_menu.gd").new())
+func play_ride(id: String) -> bool:
+	if not RideData.RIDES.has(id): return false
+	_swap(func():
+		var r := preload("res://scripts/ride.gd").new()
+		r.ride = id
+		return r)
+	return true
+
 func _swap(make: Callable, fade := true) -> void:
 	if busy: return
 	busy = true

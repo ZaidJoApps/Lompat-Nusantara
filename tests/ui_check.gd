@@ -78,6 +78,11 @@ func _ready() -> void:
 		ok("the thumb slides to the left arrow", Input.is_action_pressed("left") and not Input.is_action_pressed("right"))
 		finger(0, o + s.left[0], false); await wait(0.5); finger(2, o + s.special[0], true); await wait(0.1); ok("angklung button", p.shake_wait > 0)
 		finger(2, o + s.special[0], false); finger(3, o + s.right[0], true); Game.page.hud.toggle_pause(); ok("pausing lets go of the arrows", not Input.is_action_pressed("right")); Game.page.hud.toggle_pause()
+	Game.show_map(); await wait(); await click("SLIDE"); ok("the slides open", at("ride_menu.gd")); await click("SLIDE!"); ok("a slide starts", at("ride.gd"))
+	if Loc.touch():
+		var r = Game.page; finger(0, Vector2(900, 400), true); await wait(0.1); ok("a touch on the right half jumps", not r.rider.ground); finger(0, Vector2(900, 400), false)
+		finger(1, Vector2(300, 400), true); await wait(0.1); ok("a touch on the left half ducks", r.rider.duck); finger(1, Vector2(300, 400), false)
+	Game.page.go_back(); await wait(0.4); ok("a slide can be paused", get_tree().paused); await click("WORLD MAP"); ok("and left", at("ride_menu.gd") and not get_tree().paused); await click("BACK"); ok("slides -> map", at("world_map.gd"))
 	Game.show_map(); await wait(); get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST); await wait(); ok("Android back: map -> menu", at("main_menu.gd"))
 	Game.play("kampung"); await wait(); get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST); await wait(0.3); ok("Android back in a level pauses", get_tree().paused)
 	print("UI CHECK: %d failures" % bad); Game.quit(mini(bad, 1))

@@ -16,11 +16,17 @@ Add `-- --touch` to see the phone buttons on a PC.
 | Left / A, Right / D | run |
 | Space (also Up / W) | jump, hold for a higher jump |
 | E | play the angklung: scares enemies, wakes sleeping bamboo platforms |
+| Down / S | duck (slides only); in the air: dive |
 | Escape | pause |
 
 ## Phone
 Left and right arrows under the left thumb, JUMP and the angklung under the right thumb. Buttons can be held, several
 fingers work together, and the layout follows the screen size and the camera cut-out.
+In the slides the whole left half = duck, the whole right half = jump (keep holding in the air = flip).
+
+## Slides
+WORLDS > SLIDE. `ride_data.gd` holds the tracks as pieces, `ride_track.gd` the hill, `ride_rider.gd` the movement, `ride.gd` the game,
+`ride_ground.gd` and `ride_backdrop.gd` the drawing, `ride_hud.gd`, `ride_touch.gd`, `ride_menu.gd` the screens. Design of the slides and the maze: `DESIGN_RIDE_AND_RUSH.md`.
 
 ## Project structure
 | Folder | Content |
@@ -37,7 +43,7 @@ A new level is one more entry in `level_data.gd` plus its `levels` count in `wor
 
 ## Checks
 `bash tests/run.sh <path to Godot.exe>` plays all seventeen levels with an automatic player, climbs to all 51 treasures, walks into the 11 hidden passages,
-clicks every button, tries the touch buttons with two fingers and tests saving and the premium locks. The checks never
+rides the slide with five different riders, clicks every button, tries the touch buttons with two fingers and tests saving and the premium locks. The checks never
 touch the player's save.
 
 ## Android export

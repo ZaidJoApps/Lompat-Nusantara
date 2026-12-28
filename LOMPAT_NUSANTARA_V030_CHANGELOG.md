@@ -1,5 +1,13 @@
 # Lompat Nusantara 0.3.0: what changed since 0.2.0
 
+## New game: SELUNCUR (slides)
+- First ride, Kebun Teh: Bimo surfs downhill on a palm leaf for about a minute. Jump, duck, flip, near misses, 3 treasures, three medals, best score.
+- Free, from the world map. Own music and wind sound. Coins follow the same rule as the levels.
+- The tea hills use drawn hills and borrowed objects until their own pictures arrive.
+
+## Size and speed
+- Pictures are stored more compactly: the game content went from 36 MB to 11.8 MB, with no visible difference.
+
 ## Worlds and levels
 - Two premium worlds with four levels each. **Pulau Legenda:** Pantai Kelapa, Desa Nelayan, Terumbu Karang, Sarang Kepiting (boss: Giant Coconut Crab). **Gunung Membara:** Kaki Gunung, Gua Lava, Punggung Abu, Kawah Membara (boss: Lava Giant). 17 levels in all, 51 hidden treasures.
 - Every level has a name, in English and Indonesian.

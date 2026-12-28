@@ -1,6 +1,6 @@
 # Ideas for after the 0.3.0 plan (owner, 28 December 2026)
 
-Not started. Build these only when the 0.3.0 plan is finished.
+The first slide (Kebun Teh) is built. The maze is designed, not started: see DESIGN_RIDE_AND_RUSH.md.
 
 ## 1. Seluncur Nusantara (board sliding)
 Bimo slides downhill on a board by himself: up and down hills, tap to jump, hold in the air to flip, avoid things.

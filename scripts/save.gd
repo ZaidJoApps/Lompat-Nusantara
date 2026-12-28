@@ -10,7 +10,7 @@ func _ready() -> void:
 	load_game()
 
 func fresh() -> Dictionary:
-	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "outfits": ["merah"], "wear": "merah", "skin": "", "hats": [], "hat": "",
+	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "rides": {}, "outfits": ["merah"], "wear": "merah", "skin": "", "hats": [], "hat": "",
 		"settings": {"music": 0.7, "sfx": 0.9, "lang": "id" if OS.get_locale_language() == "id" else "en"}}
 
 func load_game() -> void:
@@ -36,6 +36,10 @@ func load_game() -> void:
 				for n in levels: now[MOVED[str(id)].get(n, n)] = levels[n]
 				levels = now
 			if not levels.is_empty(): data.worlds[str(id)] = {"levels": levels}
+	if d.get("rides") is Dictionary:
+		for id in d.rides:
+			var w = d.rides[id]
+			if w is Dictionary and RideData.RIDES.has(str(id)): data.rides[str(id)] = {"best": maxi(0, _num(w.get("best"), 0)), "medal": clampi(_num(w.get("medal"), 0), 0, 3), "treasures": clampi(_num(w.get("treasures"), 0), 0, 7), "paid": maxi(0, _num(w.get("paid"), 0))}
 	if d.get("outfits") is Array:
 		for o in d.outfits: if o is String and Outfits.has(o) and not o in data.outfits: data.outfits.append(o)
 	if d.get("wear") is String and d.wear in data.outfits: data.wear = d.wear
@@ -95,6 +99,17 @@ func finish(id: String, n: int, coins: int, treasures: int, bonus := 0) -> int:
 	else: got += bonus
 	w.done = true; w.treasures = int(w.treasures) | treasures; w.coins = maxi(int(w.coins), coins); w.paid = maxi(int(w.get("paid", 0)), coins)
 	_write(id, n, w); earn(got); store(); return got
+## The slides keep the same rule: a coin is paid once, a finished ride that is played again pays half.
+func ride(id: String) -> Dictionary: return data.rides.get(id, {"best": 0, "medal": 0, "treasures": 0, "paid": 0})
+func bank_ride(id: String, coins: int) -> int:
+	var w := ride(id).duplicate(); var got := maxi(0, coins - int(w.paid))
+	if got > 0: w.paid = coins; earn(got); data.rides[id] = w
+	store(); return got
+func finish_ride(id: String, coins: int, treasures: int, score: int, medal: int) -> int:
+	var w := ride(id).duplicate(); var extra := 10 * count_bits(treasures & ~int(w.treasures)) + 20 * maxi(0, medal - int(w.medal))
+	var got := maxi(maxi(0, coins - int(w.paid)), coins / 2 if int(w.medal) > 0 else 0) + extra
+	data.rides[id] = {"best": maxi(int(w.best), score), "medal": maxi(int(w.medal), medal), "treasures": int(w.treasures) | treasures, "paid": maxi(int(w.paid), coins)}
+	earn(got); store(); return got
 ## Coins only: outfits are never sold for real money.
 func buy_outfit(o: String) -> bool:
 	if not Outfits.has(o) or o in data.outfits or Outfits.price(o) < 0 or data.coins < Outfits.price(o): return false

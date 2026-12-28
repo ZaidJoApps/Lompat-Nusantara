@@ -43,7 +43,9 @@ func _draw() -> void:
 		if b[6] == 0: draw_circle(b[0], b[5] * (0.5 + 0.5 * k), c)
 		else:
 			var s: float = b[5] * (0.4 + 0.6 * k)
-			draw_colored_polygon(PackedVector2Array([b[0] + Vector2(0, -s), b[0] + Vector2(s * 0.35, -s * 0.35), b[0] + Vector2(s, 0), b[0] + Vector2(s * 0.35, s * 0.35), b[0] + Vector2(0, s), b[0] + Vector2(-s * 0.35, s * 0.35), b[0] + Vector2(-s, 0), b[0] + Vector2(-s * 0.35, -s * 0.35)]), c)
+			draw_set_transform(b[0])                                    # far from 0 the small numbers of a star would get lost
+			draw_colored_polygon(PackedVector2Array([Vector2(0, -s), Vector2(s * 0.35, -s * 0.35), Vector2(s, 0), Vector2(s * 0.35, s * 0.35), Vector2(0, s), Vector2(-s * 0.35, s * 0.35), Vector2(-s, 0), Vector2(-s * 0.35, -s * 0.35)]), c)
+			draw_set_transform(Vector2.ZERO)
 	for w in words:
 		var x: float = font.get_string_size(w[2], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 		var at: Vector2 = w[0] - Vector2(x / 2, 0)

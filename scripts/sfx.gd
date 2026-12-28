@@ -52,7 +52,7 @@ func ambience(id: String) -> void:                       # "" = none
 	air.stop(); air.stream = null
 	if id == "": return
 	var s: AudioStreamWAV = load("res://assets/audio/amb_%s.wav" % id); s.loop_mode = AudioStreamWAV.LOOP_FORWARD; s.loop_end = int(s.get_length() * s.mix_rate)
-	air.stream = s; air.volume_db = -17.0; air.play()
+	air.stream = s; air.volume_db = -17.0; air.pitch_scale = 1.0; air.play()
 
 var leaving := false
 func silence() -> void:
