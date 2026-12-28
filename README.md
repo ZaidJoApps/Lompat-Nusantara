@@ -1,0 +1,85 @@
+# Lompat Nusantara
+
+A 2D side-scrolling jump-and-run about Bimo, who follows a stolen magic gem through the worlds of Nusantara.
+Godot 4.7.2, GDScript, landscape, Android and PC, playable offline.
+
+## Open and run
+1. Open Godot 4.7 or newer, **Import**, choose `project.godot` in this folder.
+2. Press **F5** (main scene: `scenes/main.tscn`).
+
+From PowerShell: `& "<path to Godot.exe>" --path "G:\Godot-Proj\LompatNusantara"`
+Add `-- --touch` to see the phone buttons on a PC.
+
+## Keyboard
+| Key | Action |
+|---|---|
+| Left / A, Right / D | run |
+| Space (also Up / W) | jump, hold for a higher jump |
+| E | play the angklung: scares enemies, wakes sleeping bamboo platforms |
+| Escape | pause |
+
+## Phone
+Left and right arrows under the left thumb, JUMP and the angklung under the right thumb. Buttons can be held, several
+fingers work together, and the layout follows the screen size and the camera cut-out.
+
+## Project structure
+| Folder | Content |
+|---|---|
+| `scenes/` | `main.tscn` (start), `level.tscn` (every level) |
+| `scripts/` | `game.gd` pages, `level_data.gd` the fifteen levels as data, `level.gd` builds and runs one, `player.gd`, `enemy.gd`, `boss.gd`, `hud.gd`, `touch_controls.gd`, `main_menu.gd`, `world_map.gd`, `ui_kit.gd` look of the buttons, `save.gd`, `outfits.gd` and `shop.gd`, `loc.gd` Indonesian and English text, `sfx.gd` |
+| `scripts/world_unlock_manager.gd` | the only place that decides which world may be entered |
+| `scripts/billing/` | shop interface: `billing_provider.gd` (no shop), `google_play_provider.gd` and `tester_provider.gd` (test builds only) |
+| `assets/` | finished pictures and sound |
+| `art_source/`, `tools/` | the original pictures and the Python tools that cut them and make the sounds (not in the build) |
+| `tests/` | automatic checks (not in the build) |
+
+A new level is one more entry in `level_data.gd` plus its `levels` count in `world_unlock_manager.gd`.
+
+## Checks
+`bash tests/run.sh <path to Godot.exe>` plays all fifteen levels with an automatic player, climbs to all 45 treasures,
+clicks every button, tries the touch buttons with two fingers and tests saving and the premium locks. The checks never
+touch the player's save.
+
+## Android export
+1. Install the Android export templates of the same Godot version, a JDK 17 and the Android SDK; set both paths in *Editor Settings > Export > Android*.
+2. *Project > Export > Android Debug > Export Project* makes a test APK in `builds/`.
+3. Google Play needs an **AAB**: install the Android build template, turn on *Use Gradle Build*, choose AAB, and sign with your own upload key. Never put the key or its password in this folder.
+4. Raise `version/code` for every upload. The package name `com.zlaystudio.lompatnusantara` can no longer change after the first upload, so decide on it before that.
+
+## Google Play Billing
+**Not integrated or tested yet, and nothing is for sale.** Worlds 4 and 5 are finished, but without a shop they show COMING SOON and stay locked.
+The export preset *Android Debug* has the feature `premium_test`: in such a debug build both worlds are open for testing, with a
+"TEST VERSION" note and no payment. Never give this feature to a release preset (a release build ignores it anyway).
+Ready in the code: the shop interface, price and purchase states, restore, and the lock. A world opens only after a verified
+answer from the shop; nothing about ownership is written to the save file.
+
+Still needed for real sales:
+1. Turn on *Use Gradle Build*, enable `addons/GodotGooglePlayBilling` in the project settings and remove `addons/*` from the export's exclude filter.
+2. Create these one-time products in Play Console:
+
+| Product ID | Opens |
+|---|---|
+| `lompat_pulau_legenda` | Pulau Legenda |
+| `lompat_gunung_membara` | Gunung Membara |
+| `lompat_nusantara_full_bundle` | both |
+
+3. Upload to internal testing and test buying, cancelling, a pending payment, restoring and a refund with a licence-test account.
+4. For stronger protection, check purchase tokens on your own server.
+
+## Features
+- 3 free worlds with 3 levels each: Kampung Ceria, Pasar Misterius, Hutan Durian (level 3 ends with the Giant Durian, four hits)
+- 2 premium worlds with 3 levels each: Pulau Legenda (boss: Giant Coconut Crab, four hits) and Gunung Membara (boss: Lava Giant, five hits)
+- Running, high and low jumps, forgiving jump timing, stomping, hearts, lives, checkpoints
+- Sambal Rush, Bamboo Jump, angklung power
+- Chickens, monkeys, rolling durians and lava rocks, charging geese, pouncing cats, diving bats, crabs, flying fish, fire-spitting lizards
+- Spikes, water and lava, moving and sleeping platforms, bouncy mushrooms, falling platforms, durians dropping from trees
+- 3 hidden treasures per level, coins kept after a game over, saved progress
+- Shop with 8 outfits and 8 hats for Bimo, paid with collected coins only (never real money)
+- World map with five islands and a level picker, pause, settings (music, sounds, language), result and game over screens
+- Original music and sounds, Indonesian and English
+
+## Known limitations
+- Worlds 4 and 5 can only be played in a test build until Google Play Billing is connected.
+- A player who bought a world and starts the game without internet might find it locked; to be checked when billing is connected.
+- Billing is not connected (see above).
+- Difficulty was measured with an automatic player, not with people.

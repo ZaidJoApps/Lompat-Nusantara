@@ -1,0 +1,79 @@
+extends Node
+## Every button is clicked with a real mouse event and must lead to the right page; then two fingers on the touch controls.
+var bad := 0
+func ok(what: String, good: bool) -> void:
+	if not good: bad += 1
+	print("  ok   " if good else "  FAIL ", what)
+func wait(s := 0.7) -> void: await get_tree().create_timer(s, true).timeout
+func find(text: String, from: Node = null) -> Button:
+	if from == null: from = self
+	var hit: Button = null
+	if from is Button and from.is_visible_in_tree() and from.text == text: hit = from
+	for c in from.get_children(): 
+		var x := find(text, c)
+		if x != null: hit = x                                            # the topmost one
+	return hit
+func click(text: String) -> bool:
+	var b := find(text)
+	if b == null: ok("button '%s' exists" % text, false); return false
+	var p := b.get_global_rect().get_center()
+	if not get_viewport().get_visible_rect().encloses(b.get_global_rect()): ok("button '%s' is on the screen" % text, false)
+	tap(p); await wait(); return true
+func tap(p: Vector2) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = down; e.position = p; e.global_position = p
+		get_viewport().push_input(e, true)
+func finger(i: int, p: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new(); e.index = i; e.position = p; e.pressed = down; get_viewport().push_input(e, true)
+func at(script: String) -> bool: return Game.page.get_script().resource_path.ends_with(script)
+
+func _ready() -> void:
+	Save.enabled = false; Game.host = self; Save.data.settings.lang = "en"
+	Game.show_menu(false); await wait()
+	await click("SETTINGS"); ok("settings open", find("BACK") != null)
+	await click("English"); ok("language changes", Save.data.settings.lang == "id" and find("KEMBALI") != null)
+	await click(Loc.t("lang_name")); await click("BACK"); ok("settings close", find("BACK") == null and find("PLAY") != null)
+	await click("WORLDS"); ok("worlds opens the map", at("world_map.gd"))
+	for id in Game.page.pins:
+		tap(Game.page.pins[id].button.get_global_rect().get_center() if id != "hutan" else Game.page.pins[id].button.get_global_rect().get_center() - Vector2(60, 0)); await wait(0.2)
+		if Game.page.pick != id: ok("island %s can be chosen" % id, false)
+	ok("islands can be chosen", true)
+	ok("premium world shows COMING SOON, no price", find("COMING SOON") != null and find("COMING SOON").disabled)
+	await click("RESTORE PURCHASES"); ok("restore answers honestly", Game.page.note == Loc.t("no_shop"))
+	await click("BACK"); ok("back to the menu", at("main_menu.gd"))
+	await click("PLAY"); ok("play starts world 1", at("level.gd") and Game.page.world == "kampung")
+	await click("II"); ok("pause stops the game", get_tree().paused)
+	await click("SETTINGS"); await click("BACK"); ok("settings return to pause", get_tree().paused and find("RESUME") != null)
+	await click("RESUME"); ok("resume", not get_tree().paused)
+	var e := InputEventAction.new(); e.action = "pause"; e.pressed = true; Input.parse_input_event(e); await wait(0.3); ok("Escape pauses", get_tree().paused)
+	var old := Game.page; await click("RESTART LEVEL"); ok("restart", at("level.gd") and Game.page != old and not get_tree().paused)
+	await click("II"); await click("WORLD MAP"); ok("pause -> map", at("world_map.gd") and not get_tree().paused)
+	await click("1"); await click("II"); await click("MAIN MENU"); ok("pause -> menu", at("main_menu.gd") and not get_tree().paused)
+	for b in [["TRY AGAIN", "level.gd"], ["WORLD MAP", "world_map.gd"], ["MAIN MENU", "main_menu.gd"]]:
+		Game.play("kampung"); await wait(); Game.page.hud.show_game_over(); await wait(0.4); await click(b[0]); ok("game over -> " + b[0], at(b[1]))
+	Game.play("kampung"); await wait(); Game.page.over = true; Save.finish("kampung", 1, 9, 1); Game.page.hud.show_complete(false); await wait(0.4)
+	await click("NEXT LEVEL"); ok("next level", at("level.gd") and Game.page.number == 2)
+	Save.finish("kampung", 2, 0, 0); Game.play("kampung", 3); await wait(); Game.page.over = true; Save.finish("kampung", 3, 0, 0); Game.page.hud.show_complete(false); await wait(0.4)
+	await click("CONTINUE"); ok("last level: continue -> map on the next world", at("world_map.gd") and Game.page.pick == "pasar")
+	await click("1"); ok("level button on the map", at("level.gd") and Game.page.world == "pasar" and Game.page.number == 1)
+	Save.data.coins = 90; Game.show_map(); await wait(); await click("SHOP"); ok("shop opens", at("shop.gd"))
+	await click("80"); ok("an outfit can be bought", Save.data.coins == 10 and Save.data.wear in ["laut", "padi"])
+	await click("WEAR"); ok("clothes can be changed", Save.data.wear == "merah")
+	Save.data.coins = 100; await click("HATS"); await click("100"); ok("a hat can be bought", Save.data.coins == 0 and Save.data.hat in ["caping", "pancing"])
+	await click("TAKE OFF"); ok("and taken off", Save.data.hat == "")
+	await click("BACK"); ok("shop -> menu", at("main_menu.gd"))
+	if Loc.touch():
+		Game.play("kampung"); await wait(); var t: Control = Game.page.hud.touch; var p: Player = Game.page.player
+		var s: Dictionary = t.spots(); var o := t.global_position
+		finger(0, o + s.right[0], true); await wait(0.4); var x := p.position.x; await wait(0.2)
+		ok("holding the right arrow runs", p.position.x > x + 20)
+		finger(1, o + s.jump[0], true); await wait(0.15)
+		ok("second finger jumps while running", p.velocity.y < 0 and p.velocity.x > 100)
+		finger(1, o + s.jump[0], false); ok("first finger still holds", Input.is_action_pressed("right") and not Input.is_action_pressed("jump"))
+		var d := InputEventScreenDrag.new(); d.index = 0; d.position = o + s.left[0]; get_viewport().push_input(d, true)
+		ok("the thumb slides to the left arrow", Input.is_action_pressed("left") and not Input.is_action_pressed("right"))
+		finger(0, o + s.left[0], false); await wait(0.5); finger(2, o + s.special[0], true); await wait(0.1); ok("angklung button", p.shake_wait > 0)
+		finger(2, o + s.special[0], false); finger(3, o + s.right[0], true); Game.page.hud.toggle_pause(); ok("pausing lets go of the arrows", not Input.is_action_pressed("right")); Game.page.hud.toggle_pause()
+	Game.show_map(); await wait(); get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST); await wait(); ok("Android back: map -> menu", at("main_menu.gd"))
+	Game.play("kampung"); await wait(); get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST); await wait(0.3); ok("Android back in a level pauses", get_tree().paused)
+	print("UI CHECK: %d failures" % bad); Game.quit(mini(bad, 1))

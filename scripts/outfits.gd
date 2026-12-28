@@ -1,0 +1,40 @@
+class_name Outfits
+## Bimo's clothes: the painted shirt, headband and shorts get other colours (chars/bimo_mask.png marks them), the
+## shading of the painting stays. Bought with collected coins in the shop.
+const LIST := {
+	"merah": {"price": 0, "shirt": Color("d63a2e"), "shorts": Color("e9dcb4")},
+	"laut": {"price": 80, "shirt": Color("2388d8"), "shorts": Color("f0ece0")},
+	"padi": {"price": 80, "shirt": Color("4fae3a"), "shorts": Color("8a6238")},
+	"kunyit": {"price": 150, "shirt": Color("f2a416"), "shorts": Color("31567c")},
+	"manggis": {"price": 150, "shirt": Color("8b3fae"), "shorts": Color("dfe6c8")},
+	"malam": {"price": 250, "shirt": Color("343a52"), "shorts": Color("c23a34")},
+	"kelapa": {"price": 250, "shirt": Color("f3eedf"), "shorts": Color("3b9c8c")},
+	"emas": {"price": 500, "shirt": Color("ffd23c"), "shorts": Color("fff0b0")}}
+const SHADER := preload("res://scripts/outfit.gdshader")
+const MASK := preload("res://assets/chars/bimo_mask.png")
+static func has(id: String) -> bool: return LIST.has(id)
+static func price(id: String) -> int: return LIST[id].price
+static func material(id: String) -> ShaderMaterial:
+	if id == "merah" or not has(id): return null                 # the painting itself
+	var m := ShaderMaterial.new(); m.shader = SHADER
+	m.set_shader_parameter("mask", MASK); m.set_shader_parameter("shirt", LIST[id].shirt); m.set_shader_parameter("shorts", LIST[id].shorts)
+	return m
+
+## Hats: price, and the place of the headband in each of Bimo's 24 drawings [x, y, tilt in degrees].
+const HATS := {"caping": 100, "pancing": 100, "pantai": 150, "koki": 200, "peci": 200, "blangkon": 250, "helm": 400, "mahkota": 800}
+const HAT_ROW := ["caping", "blangkon", "peci", "pancing", "koki", "helm", "pantai", "mahkota"]      # order in the picture
+const HAT_TEX := preload("res://assets/chars/hats.png")            # upper row = in front of the head, lower row = behind it
+const HEAD := [[147, 70, -3], [148, 70, -3], [146, 66, -9], [146, 102, 2], [140, 74, -6], [147, 90, -3], [150, 98, 3], [146, 107, 0],
+	[117, 86, -12], [146, 118, -9], [136, 85, -4], [130, 74, -5], [124, 70, -6], [127, 72, -4], [141, 72, -4], [142, 68, -3],
+	[147, 73, -3], [148, 73, -3], [149, 73, -3], [149, 82, -3], [149, 73, -3], [148, 73, -3], [150, 72, -3], [147, 80, -3]]
+## Puts a hat on a Bimo sprite (two children: the near rim over the head, the far rim behind it).
+static func put_on(body: Sprite2D, hat: String) -> void:
+	for c in body.get_children(): body.remove_child(c); c.queue_free()
+	if not HATS.has(hat): return
+	for row in 2:
+		var s := Sprite2D.new(); s.texture = HAT_TEX; s.hframes = 8; s.vframes = 2; s.frame = row * 8 + HAT_ROW.find(hat)
+		s.offset.y = -32; s.show_behind_parent = row == 1; body.add_child(s)
+static func fit(body: Sprite2D) -> void:                             # after every change of drawing or direction
+	if body.get_child_count() == 0: return
+	var at: Array = HEAD[body.frame]; var side := -1.0 if body.flip_h else 1.0
+	for s in body.get_children(): s.position = body.offset + Vector2((at[0] - 136) * side, at[1] - 128 + 5); s.rotation = deg_to_rad(at[2]) * side; s.flip_h = body.flip_h

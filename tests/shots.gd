@@ -1,0 +1,87 @@
+extends Node
+## Pictures of every screen: Godot --path . res://tests/shots.tscn -- --no-save --out=<folder> [--touch] [--only=a,b]
+var out := ""
+var only: PackedStringArray = []
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="): out = a.substr(6)
+		if a.begins_with("--only="): only = a.substr(7).split(",")
+	Save.enabled = false; Save.data.coins = 137; Save.data.settings.music = 0.0; Save.data.settings.sfx = 0.0; Sfx.apply()
+	preload("res://tests/bot.gd").all_done(); Save.data.worlds.hutan.levels.erase("3"); Save.data.worlds.kampung.levels["1"].treasures = 5; Save.data.outfits = ["merah", "padi"]; Save.data.wear = "padi"; Save.data.coins = 160
+	Game.host = self
+	if want("menu"): Game.show_menu(false); await snap("menu")
+	if want("settings"): UiKit.settings(Game.page, func(): pass); await snap("settings")
+	if want("map"): Game.show_map("hutan"); await snap("map")
+	if want("shop"): Game.show_shop(); await snap("shop")
+	if want("shop2"): Save.data.hats = ["koki"]; Save.data.hat = "koki"; Game.show_shop(); await snap("shop2"); Game.page.page = "hats"; Game.page.build(); await snap("shop3"); Save.data.hat = ""
+	if want("map2"): Game.show_map("gunung"); await snap("map2")
+	for s in [["kampung1", 4, 0], ["kampung1", 27, 1], ["kampung1", 58, 0.4], ["kampung1", 98, 1], ["kampung1", 133, 2], ["kampung1", 148, 0], ["pasar1", 9, 0], ["pasar1", 37, 1], ["pasar1", 88, 0], ["pasar1", 112, 4], ["hutan3", 9, 0], ["hutan3", 44, 3], ["hutan3", 61, 0], ["hutan3", 107, 2], ["kampung2", 55, 1.2], ["kampung3", 128, 0], ["pasar2", 47, 4.6], ["pasar3", 92, 4], ["hutan1", 39, 3], ["hutan1", 129, 1], ["hutan2", 78, 6], ["hutan2", 45, 3], ["pulau1", 27, 0], ["pulau1", 52, 0], ["pulau1", 98, 1.4], ["pulau2", 60, 1], ["pulau2", 118, 1.6], ["pulau3", 58, 2], ["gunung1", 22, 1], ["gunung1", 40, 2.2], ["gunung1", 99, 0], ["gunung2", 77, 3], ["gunung2", 38, 2.6], ["gunung3", 55, 0], ["gunung3", 116, 2]]:
+		var n := "%s_%d" % [s[0], s[1]]
+		if not want(n): continue
+		Game.play(s[0].left(-1), int(s[0].right(1))); await wait(0.6)
+		var l = Game.page; l.player.safe = 99.0; l.player.place(l.at(s[1], s[2]) - Vector2(0, 3)); l.cam_at = Vector2(l.player.position.x, minf(360, l.player.position.y - 216))
+		if s[1] in [27, 88]: l.player.give_power("sambal"); Input.action_press("right")
+		if s[1] == 98 or s[1] == 107: Input.action_press("special")
+		await snap(n, 0.45)
+		for a in ["right", "special"]: Input.action_release(a)
+	if want("boss"):
+		Game.play("hutan", 3); await wait(0.6)
+		var l = Game.page; l.player.place(l.at(149, 1) - Vector2(0, 3)); l.player.safe = 99.0
+		await snap("boss1", 1.9); await wait(1.4); await snap("boss2", 0.5); l.boss.waves.clear(); l.boss.enter("dizzy"); await snap("boss3", 0.4)
+		l.boss.hp = 0; l.boss.enter("beaten"); l.boss_beaten(); await wait(1.3); l.player.place(l.gem_at + Vector2(0, 58)); await snap("gem", 1.0); await snap("complete", 2.2)
+	for b in ["pulau", "gunung"]:
+		if not want("boss_" + b): continue
+		Game.play(b, 3); await wait(0.6)
+		var l = Game.page; l.player.place(l.at(l.d.arena[0] + 3.2, 1) - Vector2(0, 3)); await wait(1.5); l.player.safe = 0.0; l.boss.hp = 2; l.boss.position.x = l.player.position.x + 400
+		l.boss.enter("crouch"); await snap(b + "_1", 0.3); await snap(b + "_2", 0.65); l.boss.enter("throw"); await snap(b + "_3", 1.5); l.boss.enter("dizzy"); await snap(b + "_4", 0.3)
+	for k in [["goose", "kampung", 2], ["cat", "pasar", 1], ["bat", "hutan", 2], ["fish", "pulau", 1], ["crab", "pulau", 1], ["lizard", "gunung", 1]]:
+		if not want("strip_" + k[0]): continue                                            # each new enemy in 8 moments of its trick
+		var n := 1
+		while n < 3 and not LevelData.L[k[1] + str(n)].enemies.any(func(q): return q[0] == k[0]): n += 1
+		Game.play(k[1], n); await wait(0.6)
+		var l = Game.page; l.hud.visible = false; var e: Enemy = null
+		for q in l.enemies: if q.kind == k[0] and (e == null): e = q
+		var home_at: Vector2 = e.position if k[0] != "fish" else Vector2(e.position.x, e.goal.y)
+		l.player.set_physics_process(false); l.player.position = home_at + Vector2(-210, 0 if not k[0] in ["bat", "fish"] else 190); l.player.safe = 99.0
+		if k[0] == "fish": l.player.position.y = home_at.y
+		l.player.place(l.player.position); var seen := Vector2.INF
+		while seen.distance_to(l.player.get_global_transform_with_canvas().origin) > 1.0: seen = l.player.get_global_transform_with_canvas().origin; await wait(0.15)
+		if k[0] != "fish": e.position = home_at; e.home = home_at; e.hop = 0.0; e.act = ""
+		e.wait = 0.0
+		var row := Image.create(8 * 400, 330, false, Image.FORMAT_RGB8)
+		for i in 8:
+			await wait(0.2); await RenderingServer.frame_post_draw
+			var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var c: Vector2 = l.player.get_global_transform_with_canvas().origin
+			row.blit_rect(im, Rect2i(clampi(int(c.x) - 90, 0, 880), clampi(int(c.y) - 270, 0, 390), 400, 330), Vector2i(i * 400, 0))
+		row.save_png(out + "/strip_" + k[0] + ".png")
+	if want("hats"):                                                       # every hat in every drawing, on the real player
+		Game.play("kampung"); await wait(0.6)
+		var l = Game.page; l.player.set_physics_process(false); l.hud.visible = false
+		var sheet := Image.create(12 * 150, 8 * 170, false, Image.FORMAT_RGB8); var row := 0
+		for h in Outfits.HATS:
+			Outfits.put_on(l.player.sprite, h)
+			for i in 12:
+				l.player.sprite.frame = [0, 2, 4, 6, 7, 8, 9, 10, 12, 13, 16, 19][i]; l.player.sprite.flip_h = i % 4 == 3; l.player.sprite.offset.x = -6.0 if i % 4 == 3 else 6.0; Outfits.fit(l.player.sprite)
+				await get_tree().process_frame; await RenderingServer.frame_post_draw
+				var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var c: Vector2 = l.player.get_global_transform_with_canvas().origin
+				sheet.blit_rect(im, Rect2i(int(c.x) - 75, int(c.y) - 150, 150, 170), Vector2i(i * 150, row * 170))
+			row += 1
+		sheet.save_png(out + "/hats.png")
+	if want("run"):                                                       # a film strip: Bimo, chicken and monkey while moving
+		Game.play("kampung"); await wait(0.6)
+		var l = Game.page; l.player.safe = 0.0; l.player.place(l.at(0.8, 0) - Vector2(0, 3)); await wait(0.5); Input.action_press("right"); await wait(0.15)
+		var strip := Image.create(8 * 150, 170, false, Image.FORMAT_RGB8)
+		for i in 8:
+			await wait(0.05); await RenderingServer.frame_post_draw
+			var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8)
+			var c: Vector2 = l.player.get_global_transform_with_canvas().origin
+			strip.blit_rect(im, Rect2i(int(c.x) - 75, int(c.y) - 140, 150, 170), Vector2i(i * 150, 0))
+		Input.action_release("right"); strip.save_png(out + "/run.png")
+	if want("pause"): Game.play("pasar"); await wait(0.8); Game.page.hud.toggle_pause(); await snap("pause")
+	if want("over"): Game.play("pasar"); await wait(0.8); Game.page.lives = 1; Game.page.lost_life(); await snap("ko", 0.8); await snap("over", 1.5)
+	Game.quit()
+func want(n: String) -> bool: return only.is_empty() or n in only
+func wait(s: float) -> void: await get_tree().create_timer(s, true).timeout
+func snap(n: String, after := 0.8) -> void:
+	await wait(after); await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out + "/" + n + ".png")
