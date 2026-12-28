@@ -59,6 +59,11 @@ static func button(s: String, look := "yellow", on_press := Callable(), size := 
 	if on_press.is_valid(): b.pressed.connect(func(): Sfx.play("click"); on_press.call())
 	return b
 
+## A red dot on the button that leads to today's task, until it is done.
+static func dot(b: Button) -> void:
+	if Daily.task().paid or not Ads.playing_started(): return
+	var c := Control.new(); c.name = "Dot"; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(c); c.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	c.draw.connect(func(): c.draw_circle(Vector2(-6, 6), 15, BROWN); c.draw_circle(Vector2(-6, 6), 12, Color("f2584a")); c.draw_string(font(), Vector2(-10, 14), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE))
 ## Beside the coins of a finished run: the same coins once more, for an ad.
 static func double_coins(row: Node, n: Label, coins: int) -> void:
 	if coins < Ads.DOUBLE_FROM: return

@@ -218,7 +218,7 @@ func touch_things() -> void:
 		if i.node.visible and absf(i.pos.x - mid.x) < 40.0 and absf(i.pos.y - mid.y) < 66.0:
 			i.node.visible = false; fx.burst(i.pos, Color("ffe27a"), 5 if i.kind == "coin" else 12); if i.glow != null: i.glow.visible = false
 			match i.kind:
-				"coin": coins += 1; score += 10; Sfx.play("coin", 1.0 + 0.03 * (coins % 8))
+				"coin": coins += 1; Daily.note("coins"); score += 10; Sfx.play("coin", 1.0 + 0.03 * (coins % 8))
 				"tube": ammo += 3; Sfx.play("ready"); fx.text(bimo + Vector2(0, -120), Loc.t("m_balls"))
 				"map": treasures |= 1 << i.n; score += 500; Sfx.play("chest"); happy = 0.9; fx.text(bimo + Vector2(0, -130), "%d / 3" % found()); if found() == 3: open_gate()
 			hud.refresh()

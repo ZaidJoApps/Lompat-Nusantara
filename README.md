@@ -34,6 +34,10 @@ WORLDS > GAMES > Night Market, seen from the side. Arrows or WASD run and climb 
 `maze_scene.gd` and `maze_sky.gd` the drawing, `maze_hud.gd` and `maze_touch.gd` the screen. The buildings, things and people are cut by `tools/prepare_market.py`; floors are measured on the pictures (`HOUSE` in `maze_data.gd`), so change them together.
 `candi` in `maze_data.gd` is the one-screen maze: rows, walls and holes instead of buildings, drawn by `maze_temple.gd`.
 
+## Challenges
+WORLDS > GAMES > CHALLENGES. `arena.gd` decides who may be fought and holds the numbers, `boss_arena.gd` is a level with only the boss (rush or duel), `arena_hud.gd` its screen,
+`daily.gd` the task of the day (`Daily.note()` is called where things happen), `challenge_menu.gd` the page. `tests/arena_bot.tscn` lets the automatic player fight.
+
 ## Ads
 `ads.gd` holds every rule; `Ads.button()` is the only way to an ad and returns null when none is allowed. `pretend_ad.gd` stands in on the PC, `google_ad.gd` brings Google's test ads in a debug APK (`addons/AdmobPlugin`, `addons/family_ads` removes the advertising-ID permissions). See ADS_PLAN.md.
 

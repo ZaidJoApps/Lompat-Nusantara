@@ -8,6 +8,7 @@ const SHEET := {"durian": "boss", "crab": "boss_crab", "giant": "boss_giant"}
 var kind := "durian"
 var hits := 4
 var thrown := 0
+var tempo := 1.0               # Boss Rush: faster every round
 const HALF_W := 74.0
 const TALL := 176.0
 var level: Node
@@ -26,7 +27,7 @@ var boing := 0.0
 var spr: Sprite2D
 
 func _ready() -> void:
-	hits = 5 if kind == "giant" else 4; hp = hits
+	hits = level.boss_hits(5 if kind == "giant" else 4); hp = hits
 	spr = Sprite2D.new()
 	spr.texture = level.pic("chars/" + SHEET[kind]); spr.hframes = 4; spr.vframes = 3
 	spr.scale = Vector2.ONE * 0.62; spr.offset.y = -170
@@ -40,6 +41,7 @@ func wake() -> void:
 	enter("roar"); Sfx.play("roar"); level.shake_camera(10)
 
 func _physics_process(delta: float) -> void:
+	delta *= tempo
 	time += delta; clock += delta; boing = maxf(0, boing - delta)
 	var p: Player = level.player
 	var sq := Vector2.ONE

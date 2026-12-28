@@ -5,6 +5,7 @@ func _ready() -> void:
 	add_child(UiKit.cover("ui/map")); add_child(UiKit.veil(0.35))
 	var back := UiKit.button(Loc.t("back"), "red", go_back, 24, 150); back.position = Vector2(20, 18); add_child(back)
 	var title := UiKit.label(Loc.t("rides_title"), 40, Color("ffd95e"), 12); title.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); title.grow_horizontal = Control.GROW_DIRECTION_BOTH; title.offset_top = 22; add_child(title)
+	var more := UiKit.button(Loc.t("challenges"), "yellow", func(): Game.show_challenges(), 22, 220); more.name = "Challenges"; more.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); more.grow_horizontal = Control.GROW_DIRECTION_BEGIN; more.offset_right = -20; more.offset_left = -240; more.offset_top = 18; add_child(more); UiKit.dot(more)
 	var center := CenterContainer.new(); center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); center.offset_top = 80; center.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(center)
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 10); center.add_child(row)
 	for id in RideData.RIDES: row.add_child(card(id))

@@ -91,6 +91,15 @@ func _ready() -> void:
 		var at := func(x: float, f: int): m.player.place(m.map.at([x, f])); m.down = 0.0
 		at.call(1200, 4); m.player.position.y += 120; Input.action_press("go_up"); await snap("candi_climb", 0.2); Input.action_release("go_up"); m.player.ladder = -1
 		m.safe = 0.0; at.call(2500, 3); m.villains[3].position = m.map.at([2800, 3]); m.villains[3].become("alarm"); m.villains[3].last = m.bimo; await snap("candi_alarm", 0.2)
+	if want("arena"):
+		preload("res://tests/bot.gd").all_done(); Save.data.waiting.clear(); Save.data.seen = Save.data.outfits + Worlds.WORLDS.map(func(w): return w.id)
+		Save.data.arena = {"rush": 5, "stars": {"durian": 7, "crab": 3}, "times": {"durian": 39.0, "crab": 75.0}}; Save.data.daily = {"day": Ads.today(), "id": "stomps", "have": 4, "paid": false, "total": 3}
+		Game.show_map(); await snap("ch_map"); Game.show_rides(); await snap("ch_games"); Game.show_challenges(); await snap("ch_page"); Save.data.settings.lang = "id"; Game.show_challenges(); await snap("ch_page_id"); Save.data.settings.lang = "en"
+		Worlds.owned.clear(); Game.show_challenges(); await snap("ch_locked"); preload("res://tests/bot.gd").all_done()
+		Game.play_rush(2, {"hearts": 2, "time": 41.0, "earned": 15}); await snap("ch_round", 1.0); await snap("ch_fight", 3.0); Daily.on = true; Save.data.daily.id = "boss"
+		var l = Game.page; l.boss.hp = 0; l.boss.enter("beaten"); l.boss_beaten(); await snap("ch_beaten", 0.9); await wait(3.0)
+		l = Game.page; l.lost_life(); await snap("ch_rush_end", 2.0); Daily.on = false
+		Game.play_duel("durian"); await wait(2.5); l = Game.page; l.time = 38.0; l.boss.hp = 0; l.boss.enter("beaten"); l.boss_beaten(); await snap("ch_duel_end", 2.6)
 	if want("boss"):
 		Game.play("hutan", 3); await wait(0.6)
 		var l = Game.page; l.player.place(l.at(149, 1) - Vector2(0, 3)); l.player.safe = 99.0

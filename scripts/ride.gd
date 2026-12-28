@@ -191,7 +191,7 @@ func smash(t: Dictionary, points: int) -> void:                    # it flies aw
 func take(t: Dictionary) -> void:
 	t.gone = true; t.node.visible = false; fx.burst(t.pos, Color("ffe27a"), 4 if t.kind == "coin" else 12)
 	match t.kind:
-		"coin": coins += 1; score += 20; Sfx.play("coin", 1.0 + 0.03 * (coins % 8))
+		"coin": coins += 1; Daily.note("coins"); score += 20; Sfx.play("coin", 1.0 + 0.03 * (coins % 8))
 		"heart": hearts = mini(3, hearts + 1); Sfx.play("heart")
 		"sambal": rider.boost = 3.2; Sfx.play("power"); fx.text(t.pos + Vector2(0, -60), Loc.t("r_boost"))
 		"chest":

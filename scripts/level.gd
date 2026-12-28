@@ -70,7 +70,7 @@ func _ready() -> void:
 		set_physics_process(false); set_process(false)
 		if is_instance_valid(Game.host): Game.show_map.call_deferred(world)
 		return
-	d = LevelData.L[world + str(number)]; style = LOOKS[world]
+	d = data(); style = LOOKS[world]
 	width = d.length * TILE
 	backdrop = preload("res://scripts/backdrop.gd").new()
 	add_child(backdrop); backdrop.setup(world, number, d.get("art", ""))
@@ -90,10 +90,15 @@ func _ready() -> void:
 	cam.limit_left = 0; cam.limit_right = int(width); cam.limit_bottom = 720
 	add_child(cam); cam.make_current()
 	cam_at = Vector2(player.position.x, 360)
-	hud = SCORE_SCRIPT.new(); hud.level = self
+	hud = new_hud(); hud.level = self
 	add_child(hud)
 	Sfx.song(world); Sfx.ambience({"pulau": "sea", "gunung": "volcano"}.get(world, ""))
 	hud_dirty()
+
+## boss_arena.gd changes these three.
+func data() -> Dictionary: return LevelData.L[world + str(number)]
+func new_hud() -> CanvasLayer: return SCORE_SCRIPT.new()
+func boss_hits(n: int) -> int: return n
 
 func at(x: float, h: float) -> Vector2: return Vector2(x * TILE, BASE - h * TILE)
 func pic(n: String) -> Texture2D:
@@ -547,7 +552,7 @@ func take(it: Dictionary) -> void:
 	match it.kind:
 		"coin": add_coins(1); Sfx.play("coin", 1.0 + 0.03 * (coins % 5)); fx.burst(it.pos, Color("ffe27a"), 6)
 		"chest":
-			treasures |= it.bit
+			treasures |= it.bit; Daily.note("chest")
 			it.node.texture = pic("ui/chest_open"); it.node.offset.y = -it.node.texture.get_height() / 2.0
 			Sfx.play("chest"); fx.burst(it.pos, Color("ffd83d"), 20); fx.text(it.pos + Vector2(0, -50), Loc.t("treasure") + (" +10" if int(Save.level(world, number).treasures) & it.bit == 0 else ""))
 			if int(Save.level(world, number).treasures) & it.bit == 0: bonus += 10
@@ -564,7 +569,7 @@ func take(it: Dictionary) -> void:
 
 func add_coins(n: int) -> void:
 	var before := coins / 50
-	coins += n
+	coins += n; Daily.note("coins", n)
 	if coins / 50 > before:
 		lives += 1; Sfx.play("heart"); fx.text(player.position + Vector2(0, -120), Loc.t("extra"))
 	hud_dirty()
@@ -620,6 +625,7 @@ func boss_beaten() -> void:
 	for q in shots: clear_shot(q)
 	shots.clear()
 	for e in enemies: if is_instance_valid(e) and e.one_way: e.queue_free()
+	Daily.note("boss")
 	if not Save.level_done(world, number): bonus += 25
 	hud_dirty()
 	for i in 4: fx.burst(boss.position + Vector2(randf_range(-80, 80), randf_range(-190, -40)), Color("ffe27a"), 14)

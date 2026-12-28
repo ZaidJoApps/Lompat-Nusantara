@@ -4,6 +4,7 @@ extends CanvasLayer
 const MENU := preload("res://scripts/main_menu.gd")
 const MAP := preload("res://scripts/world_map.gd")
 const SHOP := preload("res://scripts/shop.gd")
+const ARENA := preload("res://scripts/boss_arena.gd")
 const LEVEL := preload("res://scenes/level.tscn")
 var host: Node
 var page: Node
@@ -53,6 +54,27 @@ func play_maze(id: String) -> bool:
 		m.ride = id
 		return m)
 	return true
+
+func show_challenges() -> void: _swap(func(): return preload("res://scripts/challenge_menu.gd").new())
+func play_duel(kind: String) -> bool:
+	if not Arena.open(kind): return false
+	_swap(func(): var a := ARENA.new(); a.kind = kind; return a)
+	return true
+## `so_far` = what the last round leaves: hearts, time, earned.
+func play_rush(number := 1, so_far := {}) -> bool:
+	if Arena.order().is_empty(): return false
+	_swap(func():
+		var a := ARENA.new(); a.rush = true; a.kind = Arena.of_round(number); a.number_of_round = number; a.beaten = number - 1
+		a.hearts = so_far.get("hearts", 3); a.time = so_far.get("time", 0.0); a.earned = so_far.get("earned", 0)
+		return a)
+	return true
+
+## A short message over any page.
+func toast(s: String) -> void:
+	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", UiKit.wood()); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(p)
+	var row := HBoxContainer.new(); p.add_child(row); row.add_child(UiKit.icon("ui/coin", 40)); row.add_child(UiKit.label(s, 24, Color("ffd95e")))
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.offset_top = -120; p.offset_bottom = -20
+	var tw := p.create_tween(); tw.tween_property(p, "position:y", 128.0, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.tween_interval(2.6); tw.tween_property(p, "position:y", -140.0, 0.3); tw.tween_callback(p.queue_free)
 
 func _swap(make: Callable, fade := true) -> void:
 	if busy: return

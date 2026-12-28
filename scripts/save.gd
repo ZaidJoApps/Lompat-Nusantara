@@ -10,7 +10,7 @@ func _ready() -> void:
 	load_game()
 
 func fresh() -> Dictionary:
-	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "rides": {}, "outfits": ["merah"], "wear": "merah", "skin": "", "hats": [], "hat": "", "seen": ["kampung"], "waiting": [], "ads": {"day": 0, "all": 0, "shop": 0},
+	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "rides": {}, "outfits": ["merah"], "wear": "merah", "skin": "", "hats": [], "hat": "", "seen": ["kampung"], "waiting": [], "daily": {"day": 0, "id": "", "have": 0, "paid": false, "total": 0}, "arena": {"rush": 0, "stars": {}, "times": {}}, "ads": {"day": 0, "all": 0, "shop": 0},
 		"settings": {"music": 0.7, "sfx": 0.9, "lang": "id" if OS.get_locale_language() == "id" else "en"}}
 
 func load_game() -> void:
@@ -58,6 +58,15 @@ func load_game() -> void:
 		if d.settings.get("lang") is String and d.settings.lang in ["id", "en"]: data.settings.lang = d.settings.lang
 	if d.get("ads") is Dictionary:
 		for k in data.ads: data.ads[k] = maxi(0, _num(d.ads.get(k), 0))
+	if d.get("daily") is Dictionary:
+		for k in ["day", "have", "total"]: data.daily[k] = maxi(0, _num(d.daily.get(k), 0))
+		if d.daily.get("id") is String and Daily.NEED.has(d.daily.id): data.daily.id = d.daily.id
+		data.daily.paid = d.daily.get("paid") is bool and d.daily.paid
+	if d.get("arena") is Dictionary:
+		data.arena.rush = maxi(0, _num(d.arena.get("rush"), 0))
+		for k in Arena.BOSSES:
+			if d.arena.get("stars") is Dictionary and d.arena.stars.has(k): data.arena.stars[k] = clampi(_num(d.arena.stars[k], 0), 0, 7)
+			if d.arena.get("times") is Dictionary and d.arena.times.get(k) is float and d.arena.times[k] > 0.0: data.arena.times[k] = d.arena.times[k]
 	# what the unlock show has already celebrated (an older save: all that is open), and purchases the shop still works on
 	if d.get("seen") is Array:
 		for o in d.seen: if o is String and (Worlds.has_world(o) or Outfits.has(o)) and not o in data.seen: data.seen.append(o)
@@ -94,7 +103,7 @@ func _write(id: String, n: int, w: Dictionary) -> void:
 	if not data.worlds.has(id): data.worlds[id] = {"levels": {}}
 	data.worlds[id].levels[str(n)] = w
 func earn(coins: int) -> void: data.coins += coins; data.stats.earned += coins
-func count(what: String) -> void: data.stats[what] += 1               # stored with the next save
+func count(what: String) -> void: data.stats[what] += 1; Daily.note(what)               # stored with the next save
 ## COINS. A level pays each coin once: `paid` remembers the best run that was paid out, so leaving, losing or starting
 ## again never pays the same coins twice. A finished level that is played again pays half of that run, and a treasure or
 ## a boss pays its bonus only the first time.
@@ -109,7 +118,7 @@ func finish(id: String, n: int, coins: int, treasures: int, bonus := 0, before :
 	if again: got = maxi(got, coins / 2 - before + 10 * count_bits(treasures & ~int(w.treasures)))
 	else: got += bonus
 	w.done = true; w.treasures = int(w.treasures) | treasures; w.coins = maxi(int(w.coins), coins); w.paid = maxi(int(w.get("paid", 0)), coins)
-	_write(id, n, w); earn(got); store(); return got
+	_write(id, n, w); earn(got); Daily.note("level"); store(); return got
 ## The slides keep the same rule: a coin is paid once, a finished ride that is played again pays half.
 func ride(id: String) -> Dictionary: return data.rides.get(id, {"best": 0, "medal": 0, "treasures": 0, "paid": 0})
 func bank_ride(id: String, coins: int) -> int:
@@ -120,7 +129,14 @@ func finish_ride(id: String, coins: int, treasures: int, score: int, medal: int,
 	var w := ride(id).duplicate(); var extra := 10 * count_bits(treasures & ~int(w.treasures)) + 20 * maxi(0, medal - int(w.medal))
 	var got := maxi(maxi(0, coins - int(w.paid)), coins / 2 - before if int(w.medal) > 0 else 0) + extra
 	data.rides[id] = {"best": maxi(int(w.best), score), "medal": maxi(int(w.medal), medal), "treasures": int(w.treasures) | treasures, "paid": maxi(int(w.paid), coins)}
-	earn(got); store(); return got
+	earn(got); Daily.note("maze" if MazeData.MAZES.has(id) else "slide"); store(); return got
+## Boss fights: a few coins each time, more for a new record or a new star.
+func rush_round(beaten: int) -> int:
+	var got := 5 + (10 if beaten > int(data.arena.rush) else 0)
+	data.arena.rush = maxi(data.arena.rush, beaten); earn(got); store(); return got
+func duel(kind: String, stars: int, time: float) -> int:
+	var old: int = data.arena.stars.get(kind, 0); var got := 5 + 20 * count_bits(stars & ~old)
+	data.arena.stars[kind] = old | stars; data.arena.times[kind] = minf(time, data.arena.times.get(kind, INF)); earn(got); store(); return got
 ## Coins from an ad: they fill the purse, but do not count as collected for the goals.
 func gift(coins: int) -> void: data.coins += coins
 ## Coins only: outfits are never sold for real money.
