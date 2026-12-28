@@ -29,7 +29,7 @@ func _ready() -> void:
 		await snap(n, 0.45)
 		for a in ["right", "special"]: Input.action_release(a)
 	if want("ride"):
-		Game.show_rides(); await snap("ride_menu"); Game.play_ride("teh"); await wait(0.6); var l = Game.page; l.hud.root.add_child(preload("res://scripts/ride_touch.gd").new())
+		Save.data.rides = {"teh": {"best": 18680, "medal": 3, "treasures": 7, "paid": 0}, "candi": {"best": 5940, "medal": 2, "treasures": 7, "paid": 0}}; Game.show_rides(); await snap("ride_menu"); Game.play_ride("teh"); await wait(0.6); var l = Game.page; l.hud.root.add_child(preload("res://scripts/ride_touch.gd").new())
 		for k in ["first_jump", "first_duck", "stream", "treasure1", "geese", "roller", "bigramp", "baskets", "finish"]:
 			var x := 0.0
 			for n in l.info.pieces:

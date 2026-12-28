@@ -70,6 +70,14 @@ func _ready() -> void:
 	await click("RESTORE PURCHASES"); ok("restore in the shop answers honestly", Game.page.note == Loc.t("no_shop"))
 	await click("GOALS"); ok("the list of goals opens", Game.page.page == "goals")
 	await click("BACK"); ok("shop -> menu", at("main_menu.gd"))
+	for id in RideData.RIDES.keys() + MazeData.MAZES.keys(): Save.data.rides[id] = {"best": 88888, "medal": 3, "treasures": 7, "paid": 0}
+	for lang in ["id", "en"]:
+		Save.data.settings.lang = lang; Game.show_rides(); await wait()
+		var cards := Game.page.find_children("*", "PanelContainer", true, false); var inside := cards.size() == RideData.RIDES.size() + MazeData.MAZES.size()
+		for c in cards: var q: Rect2 = c.get_global_rect(); inside = inside and q.position.x >= 8 and q.end.x <= 1272 and q.size.y <= 630      # the windowless test screen is square: 640 = 720 less the title
+		if not inside: print("    cards: ", cards.map(func(c): return c.get_global_rect()), " view ", get_viewport().get_visible_rect())
+		ok("all game cards fit with big scores (%s)" % lang, inside)
+	Save.data.rides = {}; Game.show_menu(); await wait()
 	if Loc.touch():
 		Game.play("kampung"); await wait(); var t: Control = Game.page.hud.touch; var p: Player = Game.page.player
 		var s: Dictionary = t.spots(); var o := t.global_position
