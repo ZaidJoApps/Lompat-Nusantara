@@ -22,6 +22,9 @@
 - Real purchases also get a fanfare, fireworks and a thank-you, and only after the shop has confirmed them. A payment that was pending is celebrated when it is confirmed.
 - New worlds and skins earned by playing are celebrated once, on the map or in the shop. A tap skips to the end.
 
+## New app icon
+- Bimo leaps for a coin in front of Borobudur at sunrise, with the game's name. Made for every Android icon shape; the name fits inside the round one. `python tools/make_icon.py install 6` makes it again; the other versions are in `icon_choices/`.
+
 ## Size and speed
 - Pictures are stored more compactly: the game content went from 36 MB to 15.7 MB, both slides and the maze included, with no visible difference.
 

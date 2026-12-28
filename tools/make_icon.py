@@ -28,7 +28,7 @@ def grow(a,px):
 def stamp(layer,im,x,y,line=12,rim=20,rimc=(255,255,255),linec=(58,24,14)):
     a=Image.new("L",(N,N)); a.paste(im.getchannel("A"),(int(x),int(y)))
     big=grow(a,line+rim); sh=Image.new("RGBA",(N,N),(20,8,40,0)); s=Image.new("L",(N,N)); s.paste(big,(8,22)); sh.putalpha(s.filter(ImageFilter.GaussianBlur(20)).point(lambda v:v*.55)); layer.alpha_composite(sh)
-    if rim: q=Image.new("RGBA",(N,N),rimc+(255,)); q.putalpha(big); layer.alpha_composite(q)
+    if rim and RIM: q=Image.new("RGBA",(N,N),rimc+(255,)); q.putalpha(big); layer.alpha_composite(q)
     if line: q=Image.new("RGBA",(N,N),linec+(255,)); q.putalpha(grow(a,line)); layer.alpha_composite(q)
     t=Image.new("RGBA",(N,N)); t.paste(im,(int(x),int(y))); layer.alpha_composite(t)
 def star(im,x,y,r,c=(255,250,215,255)):
@@ -97,6 +97,7 @@ def mendung(im,x,y,k,cols,flip=1):                # batik mega mendung: a cloud 
                 q=r-z
                 if q>2: X=x+flip*a*k; Y=y+b*k; d.ellipse([(X-q*k*1.18)*2,(Y-q*k*.86)*2,(X+q*k*1.18)*2,(Y+q*k*.86)*2],fill=h2(c))
     shape(im,f)
+LOGO=(610,656); RIM=True
 BLUE=["ffffff","123a86","1d5cb8","2f86dc","5fb4f0","9fdcfa","e8fbff"]; RED=["fff3d0","8c1020","c4242a","ea4a35","ff8347","ffbc6b","fff0c0"]
 def stupa(d,x,base,w,c,hole,lit):                 # bell stupa of Borobudur with its diamond holes
     q=lambda p,f:d.polygon(P(p),fill=f); h=w*.98; b=base
@@ -125,11 +126,11 @@ def design(k):
             for x,b,w in((960,930,150),(740,900,120)): stupa(d,x,b,w,h2("7c2a52"),h2("ffb04a"),h2("94385f"))
             stupa(d,370,960,300,h2("4d1840"),h2("ffc04a"),h2("7a2c56"))
             for y,x0,c1 in((940,-20,"5e1f49"),(990,-20,"4d1840"),(1050,-20,"3a1133")): d.rectangle([x0*2,y*2,(N+20)*2,N*2],fill=h2(c1)); d.rectangle([x0*2,y*2,(N+20)*2,(y+9)*2],fill=h2("a0476a"))
-        shape(bg,f); size=(800,392,262,6) if not named else (820,410,240); c=(160,352,318) if not named else (145,380,300)
+        shape(bg,f); size=(800,392,262,6) if not named else (800,398,238); c=(160,352,318) if not named else (140,384,316)
     him=hero(size[0],size[3] if len(size)>3 else 0)
-    if named: q=np.array(him); q[max(0,(840 if n==2 else 900)-size[2]):,:,3]=0; him=Image.fromarray(q)      # nothing peeps out under the name
+    if named: q=np.array(him); q[max(0,(800 if n==2 else 900)-size[2]):,:,3]=0; him=Image.fromarray(q)      # nothing peeps out under the name
     stamp(fg,him,size[1],size[2],11,12); stamp(fg,coin(c[0]),c[1],c[2],9,8); star(fg,c[1]+c[0]*1.02,c[2]+8,28); star(fg,c[1]-4,c[2]+c[0]+4,20)
-    if named: logo(fg,650 if n!=2 else 680,738)
+    if named: logo(fg,650,738) if n!=2 else logo(fg,LOGO[0],LOGO[1])
     return bg,fg
 def full(k): b,f=design(k); b=b.copy(); b.alpha_composite(f); return b
 def cut(im,kind,px):
@@ -138,8 +139,15 @@ def cut(im,kind,px):
     elif kind=="r": d.rounded_rectangle([0,0,1727,1727],380,fill=255)
     else: d.rectangle([0,0,1727,1727],fill=255)
     v.putalpha(m.resize(v.size,Image.LANCZOS)); return v.resize((px,px),Image.LANCZOS)
+def install(k):                                   # all icons the game and Android need
+    global RIM
+    b,f=design(k); a=b.copy(); a.alpha_composite(f); z=lambda im,px:im.resize((px,px),Image.LANCZOS)
+    U=R+"/assets/ui/"; z(b.convert("RGB"),432).save(U+"icon_back.png"); z(f,432).save(U+"icon_front.png"); cut(a,"s",512).convert("RGB").save(U+"icon.png"); cut(a,"r",192).save(U+"icon_192.png")
+    RIM=False; _,m=design(k); RIM=True; q=np.array(m).astype(float); lum=q[...,:3]@[.3,.59,.11]; o=np.full(q.shape,255.); o[...,3]=np.clip((lum-95)*6,0,255)*(q[...,3]>245)      # one-colour icon of Android 13
+    z(Image.fromarray(o.astype(np.uint8)),432).save(U+"icon_mono.png")
 if __name__=="__main__":
     from PIL import ImageFont
+    if sys.argv[1]=="install": install(sys.argv[2]); sys.exit()
     out=sys.argv[1]; W=Image.new("RGB",(1500,1180),(243,245,250)); d=ImageDraw.Draw(W); F=lambda z:ImageFont.truetype(R+"/assets/ui/font.ttf" if os.path.exists(R+"/assets/ui/font.ttf") else "arialbd.ttf",z)
     ph=Image.new("RGB",(1500,330)); a=np.linspace(0,1,1500)[None,:,None]; ph=Image.fromarray(np.broadcast_to(rgb("27406e")*(1-a)+rgb("6a3b7a")*a,(330,1500,3)).astype(np.uint8)); pd=ImageDraw.Draw(ph)
     from multiprocessing import Pool
