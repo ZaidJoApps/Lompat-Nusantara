@@ -35,7 +35,7 @@ WORLDS > GAMES > Night Market, seen from the side. Arrows or WASD run and climb 
 `candi` in `maze_data.gd` is the one-screen maze: rows, walls and holes instead of buildings, drawn by `maze_temple.gd`.
 
 ## Ads
-`ads.gd` holds every rule; `Ads.button()` is the only way to an ad and returns null when none is allowed. `pretend_ad.gd` stands in on the PC. See ADS_PLAN.md.
+`ads.gd` holds every rule; `Ads.button()` is the only way to an ad and returns null when none is allowed. `pretend_ad.gd` stands in on the PC, `google_ad.gd` brings Google's test ads in a debug APK (`addons/AdmobPlugin`, `addons/family_ads` removes the advertising-ID permissions). See ADS_PLAN.md.
 
 ## Unlock show
 `unlock_show.gd` celebrates what is unlocked; it never unlocks anything itself. `Save.data.seen` and `waiting` remember what was shown and which payments are still pending. In a test build the premium cards have a button to look at it.
@@ -59,6 +59,8 @@ rides the slide with five different riders, clicks every button, tries the touch
 touch the player's save.
 
 ## Android export
+The export uses Gradle. The folder `android/` (Godot's build template, *Project > Install Android Build Template*) is not in git.
+
 1. Install the Android export templates of the same Godot version, a JDK 17 and the Android SDK; set both paths in *Editor Settings > Export > Android*.
 2. *Project > Export > Android Debug > Export Project* makes a test APK in `builds/`.
 3. Google Play needs an **AAB**: install the Android build template, turn on *Use Gradle Build*, choose AAB, and sign with your own upload key. Never put the key or its password in this folder.
@@ -75,7 +77,7 @@ answer from the shop; nothing about ownership is written to the save file. The s
 Level 1 of both premium worlds can be tried for free. The bundle is offered only while neither world is owned.
 
 Still needed for real sales:
-1. Turn on *Use Gradle Build*, enable `addons/GodotGooglePlayBilling` in the project settings and remove `addons/*` from the export's exclude filter.
+1. Enable `addons/GodotGooglePlayBilling` in the project settings and remove `addons/GodotGooglePlayBilling/*` from the export's exclude filter.
 2. Create these one-time products in Play Console:
 
 | Product ID | Opens |

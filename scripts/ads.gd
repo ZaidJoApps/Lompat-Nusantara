@@ -7,6 +7,7 @@ const DAY_LIMIT := 12
 const SHOP_LIMIT := 3
 const SHOP_COINS := 40
 const DOUBLE_FROM := 10              # fewer coins are not worth an ad
+signal came
 var source: Node
 var showing := false
 var _was_paused := false
@@ -16,12 +17,20 @@ var _after := Callable()
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if pretend(OS.is_debug_build(), OS.has_feature("mobile")): use(preload("res://scripts/pretend_ad.gd").new())
+	elif google(OS.is_debug_build(), Engine.has_singleton("AdmobPlugin")): use(preload("res://scripts/google_ad.gd").new())
 ## The pretend ad pays without a real ad, so it exists only in debug runs on a computer.
 static func pretend(debug: bool, mobile: bool) -> bool: return debug and not mobile
+## Google's TEST ads, only in test builds. A release has no ads until step 3 of ADS_PLAN.md.
+static func google(debug: bool, plugin: bool) -> bool: return debug and plugin
 func use(s: Node) -> void:
 	if source != null: source.queue_free()
 	source = s
 	if s != null: add_child(s); s.closed.connect(_closed)
+	if s != null and s.has_signal("came"): s.came.connect(_came)
+## The next ad is ready: buttons that had to wait for it come back.
+func _came() -> void:
+	for b in get_tree().get_nodes_in_group("ad_buttons"): b.visible = can(b.get_meta("place"))
+	came.emit()
 
 ## Limits, kept in the save: {day, all, shop}. A clock that is set back keeps today's numbers.
 static func today() -> int: return int(Time.get_unix_time_from_datetime_string(Time.get_date_string_from_system()) / 86400)
@@ -30,9 +39,11 @@ func counts(day := today()) -> Dictionary:
 	if day > int(c.day): c.all = 0; c.shop = 0
 	c.day = day
 	return c
+## No ads, and no word to Google, before the first finished level.
+func playing_started() -> bool: return Worlds.WORLDS.any(func(w): return Save.started(w.id))
 func can(place: String) -> bool:
 	if showing or source == null or not source.has_ad(): return false
-	if not Worlds.WORLDS.any(func(w): return Save.started(w.id)): return false      # first let them play
+	if not playing_started(): return false
 	var c := counts()
 	return int(c.all) < DAY_LIMIT and (place != "shop" or int(c.shop) < SHOP_LIMIT)
 
@@ -57,7 +68,7 @@ func _closed(earned: bool) -> void:
 ## The only way to an ad: a yellow button that says what the player gets, or null.
 func button(place: String, text: String, reward: Callable, size := 22, wide := 340.0) -> Button:
 	if not can(place): return null
-	var b := UiKit.button(text, "yellow", Callable(), size, wide); b.name = "Ad_" + place
+	var b := UiKit.button(text, "yellow", Callable(), size, wide); b.name = "Ad_" + place; b.add_to_group("ad_buttons"); b.set_meta("place", place)
 	b.icon = preload("res://assets/ui/watch.png"); b.add_theme_constant_override("icon_max_width", int(size * 1.5))
 	b.pressed.connect(func(): Sfx.play("click"); watch(place, reward, func(earned: bool): if not earned and is_instance_valid(b): b.visible = can(place)))
 	return b

@@ -6,6 +6,27 @@ class FakeAd extends Node:
 	var shown := 0
 	func has_ad() -> bool: return loaded
 	func show_ad() -> void: shown += 1
+## Google's library as addons/AdmobPlugin offers it, answering when the test says so.
+class FakeGoogle extends Node:
+	signal initialization_completed(s)
+	signal rewarded_ad_loaded(a, b)
+	signal rewarded_ad_failed_to_load(a, b)
+	signal rewarded_ad_showed_full_screen_content(a)
+	signal rewarded_ad_user_earned_reward(a, b)
+	signal rewarded_ad_dismissed_full_screen_content(a)
+	signal rewarded_ad_failed_to_show_full_screen_content(a, b)
+	var is_real := true
+	var child_directed := -1
+	var max_ad_content_rating := 3
+	var personalization_state := 0
+	var first_party_id_enabled := true
+	var is_initialization_completed := false
+	var calls: Array = []
+	func initialize() -> void: calls.append("init")
+	func load_rewarded_ad() -> void: calls.append("load")
+	func show_rewarded_ad() -> void: calls.append("show")
+	func remove_rewarded_ad() -> void: calls.append("remove")
+	func n(what: String) -> int: return calls.count(what)
 var ad: FakeAd
 var got := 0
 func named(n: String) -> Button:
@@ -81,4 +102,24 @@ func _ready() -> void:
 	var p := preload("res://scripts/pretend_ad.gd").new(); p.seconds = 1.0; Ads.use(p); fresh_day(); Save.data.coins = 0; Game.show_shop(); await wait()
 	await press(named("Ad_shop")); await press(find("X", Ads)); ok("pretend ad closed early: nothing", Save.data.coins == 0 and not Ads.showing)
 	await press(named("Ad_shop")); await wait(1.3); await press(find("X", Ads)); ok("pretend ad watched: +40", Save.data.coins == 40 and not Ads.showing)
+	await google_check()
 	DirAccess.remove_absolute(Save.path); print("ADS CHECK: %d failures" % bad); Game.quit(mini(bad, 1))
+
+func google_check() -> void:
+	ok("Google's test ads only in test builds", Ads.google(true, true) and not Ads.google(false, true) and not Ads.google(true, false))
+	var g := FakeGoogle.new(); var s = preload("res://scripts/google_ad.gd").new(g); var worlds: Dictionary = Save.data.worlds; Save.data.worlds = {}; Ads.use(s); fresh_day(); Save.data.coins = 0
+	await wait(0.3); ok("child-safe: test ads, for children, rating G, nothing personal", not g.is_real and g.child_directed == 1 and g.max_ad_content_rating == 0 and g.personalization_state == 2 and not g.first_party_id_enabled)
+	ok("no word to Google before the first finished level", g.calls.is_empty()); Save.data.worlds = worlds; await wait(0.2)
+	ok("then it starts, once", g.calls == ["init"]); g.is_initialization_completed = true; g.initialization_completed.emit(null); ok("and loads one ad", g.n("load") == 1 and not Ads.can("shop"))
+	g.rewarded_ad_failed_to_load.emit(null, null); await wait(0.2); ok("offline: no button, no hurry", not Ads.can("shop") and g.n("load") == 1); s.clock = 11.0; await wait(0.1); ok("tries again", g.n("load") == 2)
+	Game.show_shop(); await wait(); ok("shop without an ad: no button", named("Ad_shop") == null); g.rewarded_ad_loaded.emit(null, null); await wait(0.1); ok("the ad arrives: the button too", named("Ad_shop") != null); on_screen("shop with it: all on the screen")
+	await press(named("Ad_shop")); ok("the tap shows it", g.n("show") == 1 and Ads.showing); g.rewarded_ad_showed_full_screen_content.emit(null); g.rewarded_ad_user_earned_reward.emit(null, null); s._process(20.0); ok("a long ad is not cut off", Ads.showing)
+	g.rewarded_ad_dismissed_full_screen_content.emit(null); await wait(0.3); ok("watched: +40, the next one loads", Save.data.coins == 40 and not Ads.showing and g.n("load") == 3 and named("Ad_shop") == null)
+	g.rewarded_ad_loaded.emit(null, null); await wait(0.1); await press(named("Ad_shop")); g.rewarded_ad_showed_full_screen_content.emit(null); g.rewarded_ad_dismissed_full_screen_content.emit(null); await wait(0.2); ok("closed early: nothing", Save.data.coins == 40 and not Ads.showing and not get_tree().paused)
+	ok("the button waits for the next ad", named("Ad_shop") == null); g.rewarded_ad_loaded.emit(null, null); await wait(0.1); ok("and comes back", named("Ad_shop") != null)
+	await press(named("Ad_shop")); g.rewarded_ad_failed_to_show_full_screen_content.emit(null, null); await wait(0.2); ok("cannot be shown: the game goes on, nothing paid", Save.data.coins == 40 and not Ads.showing)
+	g.rewarded_ad_loaded.emit(null, null); await wait(0.1); await press(named("Ad_shop")); s._process(9.0); ok("no answer at all: the game goes on", not Ads.showing and not get_tree().paused); g.rewarded_ad_user_earned_reward.emit(null, null); g.rewarded_ad_dismissed_full_screen_content.emit(null); ok("a late answer pays nothing", Save.data.coins == 40)
+	await wait(0.2); g.rewarded_ad_loaded.emit(null, null); var loads := g.n("load"); s.clock = 3400.0; ok("an old ad is not offered", not Ads.can("shop")); await wait(0.1); ok("but replaced", g.n("load") == loads + 1)
+	var bad_numbers := 0; var dirs := ["res://scripts", "res://addons/AdmobPlugin", "res://addons/family_ads"]
+	for d in dirs: for f in DirAccess.get_files_at(d): if f.get_extension() in ["gd", "cfg"]: for part in FileAccess.get_file_as_string(d + "/" + f).split("ca-app-pub-").slice(1): if not part.begins_with("3940256099942544"): bad_numbers += 1
+	ok("no real ad number anywhere", bad_numbers == 0)

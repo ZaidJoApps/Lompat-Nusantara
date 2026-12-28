@@ -1,6 +1,6 @@
 # Lompat Nusantara: ads plan (28 December 2026)
 
-Status: STEP 1 BUILT (28 December): rules, buttons and a pretend ad on the PC, all tested by `tests/ads_check`. Google is not connected; on a phone no ad button appears yet. Choice of the owner: A, child-safe ads for everybody. The owner wants more income from ads, but only ads the player asks for.
+Status: STEPS 1 AND 2 BUILT (28 December). The rules are tested by `tests/ads_check`; Google's TEST ads are in the test APK and the owner saw them work on the phone. No real ad number is in the project; a release build has no ads until step 3. Choice of the owner: A, child-safe ads for everybody. The owner wants more income from ads, but only ads the player asks for.
 
 ## The promise
 - An ad starts ONLY after the player taps a yellow WATCH AD button. No banners, no ads between levels, none at the start.

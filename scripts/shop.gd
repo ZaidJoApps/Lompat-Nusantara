@@ -2,22 +2,26 @@ extends Control
 ## The clothes shop: 8 outfits, 6 printed skins and 8 hats, for collected coins or for a goal; 3 premium skins (Google Play); and the list of goals.
 var page := "clothes"
 var note := ""
+var box: HBoxContainer               # the purse
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Sfx.song("menu")
-	Worlds.purchase_finished.connect(_bought); Worlds.restore_finished.connect(_restored); Worlds.ownership_changed.connect(build)
+	Worlds.purchase_finished.connect(_bought); Worlds.restore_finished.connect(_restored); Worlds.ownership_changed.connect(build); Ads.came.connect(ad_came)
 	build(); UnlockShow.start.call_deferred(UnlockShow.due(false))
 
+func add_ad(purse: Node) -> void:
+	if page == "premium" or page == "goals" or purse.has_node("Ad_shop"): return      # never beside a real-money button
+	var ad := Ads.button("shop", Loc.t("ad_shop") % Ads.SHOP_COINS, func(): Save.gift(Ads.SHOP_COINS); Sfx.play("coin"); build.call_deferred(), 20, 185)
+	if ad != null: purse.add_child(ad)
+func ad_came() -> void: add_ad(box)                                # an ad got ready while the shop was open
 func build() -> void:
 	Goals.check()
 	for c in get_children(): remove_child(c); c.queue_free()
 	add_child(UiKit.cover("ui/menu")); add_child(UiKit.veil(0.5))
 	var back := UiKit.button(Loc.t("back"), "red", go_back, 24, 150); back.position = Vector2(20, 18); add_child(back)
 	var purse := HBoxContainer.new(); purse.position = Vector2(196, 24); purse.add_child(UiKit.icon("ui/coin", 44)); purse.add_child(UiKit.label(str(int(Save.data.coins)), 30)); add_child(purse)
-	if page != "premium" and page != "goals":                       # never beside a real-money button
-		var ad := Ads.button("shop", "+%d" % Ads.SHOP_COINS, func(): Save.gift(Ads.SHOP_COINS); Sfx.play("coin"); build.call_deferred(), 20, 130)
-		if ad != null: ad.text = Loc.t("ad_shop") % Ads.SHOP_COINS; ad.custom_minimum_size.x = 185; purse.add_child(ad)
+	box = purse; add_ad(purse)
 	var middle := CenterContainer.new(); middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); middle.offset_top = 70; middle.mouse_filter = MOUSE_FILTER_IGNORE; add_child(middle)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); middle.add_child(v)
 	var hint := UiKit.label(Loc.t("shop_d"), 22, Color("ffe9a0")); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(hint)

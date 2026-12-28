@@ -22,9 +22,9 @@
 - Real purchases also get a fanfare, fireworks and a thank-you, and only after the shop has confirmed them. A payment that was pending is celebrated when it is confirmed.
 - New worlds and skins earned by playing are celebrated once, on the map or in the shop. A tap skips to the end.
 
-## Ads, only on request (step 1: PC only)
+## Ads, only on request (Google's test ads)
 - Yellow WATCH AD buttons: continue once when out of lives, double the coins of a finished run, +40 coins in the shop (3 a day). 12 a day in all, none before the first finished level. Closing early gives nothing. No ad ever opens by itself.
-- So far a pretend ad on the PC. On a phone the buttons do not show until Google's test ads are connected.
+- A pretend ad on the PC, Google's test ads in the test APK: made for children, rating G, no advertising ID. No real ads yet.
 
 ## New app icon
 - Bimo leaps for a coin in front of Borobudur at sunrise, with the game's name. Made for every Android icon shape; the name fits inside the round one. `python tools/make_icon.py install 6` makes it again; the other versions are in `icon_choices/`.
