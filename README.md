@@ -103,7 +103,7 @@ Still needed for real sales:
 - 3 hidden treasures per level, coins kept after a game over, saved progress; no coin is paid twice, a replay pays half
 - 10 goals (achievements) for coins and special skins
 - Shop with 8 outfits, 6 printed skins (3 for coins, 3 for goals) and 8 hats, never for real money; 3 premium skins for looks only, sold only through a real shop
-- World map with five islands and a level picker, pause, settings (music, sounds, language), result and game over screens
+- World map with five islands (always all visible) and a details panel with the level picker, pause, settings (music, sounds, language), result and game over screens
 - Original music and sounds, Indonesian and English
 
 ## Known limitations

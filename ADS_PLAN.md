@@ -3,7 +3,7 @@
 Status: STEPS 1 AND 2 BUILT (28 December). The rules are tested by `tests/ads_check`; Google's TEST ads are in the test APK and the owner saw them work on the phone. No real ad number is in the project; a release build has no ads until step 3. Choice of the owner: A, child-safe ads for everybody. The owner wants more income from ads, but only ads the player asks for.
 
 ## The promise
-- An ad starts ONLY after the player taps a yellow WATCH AD button. No banners, no ads between levels, none at the start.
+- An ad starts ONLY after the player taps a violet and gold WATCH AD button. No banners, no ads between levels, none at the start.
 - The button says exactly what the player gets. The normal way on is always there, just as large, without waiting.
 - Nothing needs an ad: every level, world and coin item can be reached without one.
 - No ad ready or no internet = no button. Never an error or an empty window.
