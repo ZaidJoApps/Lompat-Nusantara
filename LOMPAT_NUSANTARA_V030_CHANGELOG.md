@@ -7,13 +7,13 @@
 - Both rides have their own painted backgrounds and objects.
 
 ## New game: Pasar Malam (night market maze)
-- Bimo sneaks through a night market, finds 3 map pieces and reaches the gate. 6 villains of 3 kinds patrol with a light cone: the watchman, the thief with good ears, the fast strong man.
-- They notice, run after him, search, and give up. 18 hiding places, a bamboo pop-gun with wet paper balls (makes them dizzy, but is loud), gongs to lure them away, loud puddles.
-- Seen from the side (first version was from above): four floors and roofs, ladders, stall roofs and gaps to jump. Jumping on a head makes a villain dizzy. Clothes, hats and premium skins are shown. The background still repeats; own buildings are requested.
+- Bimo sneaks through a night market, finds 3 map pieces and reaches the gate. 8 villains of 3 kinds patrol with a light cone: the watchman, the thief with good ears, the fast strong man.
+- They notice, run after him, search, and give up. 29 hiding places, a bamboo pop-gun with wet paper balls (makes them dizzy, but is loud), gongs to lure them away, loud puddles.
+- Seen from the side (first version was from above): six different painted buildings (batik house, scaffolding, tea house, banyan tree, fruit store, drum tower), each used once. Bimo walks on their real balconies and roofs, over a rope bridge and a bamboo bridge, up painted ladders, over cart roofs and alleys. Jumping on a head makes a villain dizzy. Clothes, hats and premium skins are shown. Market people sit, cook, paint batik and sleep; lamps glow; a painted town lies behind.
 - The button SLIDE on the map is now called GAMES.
 
 ## Size and speed
-- Pictures are stored more compactly: the game content went from 36 MB to 14.4 MB, both slides and the maze included, with no visible difference.
+- Pictures are stored more compactly: the game content went from 36 MB to 15.7 MB, both slides and the maze included, with no visible difference.
 
 ## Worlds and levels
 - Two premium worlds with four levels each. **Pulau Legenda:** Pantai Kelapa, Desa Nelayan, Terumbu Karang, Sarang Kepiting (boss: Giant Coconut Crab). **Gunung Membara:** Kaki Gunung, Gua Lava, Punggung Abu, Kawah Membara (boss: Lava Giant). 17 levels in all, 51 hidden treasures.

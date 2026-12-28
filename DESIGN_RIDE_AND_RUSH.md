@@ -25,12 +25,12 @@ GPT's rice terraces, coast and bamboo trail fit later; each needs one background
 
 **Performance risks:** long track (ground is cut in pieces, only visible ones are drawn), many coins (only those near are touched), no physics bodies at all.
 
-## B. MAZE RUSH (Pasar Malam is built as a side view with floors and ladders: 62 tiles wide, 6 villains, 18 hiding places)
+## B. MAZE RUSH (Pasar Malam is built as a side view with floors and ladders: 6,400 pixels wide, six buildings used once each, 8 villains, 29 hiding places)
 **One sentence:** Bimo sneaks through a night market, finds 3 things and reaches the gate while villains patrol.
 
 **The "gun":** a *pletokan*, the bamboo pop-gun Indonesian children make, that shoots wet paper balls. It makes a villain dizzy for 3 seconds, holds 5 shots, and is loud: others come to look. No real weapons: the game stays suitable for children.
 
-**View:** from above at an angle, like a room without a roof. Thumb stick left; SHOOT and HIDE right.
+**View:** from the side (the first version from above was dropped). Thumb stick left; JUMP, POP and HIDE right.
 
 **Villains:** night guard (fixed round), curious one (follows noise), chaser (runs after Bimo, then searches where he saw him last).
 **States, shown over the head and by colour of the light cone:** calm (white) -> what was that? (yellow, ?) -> alarm (red, !) -> searching (yellow, ...) -> calm.
@@ -41,8 +41,8 @@ Seeing: a cone of 5 tiles, blocked by walls; it takes 0.6 s to be noticed (a rin
 **Fair:** nobody starts within 8 tiles of Bimo, always two ways to every goal, villains never stand on the gate, light stays bright enough.
 
 **Maps:** Pasar Malam (first), Kampung Labirin, Museum Rahasia. The harbour store house can come later.
-**First version:** Pasar Malam, 24 x 16 tiles, 3 map pieces, 3 villains, 4 hiding places, 3 to 4 minutes.
-**Performance risks:** at most 6 villains, path search on the tile grid only when the goal changes, sight checked 10 times a second.
+**First version, as built:** Pasar Malam, 3 map pieces, 8 villains, 29 hiding places, time limit 4:20.
+**Performance risks:** at most 8 villains, path search over the ladders only when the goal changes, sight checked 10 times a second.
 
 ## Left out of GPT's proposal for now
 Steering left and right, trails for sale, switches in an order, carrying a fragile thing. More rules, not more fun in a first version.

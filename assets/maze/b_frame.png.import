@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5fo2d7olsxfq"
-path="res://.godot/imported/clay.png-c7bceb2b9f1dffc392803f297a7a7ce7.ctex"
+uid="uid://dv4icfrhaj5vl"
+path="res://.godot/imported/b_frame.png-4396d3b29e520dfd81861b94bd9fdfd1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/maze/clay.png"
-dest_files=["res://.godot/imported/clay.png-c7bceb2b9f1dffc392803f297a7a7ce7.ctex"]
+source_file="res://assets/maze/b_frame.png"
+dest_files=["res://.godot/imported/b_frame.png-4396d3b29e520dfd81861b94bd9fdfd1.ctex"]
 
 [params]
 

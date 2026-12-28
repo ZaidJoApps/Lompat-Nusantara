@@ -57,18 +57,20 @@ func _ready() -> void:
 	if want("maze"):
 		Game.show_rides(); await snap("ride_menu"); Game.play_maze("malam"); await wait(0.9); var m = Game.page
 		var t: Control = m.hud.make_touch(); m.hud.root.add_child(t); await snap("maze_start", 0.2)
-		var at := func(x: float, f: int, dir: float): var m2 = Game.page; m2.player.place(MazeMap.at([x, f])); m2.player.facing = dir; m2.cam.position = m2.look_at_point(); m2.down = 0.0
-		var foe := func(i: int, x: float, f: int, dir: float): var v = m.villains[i]; v.position = MazeMap.at([x, f]); v.face = dir; v.path = []; v.ladder = -1; v.time = 0.0; v.reset_physics_interpolation()
-		m.safe = 99.0; at.call(28, 1, 1.0); foe.call(1, 32.5, 1, -1.0); await snap("maze_guard", 0.3)
-		at.call(17, 1, 1.0); m.player.position.y += 200; Input.action_press("go_up"); await snap("maze_climb", 0.25); Input.action_release("go_up"); m.player.ladder = -1
-		at.call(52.2, 1, 1.0); await wait(0.15); Input.action_press("go_down"); await wait(0.1); Input.action_release("go_down"); foe.call(4, 55, 1, -1.0); await snap("maze_hide", 0.4); m.leave_hide()
-		m.safe = 0.0; at.call(50, 3, -1.0); foe.call(2, 53.5, 3, -1.0); m.villains[2].become("alarm"); m.villains[2].last = m.bimo; await snap("maze_alarm", 0.2)
-		m.safe = 9.0; at.call(33, 4, 1.0); foe.call(5, 38, 4, -1.0); Input.action_press("special"); await wait(0.1); Input.action_release("special"); await snap("maze_pop", 0.02); await snap("maze_dizzy", 0.6)
+		var at := func(x: float, f: int, dir: float): var m2 = Game.page; m2.player.place(Game.page.map.at([x, f])); m2.player.facing = dir; m2.cam.position = m2.look_at_point(); m2.down = 0.0
+		var foe := func(i: int, x: float, f: int, dir: float): var v = m.villains[i]; v.position = Game.page.map.at([x, f]); v.face = dir; v.path = []; v.ladder = -1; v.time = 0.0; v.reset_physics_interpolation()
+		m.safe = 99.0
+		for q in [["a", 700, 1], ["b", 1700, 2], ["c", 2600, 1], ["d", 3600, 2], ["e", 4600, 1], ["f", 5700, 2]]: at.call(q[1], q[2], 1.0); await snap("maze_" + q[0], 0.35)
+		at.call(3650, 1, 1.0); foe.call(4, 3960, 1, -1.0); await snap("maze_guard", 0.3)
+		at.call(1480, 1, 1.0); m.player.position.y += 200; Input.action_press("go_up"); await snap("maze_climb", 0.25); Input.action_release("go_up"); m.player.ladder = -1
+		at.call(2850, 1, 1.0); await wait(0.15); Input.action_press("go_down"); await wait(0.1); Input.action_release("go_down"); foe.call(3, 3010, 1, -1.0); await snap("maze_hide", 0.4); m.leave_hide()
+		m.safe = 0.0; at.call(4550, 1, -1.0); foe.call(6, 4790, 1, -1.0); m.villains[6].become("alarm"); m.villains[6].last = m.bimo; await snap("maze_alarm", 0.2)
+		m.safe = 9.0; at.call(5480, 3, 1.0); foe.call(6, 5800, 3, -1.0); Input.action_press("special"); await wait(0.1); Input.action_release("special"); await snap("maze_pop", 0.02); await snap("maze_dizzy", 0.6)
 		for look in [["laut", "caping", ""], ["merah", "", "garuda"]]:
 			Worlds.owned = {"lompat_skin_garuda": true}; Save.data.wear = look[0]; Save.data.hat = look[1]; Save.data.skin = look[2]; Game.play_maze("malam"); await wait(1.0); m = Game.page; m.safe = 99.0
-			at.call(17, 1, 1.0); m.player.position.y += 200; Input.action_press("go_up"); await snap("look_%s_climb" % look[0], 0.25); Input.action_release("go_up"); m.player.ladder = -1
-			at.call(26, 0, 1.0); Input.action_press("special"); await wait(0.1); Input.action_release("special"); await snap("look_%s_pop" % look[0], 0.02)
-		m.treasures = 7; m.open_gate(); at.call(55.5, 0, 1.0); await snap("maze_gate", 0.4); at.call(59.8, 0, 1.0); await wait(2.0); await snap("maze_end", 0.4)
+			at.call(1480, 1, 1.0); m.player.position.y += 200; Input.action_press("go_up"); await snap("look_%s_climb" % look[0], 0.25); Input.action_release("go_up"); m.player.ladder = -1
+			at.call(1800, 0, 1.0); Input.action_press("special"); await wait(0.1); Input.action_release("special"); await snap("look_%s_pop" % look[0], 0.02)
+		m.treasures = 7; m.open_gate(); at.call(5900, 0, 1.0); await snap("maze_gate", 0.4); at.call(6235, 0, 1.0); await wait(2.0); await snap("maze_end", 0.4)
 	if want("boss"):
 		Game.play("hutan", 3); await wait(0.6)
 		var l = Game.page; l.player.place(l.at(149, 1) - Vector2(0, 3)); l.player.safe = 99.0

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bjwy78joof6m1"
-path="res://.godot/imported/batik.png-ff769e4f62051b09d6e699ed16ac51d7.ctex"
+uid="uid://biex11aexksx0"
+path="res://.godot/imported/plants.png-82c2aa95e43ae20d577646445c4871d0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/maze/batik.png"
-dest_files=["res://.godot/imported/batik.png-ff769e4f62051b09d6e699ed16ac51d7.ctex"]
+source_file="res://assets/maze/plants.png"
+dest_files=["res://.godot/imported/plants.png-82c2aa95e43ae20d577646445c4871d0.ctex"]
 
 [params]
 

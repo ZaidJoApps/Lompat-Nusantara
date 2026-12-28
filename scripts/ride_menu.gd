@@ -35,7 +35,7 @@ func slope(pic: Control, art: String, sand: bool) -> void:
 	var tw := b.create_tween().set_loops(); tw.tween_property(b, "position:y", 113.0, 0.35).set_trans(Tween.TRANS_SINE); tw.tween_property(b, "position:y", 118.0, 0.35).set_trans(Tween.TRANS_SINE)
 func night(pic: Control) -> void:
 	var f := ColorRect.new(); f.color = Color("3b3a55"); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); pic.add_child(f)
-	for q in [["satay", 62, 172, 0.42], ["batik", 270, 172, 0.42], ["lantern", 165, 88, 0.42]]: var s := Sprite2D.new(); s.texture = load("res://assets/maze/%s.png" % q[0]); s.scale = Vector2.ONE * q[3]; s.position = Vector2(q[1], q[2] - s.texture.get_height() * q[3] / 2); pic.add_child(s)
+	for q in [["b_tea", 150, 176, 0.32]]: var s := Sprite2D.new(); s.texture = load("res://assets/maze/%s.png" % q[0]); s.scale = Vector2.ONE * q[3]; s.position = Vector2(q[1], q[2] - s.texture.get_height() * q[3] / 2); pic.add_child(s)
 	var v := Sprite2D.new(); v.texture = load("res://assets/maze/guard.png"); v.hframes = 8; v.vframes = 2; v.frame = 12; v.scale = Vector2.ONE * 0.5; v.position = Vector2(228, 122); pic.add_child(v)
 	var b := Sprite2D.new(); b.texture = load("res://assets/maze/bimo.png"); b.hframes = 8; b.vframes = 3; b.frame = 14; b.scale = Vector2.ONE * 0.62; b.position = Vector2(112, 116); pic.add_child(b)
 	b.material = Outfits.material(Save.data.wear); if b.material != null: b.material.set_shader_parameter("mask", load("res://assets/maze/bimo_mask.png"))

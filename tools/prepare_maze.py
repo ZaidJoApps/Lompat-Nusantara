@@ -25,11 +25,10 @@ def chars():
         px={"guard":226,"thief":224,"chaser":222}[n]
         atlas(fit(q[:4],px)+fit(q[4:8],px)+fit(q[8:],px)+fit(poses[r*4:r*4+4],px),272,256,8,f"maze/{n}.png",244)
 def things():
-    for n,q in zip(["fruit","satay","batik","noodle","crates","sacks","bricks","pots"],cut("r4_top_stalls*",4,2,40)): save(resize(q,{"crates":.80,"sacks":.80,"bricks":.80,"pots":.80}.get(n,1.14)),f"maze/{n}.png")
     big={"table":1.0,"barrel":.85,"laundry":1.0,"gate":1.35,"gate_open":1.35,"lantern":1.0,"map":.55,"tube":.45,"gong":.95,"cat":.65,"puddle":.85,"clay":.75}
     for n,q in zip(big,cut("r4_top_props*",4,3,40)):
         if n=="map": c=q[...,:3].astype(int); glow=((c[...,0]>225)&(c[...,2]>c[...,1]-40)&(c[...,0]-c[...,1]>45)); q=q.copy(); q[...,3]=np.where(dilate(glow,2)&(c[...,0]>200)&(c[...,0]-c[...,1]>25),0,q[...,3])
-        save(resize(q,big[n]),f"maze/{n}.png")
+        if n in("map","tube","gate","gate_open","puddle","cat"): save(resize(q,big[n]),f"maze/{n}.png")
 def mask():
     a=np.asarray(Image.open(os.path.join(OUT,"maze/bimo.png"))).astype(np.float32); r,g,b,al=[a[...,i] for i in range(4)]; M=np.zeros(a.shape[:2]+(3,),np.uint8)
     red=(al>60)&(r>58)&(g<r*.46)&(b<r*.46); cream=(al>60)&(r>120)&(g>r*.76)&(b>r*.50)&(b<r*.90)

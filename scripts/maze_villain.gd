@@ -1,7 +1,7 @@
 extends Node2D
 ## A villain of the maze. calm = walks his round, look = noticed something, alarm = runs after Bimo, search = looks where
 ## he last saw or heard him, dizzy = hit by a wet paper ball or jumped on, laugh = caught him. Origin = his feet.
-const KIND := {"guard": {"calm": 95.0, "run": 235.0, "ears": 1.0, "wait": 0.8}, "thief": {"calm": 115.0, "run": 255.0, "ears": 1.7, "wait": 1.4}, "chaser": {"calm": 90.0, "run": 290.0, "ears": 1.0, "wait": 1.1}}
+const KIND := {"guard": {"calm": 95.0, "run": 235.0, "ears": 1.0, "wait": 0.8}, "thief": {"calm": 115.0, "run": 245.0, "ears": 1.7, "wait": 1.4}, "chaser": {"calm": 90.0, "run": 268.0, "ears": 1.0, "wait": 1.1}}
 const FAR := 450.0
 const WIDE := 0.30                  # half of the light cone
 const TILT := 0.05                  # the lamp points a little down
@@ -75,11 +75,11 @@ func step(delta: float) -> void:
 			if sees: last = maze.bimo; face = signf(last.x - position.x) if absf(last.x - position.x) > 4.0 else face
 			elif notice <= 0.0: become("search"); go(last)
 		"alarm":
-			if unseen < 1.0: last = maze.bimo
+			if unseen < 0.7: last = maze.heading()
 			elif path.is_empty(): become("search"); time = 1.0; return
 			var same := ladder < 0 and map.seg_at(last) == map.seg_at(position)
-			if same and unseen < 1.0: path = [] if absf(last.x - position.x) < 6.0 else [Vector2(map.ground(last).x, position.y)]
-			elif plan <= 0.0 and unseen < 1.0: plan = 0.4; go(last)
+			if same and unseen < 0.7: path = [] if absf(last.x - position.x) < 6.0 else [Vector2(map.ground(last).x, position.y)]
+			elif plan <= 0.0 and unseen < 0.7: plan = 0.4; go(last)
 			follow(delta, KIND[kind].run)
 			if absf(position.x - maze.bimo.x) < (30.0 if maze.tucked else 42.0) and absf(position.y - maze.bimo.y) < 72.0 and (not maze.tucked or maze.hide_known): maze.caught(self)
 		"search":
