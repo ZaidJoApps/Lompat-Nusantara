@@ -1,6 +1,6 @@
 extends Player
 ## Bimo in the maze: runs and jumps as always, climbs ladders, drops through thin floors, and has the pop-gun instead of
-## the angklung. The maze pictures (climbing, shooting) are a second sprite; premium skins have no such pictures.
+## the angklung. The maze pictures (climbing, shooting) are a second sprite; premium skins have only climbing pictures (tools/climb_rig.py skins).
 const CLIMB := 230.0
 const HEADS := {4: [132, 89, -2.5], 5: [132, 89, -2.3], 6: [134, 89, -0.8], 7: [138, 89, 1.2], 20: [140, 89, 2.5], 21: [139, 89, 2.3], 22: [137, 89, 0.8], 23: [134, 89, -1.2], 14: [112, 74, 0], 15: [96, 72, 0], 16: [105, 76, 0], 19: [96, 73, 0]}      # the headband in the maze pictures
 const CLIMBING := [4, 5, 6, 7, 20, 21, 22, 23]      # one hand after the other (tools/climb_rig.py); backwards on the way down
@@ -10,6 +10,8 @@ var climbed := 0.0
 const FEET := {14: 10.0, 15: 27.0, 16: 15.0, 19: 24.5}      # so that his feet stay where they are in the other drawings
 var alt: Sprite2D
 var tube: Sprite2D
+var back: Sprite2D                      # a premium skin on the ladder
+const BACK_HEADS := [[132, 94, -2.5], [132, 94, -2.3], [134, 94, -0.8], [137, 94, 1.2], [139, 94, 2.5], [139, 94, 2.3], [137, 94, 0.8], [134, 94, -1.2]]      # the golden headband
 func _ready() -> void:
 	super._ready(); collision_mask = 5; deep = INF
 	alt = Sprite2D.new(); alt.texture = load("res://assets/maze/bimo.png"); alt.hframes = 8; alt.vframes = 3; alt.offset.y = -116; alt.scale = Vector2.ONE * 0.5; alt.visible = false; add_child(alt)
@@ -17,6 +19,9 @@ func _ready() -> void:
 	if alt.material != null: alt.material.set_shader_parameter("mask", load("res://assets/maze/bimo_mask.png"))
 	Outfits.put_on(alt, Outfits.hat())
 	tube = Sprite2D.new(); tube.texture = load("res://assets/maze/tube.png"); tube.scale = Vector2.ONE * 0.34; tube.visible = false; add_child(tube)
+	if premium():
+		var skin: String = Save.data.skin; back = Sprite2D.new(); back.texture = load("res://assets/maze/climb_%s.png" % skin); back.hframes = 8; back.offset.y = -116; back.scale = Vector2.ONE * 0.53; back.visible = false; add_child(back)
+		Outfits.put_on(back, Outfits.hat() if Outfits.PREMIUM[skin].hat else "")
 func premium() -> bool: return Outfits.owns(Save.data.skin)
 func shake() -> void: if ladder < 0: level.shoot()
 
@@ -52,10 +57,13 @@ func animate(delta: float) -> void:
 	elif mode == "play" and is_on_floor() and absf(velocity.x) < 20.0 and level.shocked(): f = 16
 	tube.visible = false
 	if f >= 0 and premium():
-		if ladder >= 0: sprite.frame = 5; sprite.flip_h = posmod(floori(climbed / 44.0), 2) == 0; sprite.offset.x = -6.0 if sprite.flip_h else 6.0
+		if ladder >= 0:
+			back.frame = CLIMBING.find(f); var at: Array = BACK_HEADS[back.frame]
+			for s in back.get_children(): s.position = back.offset + Vector2(at[0] - 136, at[1] - 128 + 5); s.rotation = deg_to_rad(at[2])
 		elif f in [14, 15]: sprite.frame = 11; tube.visible = true; tube.position = Vector2(39 * facing, -52); tube.rotation = PI / 2 * facing
 		Outfits.fit(sprite); f = -1
 	alt.visible = f >= 0; sprite.visible = f < 0; alt.modulate = sprite.modulate
+	if back != null: back.visible = ladder >= 0; back.modulate = sprite.modulate; sprite.visible = sprite.visible and not back.visible
 	if f >= 0:
 		alt.frame = f; alt.flip_h = flip; alt.offset.x = FEET.get(f, 0.0) * (-1.0 if flip else 1.0); var at: Array = HEADS.get(f, [136, 76, 0])
 		if alt.material != null: alt.material.set_shader_parameter("head", Vector2(at[0], at[1]))
