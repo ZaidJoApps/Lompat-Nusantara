@@ -1,45 +1,39 @@
 # Store listing texts
 
+No numbers and no list of worlds or bosses: the player should stay curious (owner). The last paragraph (ads, purchases) stays.
+
 ## English
 
 **Short description**
 
-Run, jump and explore Indonesia with Bimo! Colourful worlds, bosses and secrets.
+Something stirs across the islands. Run, jump and find out what, with Bimo!
 
 **Full description**
 
-Join Bimo on a colourful jump-and-run adventure through a magical Indonesia!
+It starts with a quiet village morning. Then the chickens get angry.
 
-Run through a cheerful village, a mysterious market and a jungle full of rolling durians. Jump on cheeky chickens, monkeys and crabs, find hidden treasures and face giant bosses.
+Bimo has fast feet, a brave heart and no idea what is waiting for him. The path leads out of the village, past a market where nothing is quite what it seems, and into a jungle where even the fruit rolls after you.
 
-ADVENTURE
-• Five worlds with 17 levels, from Kampung Ceria to the volcano Gunung Membara
-• Three big bosses: the Giant Durian, the Coconut Crab and the Lava Giant
-• Three hidden treasures in every level, and secret passages to discover
-• Tides, lava geysers, bouncing mushrooms and falling platforms
+And beyond that? The sea hides something when the tide is high. The mountain has started to rumble. Somebody very big is guarding something very precious, and he does not like visitors.
 
-POWERS WITH INDONESIAN FLAVOUR
-• Eat spicy sambal and rush ahead
-• Bounce higher with bamboo
-• Play the angklung to wake sleeping platforms and make enemies dizzy
+Look closely. Some walls are not walls. Some platforms are only sleeping. And some treasures wait where nobody thinks of jumping.
 
-MORE GAMES
-• Slide down the Tea Hills and the Sand Dunes
-• Sneak through the mazes of the Night Market and the Lost Temple
-• Take on the Boss Rush, boss after boss
-• A new small task every day
+You will not be alone. A spoon of sambal can set your feet on fire. A piece of bamboo can send you to the clouds. And if you play the angklung at the right moment... well, try it.
 
-DRESS UP BIMO
-Collect coins for new clothes and hats, or choose a batik skin. Skins and hats are only for looks: they never make the game easier.
+Need a break from the road? There are hills to slide down, faster than is wise. When night falls, a market opens its gate, and its guards have sharp eyes. Deep in the green, an old temple keeps its paths to itself. Can you get in, and out again?
 
-GOOD TO KNOW
-• Simple touch controls
-• Play in English or Indonesian
-• No account needed, and the adventure works without internet
-• Ads are optional: they only play when you tap to watch one for a reward
-• Worlds 1 to 3 and both slides are included. Worlds 4 and 5, the two mazes, and some skins and hats are optional one-time purchases. The first level of worlds 4 and 5 can be tried before buying.
+Dress Bimo your way, come back for a small surprise every day, and see how far you dare to go.
 
-Ready, Bimo? Jump!
+- Colourful places inspired by Indonesia, each with its own secrets
+- Big opponents with a weak spot, if you can find it
+- Hidden passages, treasures and little games to discover
+- Simple touch controls, easy to start
+- The adventure plays offline, no account needed
+- English and Bahasa Indonesia
+
+Lompat Nusantara is free to play. Ads only play when you choose to watch one for a reward. Some worlds, games, skins and hats can be unlocked with optional one-time purchases.
+
+The path is open. Are you coming?
 
 ---
 
@@ -47,39 +41,31 @@ Ready, Bimo? Jump!
 
 **Short description**
 
-Lari, lompat, dan jelajahi Nusantara bersama Bimo! Penuh bos, harta, dan rahasia
+Ada yang aneh di Nusantara. Lari, lompat, dan cari tahu bersama Bimo!
 
 **Full description**
 
-Ikuti Bimo dalam petualangan lari dan lompat yang penuh warna di Nusantara yang ajaib!
+Semuanya berawal dari pagi yang tenang di kampung. Lalu ayam-ayamnya mulai marah.
 
-Berlarilah melewati kampung yang ceria, pasar yang misterius, dan hutan penuh durian yang menggelinding. Lompati ayam, monyet, dan kepiting yang usil, temukan harta tersembunyi, dan hadapi bos raksasa.
+Bimo punya kaki yang cepat, hati yang berani, dan tidak tahu apa yang menunggunya. Jalan membawanya keluar dari kampung, melewati pasar yang tidak seperti kelihatannya, lalu masuk ke hutan tempat buah pun menggelinding mengejarmu.
 
-PETUALANGAN
-• Lima dunia dengan 17 level, dari Kampung Ceria sampai gunung berapi Gunung Membara
-• Tiga bos besar: Durian Raksasa, Kepiting Kenari, dan Raksasa Lava
-• Tiga harta tersembunyi di setiap level, dan jalan rahasia untuk ditemukan
-• Pasang surut, semburan lava, jamur pantul, dan papan yang runtuh
+Dan setelah itu? Laut menyembunyikan sesuatu saat air pasang. Gunung mulai bergemuruh. Sosok yang sangat besar menjaga sesuatu yang sangat berharga, dan ia tidak suka tamu.
 
-KEKUATAN KHAS INDONESIA
-• Makan sambal pedas dan melesat maju
-• Melompat lebih tinggi dengan bambu
-• Mainkan angklung untuk membangunkan papan tidur dan membuat musuh pusing
+Perhatikan baik-baik. Ada dinding yang bukan dinding. Ada papan yang cuma sedang tidur. Dan ada harta yang menunggu di tempat yang tidak terpikir untuk dilompati.
 
-GAME LAINNYA
-• Meluncur di Kebun Teh dan Gumuk Pasir
-• Menyelinap di labirin Pasar Malam dan Candi Hilang
-• Tantang semua bos satu per satu
-• Tugas kecil baru setiap hari
+Kamu tidak sendirian. Sesendok sambal bisa membuat kakimu melesat. Sepotong bambu bisa melontarkanmu ke awan. Dan kalau angklung dimainkan di saat yang tepat... coba saja sendiri.
 
-DANDANI BIMO
-Kumpulkan koin untuk baju dan topi baru, atau pilih kostum batik. Kostum dan topi hanya untuk gaya: permainan tidak jadi lebih mudah.
+Mau istirahat sejenak? Ada bukit untuk diseluncuri, lebih kencang dari yang seharusnya. Saat malam tiba, sebuah pasar membuka gerbangnya, dan penjaganya bermata tajam. Jauh di dalam hutan, sebuah candi tua merahasiakan jalannya. Bisakah kamu masuk, lalu keluar lagi?
 
-PERLU DIKETAHUI
-• Kontrol sentuh yang sederhana
-• Tersedia dalam bahasa Indonesia dan Inggris
-• Tidak perlu akun, dan petualangan bisa dimainkan tanpa internet
-• Iklan bersifat opsional: hanya diputar saat kamu memilih menontonnya untuk mendapat hadiah
-• Dunia 1 sampai 3 dan kedua game seluncur sudah termasuk. Dunia 4 dan 5, kedua labirin, serta sebagian kostum dan topi adalah pembelian satu kali yang opsional. Level pertama di dunia 4 dan 5 bisa dicoba sebelum membeli.
+Dandani Bimo sesukamu, kembali setiap hari untuk kejutan kecil, dan lihat seberapa jauh kamu berani melangkah.
 
-Siap, Bimo? Lompat!
+- Tempat penuh warna yang terinspirasi dari Indonesia, masing-masing dengan rahasianya
+- Lawan besar dengan titik lemah, kalau kamu bisa menemukannya
+- Jalan rahasia, harta, dan game kecil untuk ditemukan
+- Kontrol sentuh yang sederhana, mudah dimulai
+- Petualangan bisa dimainkan offline, tanpa akun
+- Bahasa Indonesia dan Inggris
+
+Lompat Nusantara gratis dimainkan. Iklan hanya diputar saat kamu memilih menontonnya untuk mendapat hadiah. Beberapa dunia, game, kostum, dan topi bisa dibuka dengan pembelian satu kali yang opsional.
+
+Jalannya sudah terbuka. Kamu ikut?
