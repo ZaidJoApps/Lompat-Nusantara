@@ -49,6 +49,25 @@ func _ready() -> void:
 		put.call(2700, 1, 1.0); foe.call(3, 3010, 1, 1.0); await snap("maze_b", 0.4)
 		put.call(5480, 3, 1.0); foe.call(6, 5800, 3, -1.0); Input.action_press("special"); await wait(0.1); Input.action_release("special"); await snap("maze_c", 0.05)
 		put.call(1700, 2, 1.0); Input.action_press("right"); await snap("maze_d", 0.35); Input.action_press("jump"); await snap("maze_e", 0.3); Input.action_release("jump"); Input.action_release("right")
+	if "shoot" in only:                                                    # the bamboo popper: the ball flies, then the villain is dizzy
+		Game.play_maze("malam"); await wait(0.9); var m = Game.page; m.safe = 99.0; var n := 0
+		for q in [[3560, 1, 4, 3880], [5480, 3, 6, 5780], [2640, 1, 3, 2960], [1660, 2, 2, 1980]]:
+			m.player.place(m.map.at([q[0], q[1]])); m.player.facing = 1.0; m.cam.position = m.look_at_point(); m.down = 0.0; m.ammo = 5; m.hint_time = 0.0
+			var v = m.villains[q[2]]; v.position = m.map.at([q[3], q[1]]); v.face = -1.0; v.path = []; v.ladder = -1; v.time = 0.0; v.reset_physics_interpolation(); await wait(0.25)
+			Input.action_press("special"); await wait(0.05); Input.action_release("special"); m.hint_time = 0.0
+			for i in 7: await snap("shoot%d_%d" % [n, i], 0.05)
+			n += 1
+	for s in [["sambal1", "kampung", 1, 114.6, 0], ["sambal2", "pasar", 1, 119.8, 1], ["sambal3", "hutan", 2, 50, 0], ["spring1", "kampung", 1, 61.8, 0]]:
+		if not s[0] in only: continue
+		Game.play(s[1], s[2]); await wait(0.6)
+		var l = Game.page; l.player.safe = 99.0; l.player.place(l.at(s[3], s[4]) - Vector2(0, 3)); await wait(0.7); l.player.safe = 0.0
+		if not s[0] in ["sambal1", "spring1"]: l.player.give_power("sambal")
+		Input.action_press("right")
+		for i in 14:
+			if i in [4, 9]: Input.action_press("jump")
+			await snap("%s_%02d" % [s[0], i], 0.09)
+			if i in [7, 12]: Input.action_release("jump")
+		Input.action_release("right"); Input.action_release("jump")
 	if "temple" in only:
 		Game.play_maze("candi"); await wait(0.9); var m = Game.page; m.safe = 99.0; m.hint_time = 0.0; await snap("temple_a", 0.3)
 		m.player.place(m.map.at([1200, 3])); m.down = 0.0; await snap("temple_b", 0.4)
