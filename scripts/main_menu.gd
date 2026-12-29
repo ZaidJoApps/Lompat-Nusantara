@@ -1,4 +1,5 @@
 extends Control
+const WIDE := 380.0                 # all five buttons stand in one column
 var logo: TextureRect
 var clock := 0.0
 
@@ -19,19 +20,18 @@ func build() -> void:
 	var play := big("adventure", "yellow", "gem", start)
 	var games := big("rides", "green", "angklung", func(): Game.games_back = Game.show_menu; Game.show_rides()); UiKit.dot(games)
 	for b in [play, games, big("shop", "red", "chest", func(): Game.show_shop())]: v.add_child(b)
-	var small := HBoxContainer.new(); small.alignment = BoxContainer.ALIGNMENT_CENTER; small.add_theme_constant_override("separation", 12); v.add_child(small)
-	small.add_child(UiKit.button(Loc.t("settings"), "teal", func(): UiKit.settings(self, build), 22, 220))
-	small.add_child(UiKit.button(Loc.t("quit"), "grey", func(): Game.quit(), 22, 150))
+	for q in [["settings", "teal", func(): UiKit.settings(self, build)], ["quit", "grey", func(): Game.quit()]]:
+		var b: Button = UiKit.button(Loc.t(q[0]), q[1], q[2], 28, WIDE); b.custom_minimum_size.y = 62; b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
 	play.grab_focus()
 	var coins := HBoxContainer.new(); coins.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); coins.offset_left = -190; coins.offset_top = 18; coins.offset_right = -24
 	coins.alignment = BoxContainer.ALIGNMENT_END; coins.add_child(UiKit.icon("ui/coin", 44)); coins.add_child(UiKit.label(str(int(Save.data.coins)), 30)); add_child(coins)
 
-## One of the three big ones: a picture and the word.
+## One of the first three: a picture and the word.
 func big(key: String, look: String, art: String, call: Callable) -> Button:
-	var b := UiKit.button("", look, call, 34, 440); b.name = "Big_" + key; b.custom_minimum_size.y = 104; b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var row := HBoxContainer.new(); row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); row.offset_left = 20; row.offset_right = -12; row.offset_bottom = -6; row.add_theme_constant_override("separation", 18); row.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(row)
-	var pic := UiKit.icon("ui/" + art, 74); pic.mouse_filter = Control.MOUSE_FILTER_IGNORE; pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER; row.add_child(pic)
-	var word := UiKit.label(Loc.t(key), 40, Color.WHITE, 11); word.size_flags_vertical = Control.SIZE_SHRINK_CENTER; row.add_child(word)
+	var b := UiKit.button("", look, call, 34, WIDE); b.name = "Big_" + key; b.custom_minimum_size.y = 84; b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var row := HBoxContainer.new(); row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); row.offset_left = 20; row.offset_right = -12; row.offset_bottom = -6; row.add_theme_constant_override("separation", 16); row.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(row)
+	var pic := UiKit.icon("ui/" + art, 60); pic.mouse_filter = Control.MOUSE_FILTER_IGNORE; pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER; row.add_child(pic)
+	var word := UiKit.label(Loc.t(key), 32, Color.WHITE, 11); word.size_flags_vertical = Control.SIZE_SHRINK_CENTER; row.add_child(word)
 	return b
 
 ## The first world that is open and not finished yet; "" = everything done.

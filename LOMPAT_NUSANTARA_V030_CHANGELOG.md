@@ -8,7 +8,7 @@
 - The goals that gave a skin (50 stomps, Giant Durian, 27 treasures) now give 100, 100 and 200 coins.
 - Who already had such a skin or hat from an earlier test version gets coins back for it, once: the old price, or for a goal skin the coins the goal gives now.
 - The daily task never asks for a maze the player does not own. The +40 coins ad is only on the clothes page, never beside a real price.
-- **EXIT** button in the main menu, also on the phone.
+- **EXIT** button in the main menu, also on the phone. All five menu buttons stand in one column.
 - Test version only: one button in the shop and in the games switches between "all open" and "as players see it".
 
 ## New main menu
