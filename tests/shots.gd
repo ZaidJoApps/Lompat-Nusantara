@@ -13,7 +13,7 @@ func _ready() -> void:
 	Save.enabled = false; Save.data.coins = 137; Save.data.settings.music = 0.0; Save.data.settings.sfx = 0.0; Sfx.apply()
 	preload("res://tests/bot.gd").all_done(); Save.data.worlds.hutan.levels.erase("3"); Save.data.worlds.kampung.levels["1"].treasures = 5; Save.data.outfits = ["merah", "padi"]; Save.data.wear = "padi"; Save.data.coins = 160
 	Game.host = self
-	if want("menu"): Game.show_menu(false); await snap("menu")
+	if want("menu"): Game.show_menu(false); await snap("menu"); Save.data.settings.lang = "id"; Game.show_menu(false); await snap("menu_id"); Save.data.settings.lang = "en"
 	if want("settings"): UiKit.settings(Game.page, func(): pass); await snap("settings")
 	if want("map"): for w in Worlds.WORLDS: Save.data.seen.append(w.id)
 	if want("map"): Save.data.waiting.clear(); Game.show_map("hutan"); await snap("map")

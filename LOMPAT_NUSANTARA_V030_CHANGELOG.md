@@ -1,4 +1,18 @@
-# Lompat Nusantara 0.3.0: what changed since 0.2.0
+# Lompat Nusantara 0.3.0 and 0.4.0: what changed since 0.2.0
+
+# 0.4.0 (code 4, 29 December 2026)
+
+## New main menu
+- Three big buttons: ADVENTURE (shows the next level; a new player goes straight into level 1, later the map opens there), GAMES (with the red dot of the daily task), SHOP. BACK in the games leads to where the player came from.
+
+## Challenges
+- GAMES > CHALLENGES. **Boss Rush:** boss after boss with 3 hearts, each round faster, one heart back after each boss. Medals for 3, 5 and 8 bosses.
+- **Boss duels:** each boss alone, three stars: beat him, lose no heart, win in time (50, 60, 70 seconds). Best time is kept.
+- A boss is open once he is beaten in his own world; the two premium bosses only for owners of their world.
+- **Task of the day:** one small task (nine kinds), 50 coins, a stamp; the 7th stamp pays 200 coins. Missing a day costs nothing. A red dot shows an open task.
+- Two new goals: 3 bosses in one rush, 7 tasks of the day.
+
+# 0.3.0
 
 ## New game: SELUNCUR (slides)
 - First ride, Kebun Teh: Bimo surfs downhill on a palm leaf for about a minute. Jump, duck, flip, near misses, 3 treasures, three medals, best score.
@@ -15,13 +29,6 @@
 ## New game: Candi Hilang (Lost Temple), a giant maze on one screen
 - The whole maze is always in view, nothing scrolls: a temple under the jungle, cut open, six levels, walls, 20 ladders, two holes to fall through, 8 villains, 23 hiding places, 3 map pieces. Bimo is small and has a light around him.
 - The deep levels are narrower, so the thumb stick and the buttons lie on rock and never cover a room.
-
-## Challenges (first part of 0.4.0, not yet in a test APK)
-- GAMES > CHALLENGES. **Boss Rush:** boss after boss with 3 hearts, each round faster, one heart back after each boss. Medals for 3, 5 and 8 bosses.
-- **Boss duels:** each boss alone, three stars: beat him, lose no heart, win in time (50, 60, 70 seconds). Best time is kept.
-- A boss is open once he is beaten in his own world; the two premium bosses only for owners of their world.
-- **Task of the day:** one small task (nine kinds), 50 coins, a stamp; the 7th stamp pays 200 coins. Missing a day costs nothing. A red dot shows an open task.
-- Two new goals: 3 bosses in one rush, 7 tasks of the day.
 
 ## Unlocking is a show
 - Clothes, skins and hats: the coins fly into a chest, it shakes and bursts, a dark figure spins up and becomes Bimo in the new look (a hat falls on his head).

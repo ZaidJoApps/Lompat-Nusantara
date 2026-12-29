@@ -38,6 +38,7 @@ func play(world: String, number := 1) -> bool:
 		return l)
 	return true
 
+var games_back := Callable()            # where BACK leads from the games page: the menu or the map
 func show_rides() -> void: _swap(func(): return preload("res://scripts/ride_menu.gd").new())
 func play_ride(id: String) -> bool:
 	if not RideData.RIDES.has(id): return false

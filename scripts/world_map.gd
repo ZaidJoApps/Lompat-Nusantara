@@ -28,7 +28,7 @@ func _ready() -> void:
 	var back := UiKit.button(Loc.t("back"), "red", func(): Game.show_menu(), 24, 150); back.position = Vector2(20, 18); add_child(back)
 	var coins := HBoxContainer.new(); coins.position = Vector2(196, 24); coins.add_child(UiKit.icon("ui/coin", 44)); coins.add_child(UiKit.label(str(int(Save.data.coins)), 30)); add_child(coins)
 	var shop := UiKit.button(Loc.t("shop"), "yellow", func(): Game.show_shop(), 22, 130); shop.position = Vector2(330, 20); add_child(shop)
-	var slide := UiKit.button(Loc.t("rides"), "green", func(): Game.show_rides(), 22, 170); slide.position = Vector2(474, 20); add_child(slide); UiKit.dot(slide)
+	var slide := UiKit.button(Loc.t("rides"), "green", func(): Game.games_back = Callable(); Game.show_rides(), 22, 170); slide.position = Vector2(474, 20); add_child(slide); UiKit.dot(slide)
 	card = PanelContainer.new(); card.add_theme_stylebox_override("panel", UiKit.wood()); add_child(card)
 	Worlds.ownership_changed.connect(refresh); Worlds.purchase_finished.connect(_bought); Worlds.restore_finished.connect(_restored)
 	resized.connect(place)

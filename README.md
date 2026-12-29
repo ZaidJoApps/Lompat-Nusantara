@@ -25,17 +25,17 @@ fingers work together, and the layout follows the screen size and the camera cut
 In the slides the whole left half = duck, the whole right half = jump (keep holding in the air = flip).
 
 ## Slides
-WORLDS > GAMES. `ride_data.gd` holds the tracks as pieces, `ride_track.gd` the hill, `ride_rider.gd` the movement, `ride.gd` the game,
+GAMES. `ride_data.gd` holds the tracks as pieces, `ride_track.gd` the hill, `ride_rider.gd` the movement, `ride.gd` the game,
 `ride_ground.gd` and `ride_backdrop.gd` the drawing, `ride_hud.gd`, `ride_touch.gd`, `ride_menu.gd` the screens. Design of the slides and the maze: `DESIGN_RIDE_AND_RUSH.md`.
 
 ## Night market maze
-WORLDS > GAMES > Night Market, seen from the side. Arrows or WASD run and climb ladders, Space jumps, Down hides (or drops through a thin floor), E pops the bamboo pop-gun; on a phone a thumb stick, JUMP, POP and HIDE.
+GAMES > Night Market, seen from the side. Arrows or WASD run and climb ladders, Space jumps, Down hides (or drops through a thin floor), E pops the bamboo pop-gun; on a phone a thumb stick, JUMP, POP and HIDE.
 `maze_data.gd` holds the map, `maze_map.gd` floors, ladders, ways and sight, `maze_villain.gd` what a villain sees and does, `maze_player.gd` climbing, `maze.gd` the game,
 `maze_scene.gd` and `maze_sky.gd` the drawing, `maze_hud.gd` and `maze_touch.gd` the screen. The buildings, things and people are cut by `tools/prepare_market.py`; floors are measured on the pictures (`HOUSE` in `maze_data.gd`), so change them together.
 `candi` in `maze_data.gd` is the one-screen maze: rows, walls and holes instead of buildings, drawn by `maze_temple.gd`.
 
 ## Challenges
-WORLDS > GAMES > CHALLENGES. `arena.gd` decides who may be fought and holds the numbers, `boss_arena.gd` is a level with only the boss (rush or duel), `arena_hud.gd` its screen,
+GAMES > CHALLENGES. `arena.gd` decides who may be fought and holds the numbers, `boss_arena.gd` is a level with only the boss (rush or duel), `arena_hud.gd` its screen,
 `daily.gd` the task of the day (`Daily.note()` is called where things happen), `challenge_menu.gd` the page. `tests/arena_bot.tscn` lets the automatic player fight.
 
 ## Ads

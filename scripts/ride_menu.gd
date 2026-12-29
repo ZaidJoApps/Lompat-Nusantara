@@ -48,4 +48,6 @@ func temple(pic: Control) -> void:
 	var l := Sprite2D.new(); l.texture = load("res://assets/maze/ladder_wood.png"); l.scale = Vector2.ONE * 0.26; l.position = Vector2(196, 70); pic.add_child(l)
 	var b := Sprite2D.new(); b.texture = load("res://assets/maze/bimo.png"); b.hframes = 8; b.vframes = 3; b.frame = 14; b.scale = Vector2.ONE * 0.42; b.position = Vector2(126, 128); pic.add_child(b)
 	b.material = Outfits.material(Save.data.wear); if b.material != null: b.material.set_shader_parameter("mask", load("res://assets/maze/bimo_mask.png"))
-func go_back() -> void: Game.show_map()
+func go_back() -> void:
+	if Game.games_back.is_valid(): Game.games_back.call()
+	else: Game.show_map()

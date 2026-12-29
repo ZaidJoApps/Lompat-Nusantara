@@ -13,6 +13,8 @@ func find(text: String, from: Node = null) -> Button:
 		var x := find(text, c)
 		if x != null: hit = x                                            # the topmost one
 	return hit
+func big(id: String) -> void:                                            # one of the big menu buttons
+	var b: Button = Game.page.find_child("Big_" + id, true, false); ok("%s is on the screen" % id, b != null and get_viewport().get_visible_rect().encloses(b.get_global_rect())); tap(b.get_global_rect().get_center()); await wait()
 func click(text: String) -> bool:
 	var b := find(text)
 	if b == null: ok("button '%s' exists" % text, false); return false
@@ -36,8 +38,9 @@ func _ready() -> void:
 	Game.show_menu(false); await wait()
 	await click("SETTINGS"); ok("settings open", find("BACK") != null)
 	await click("English"); ok("language changes", Save.data.settings.lang == "id" and find("KEMBALI") != null)
-	await click(Loc.t("lang_name")); await click("BACK"); ok("settings close", find("BACK") == null and find("PLAY") != null)
-	await click("WORLDS"); ok("worlds opens the map", at("world_map.gd"))
+	await click(Loc.t("lang_name")); await click("BACK"); ok("settings close", find("BACK") == null and find("SETTINGS") != null)
+	await big("rides"); ok("games open", at("ride_menu.gd")); await click("BACK"); ok("games -> menu, where he came from", at("main_menu.gd")); await big("shop"); ok("the shop opens", at("shop.gd")); await click("BACK")
+	Game.show_map(); await wait(); ok("the map opens", at("world_map.gd"))
 	for id in Game.page.pins:
 		tap(Game.page.pins[id].button.get_global_rect().get_center() if id != "hutan" else Game.page.pins[id].button.get_global_rect().get_center() - Vector2(60, 0)); await wait(0.2)
 		if Game.page.pick != id: ok("island %s can be chosen" % id, false)
@@ -45,7 +48,7 @@ func _ready() -> void:
 	ok("premium world shows COMING SOON, no price", find("COMING SOON") != null and find("COMING SOON").disabled)
 	await click("RESTORE PURCHASES"); ok("restore answers honestly", Game.page.note == Loc.t("no_shop"))
 	await click("BACK"); ok("back to the menu", at("main_menu.gd"))
-	await click("PLAY"); ok("play starts world 1", at("level.gd") and Game.page.world == "kampung")
+	await big("adventure"); ok("a new player starts in world 1", at("level.gd") and Game.page.world == "kampung")
 	await click("II"); ok("pause stops the game", get_tree().paused)
 	await click("SETTINGS"); await click("BACK"); ok("settings return to pause", get_tree().paused and find("RESUME") != null)
 	await click("RESUME"); ok("resume", not get_tree().paused)
@@ -106,4 +109,10 @@ func _ready() -> void:
 	Game.page.go_back(); await wait(0.4); ok("the maze can be paused", get_tree().paused); await click("WORLD MAP"); ok("and left", at("ride_menu.gd") and not get_tree().paused); await click("BACK"); ok("slides -> map", at("world_map.gd"))
 	Game.show_map(); await wait(); get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST); await wait(); ok("Android back: map -> menu", at("main_menu.gd"))
 	Game.play("kampung"); await wait(); get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST); await wait(0.3); ok("Android back in a level pauses", get_tree().paused)
+	Save.data.worlds = {"kampung": {"levels": {"1": {"done": true, "treasures": 0, "coins": 0}}}}
+	for lang in ["id", "en"]:
+		Save.data.settings.lang = lang; Game.show_menu(); await wait(); var inside := true
+		for b in Game.page.find_children("*", "Button", true, false): inside = inside and b.get_global_rect().end.y - b.get_viewport_rect().size.y / 2 <= 356.0 and b.find_children("*", "Label", true, false).all(func(l): return l.get_global_rect().end.x <= b.get_global_rect().end.x - 6)
+		ok("the menu fits, words inside the buttons (%s)" % lang, inside)
+	await big("adventure"); ok("later the adventure opens the map at the next level", at("world_map.gd") and Game.page.pick == "kampung")
 	print("UI CHECK: %d failures" % bad); Game.quit(mini(bad, 1))
