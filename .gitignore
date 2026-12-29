@@ -4,3 +4,6 @@ builds/
 *.jks
 android/
 art_source/r5_street_teal.png
+
+# finished advertising videos: big, made again with tools/make_video.py
+store_listing/videos/*.mp4
