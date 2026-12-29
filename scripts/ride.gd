@@ -64,7 +64,7 @@ func _ready() -> void:
 	body = Node2D.new(); body.z_index = 5; add_child(body)
 	var sled := Sprite2D.new(); sled.texture = pic("world/p_leaf"); sled_look(sled, pic("world/p_leaf"), own["world/p_leaf"]); body.add_child(sled)
 	sprite = Sprite2D.new(); sprite.offset = Vector2(6, -120); sprite.position.y = -11; body.add_child(sprite)
-	Outfits.dress(sprite, Outfits.current(), Save.data.hat); sprite.frame = 7; Outfits.fit(sprite)
+	Outfits.dress(sprite, Outfits.current(), Outfits.hat()); sprite.frame = 7; Outfits.fit(sprite)
 	fx = preload("res://scripts/fx.gd").new(); add_child(fx)
 	cam = Camera2D.new(); cam.process_callback = Camera2D.CAMERA2D_PROCESS_IDLE; cam.zoom = Vector2.ONE * 0.86; add_child(cam); cam.make_current()
 	cam_at = rider.pos + Vector2(330, -80)

@@ -6,7 +6,7 @@ func ok(what: String, good: bool) -> void:
 	if not good: bad += 1
 	print("  ok   " if good else "  FAIL ", what)
 func _ready() -> void:
-	Save.enabled = false; Game.host = self
+	Save.enabled = false; Game.host = self; for m in MazeData.MAZES: Worlds.owned["lompat_maze_" + m] = true
 	for id in ["candi" if name == "Candi" else "malam"]:
 		places(id)
 		if id == "candi": await temple_rules(id)

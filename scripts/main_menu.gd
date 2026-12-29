@@ -21,7 +21,7 @@ func build() -> void:
 	for b in [play, games, big("shop", "red", "chest", func(): Game.show_shop())]: v.add_child(b)
 	var small := HBoxContainer.new(); small.alignment = BoxContainer.ALIGNMENT_CENTER; small.add_theme_constant_override("separation", 12); v.add_child(small)
 	small.add_child(UiKit.button(Loc.t("settings"), "teal", func(): UiKit.settings(self, build), 22, 220))
-	if not OS.has_feature("mobile"): small.add_child(UiKit.button(Loc.t("quit"), "grey", func(): Game.quit(), 22, 150))
+	small.add_child(UiKit.button(Loc.t("quit"), "grey", func(): Game.quit(), 22, 150))
 	play.grab_focus()
 	var coins := HBoxContainer.new(); coins.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); coins.offset_left = -190; coins.offset_top = 18; coins.offset_right = -24
 	coins.alignment = BoxContainer.ALIGNMENT_END; coins.add_child(UiKit.icon("ui/coin", 44)); coins.add_child(UiKit.label(str(int(Save.data.coins)), 30)); add_child(coins)

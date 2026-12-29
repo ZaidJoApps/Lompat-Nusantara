@@ -59,6 +59,10 @@ static func button(s: String, look := "yellow", on_press := Callable(), size := 
 	if on_press.is_valid(): b.pressed.connect(func(): Sfx.play("click"); on_press.call())
 	return b
 
+## The little sign on everything that is sold for real money.
+static func badge() -> PanelContainer:
+	var p := PanelContainer.new(); var s := box(Color("8a3fd0"), Color("ffd23c"), 10, 3); s.content_margin_left = 9; s.content_margin_right = 9; s.content_margin_top = 1; s.content_margin_bottom = 2; p.add_theme_stylebox_override("panel", s)
+	p.name = "Badge"; p.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.position = Vector2(6, 4); p.add_child(label(Loc.t("premium"), 14, Color("ffe9a0"), 4)); return p
 ## A red dot on the button that leads to today's task, until it is done.
 static func dot(b: Button) -> void:
 	if Daily.task().paid or not Ads.playing_started(): return

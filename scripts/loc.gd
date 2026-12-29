@@ -2,7 +2,7 @@ extends Node
 ## All visible text: key -> [English, Indonesian].
 const T := {
 	"adventure": ["ADVENTURE", "PETUALANGAN"],
-	"play": ["PLAY", "MAIN"], "worlds": ["WORLDS", "PETA DUNIA"], "settings": ["SETTINGS", "PENGATURAN"], "quit": ["QUIT", "KELUAR"],
+	"play": ["PLAY", "MAIN"], "worlds": ["WORLDS", "PETA DUNIA"], "settings": ["SETTINGS", "PENGATURAN"], "quit": ["EXIT", "KELUAR"],
 	"back": ["BACK", "KEMBALI"], "resume": ["RESUME", "LANJUT"], "restart": ["RESTART LEVEL", "ULANG LEVEL"], "map": ["WORLD MAP", "PETA DUNIA"], "menu": ["MAIN MENU", "MENU UTAMA"],
 	"paused": ["PAUSED", "JEDA"], "music": ["Music", "Musik"], "sound": ["Sounds", "Suara"], "language": ["Language", "Bahasa"], "lang_name": ["English", "Indonesia"],
 	"kampung": ["Kampung Ceria", "Kampung Ceria"], "pasar": ["Pasar Misterius", "Pasar Misterius"], "hutan": ["Hutan Durian", "Hutan Durian"], "pulau": ["Pulau Legenda", "Pulau Legenda"], "gunung": ["Gunung Membara", "Gunung Membara"],
@@ -20,11 +20,15 @@ const T := {
 	"coins": ["Coins", "Koin"], "treasures": ["Treasures", "Harta"], "over": ["GAME OVER", "PERMAINAN SELESAI"], "over_d": ["Don't give up! Your coins are safe.", "Jangan menyerah! Koinmu aman."], "retry": ["TRY AGAIN", "COBA LAGI"],
 	"checkpoint": ["Checkpoint!", "Titik aman!"], "extra": ["+1 life!", "+1 nyawa!"], "treasure": ["Treasure!", "Harta karun!"], "sambal": ["Sambal Rush!", "Sambal Kilat!"], "spring": ["Bamboo Jump!", "Lompat Bambu!"], "boing": ["Boing!", "Boing!"], "now": ["JUMP ON HIM!", "LOMPATI DIA!"], "boss_durian": ["GIANT DURIAN", "DURIAN RAKSASA"], "boss_crab": ["GIANT COCONUT CRAB", "KEPITING KENARI RAKSASA"], "boss_giant": ["LAVA GIANT", "RAKSASA LAVA"],
 	"win_pulau": ["The Coconut Crab lets the sea shine again. Well done, Bimo!", "Kepiting Kenari membuat laut bersinar lagi. Hebat, Bimo!"], "win_gunung": ["The Lava Giant has cooled down. The mountain is calm!", "Raksasa Lava sudah dingin. Gunung kembali tenang!"],
-	"tester": ["TEST VERSION: open for testing only, nothing was paid.", "VERSI UJI: terbuka hanya untuk uji coba, tanpa pembayaran."],
+	
 	"s_move": ["Move with the arrow keys. Press SPACE to jump. Hold it to jump higher!", "Gerak dengan tombol panah. Tekan SPASI untuk lompat. Tahan agar lebih tinggi!"], "s_move_t": ["Hold the arrows to move. Tap JUMP. Hold it to jump higher!", "Tahan panah untuk bergerak. Tekan LOMPAT. Tahan agar lebih tinggi!"],
 	"s_enemy": ["Angry chicken! Jump on its head.", "Ayam galak! Lompat ke atas kepalanya."], "s_spring": ["The bamboo spring lets you jump very high for a while. Look up!", "Pegas bambu membuatmu melompat tinggi sebentar. Lihat ke atas!"],
 	"s_angklung": ["Play the angklung with E! Music wakes sleeping platforms and stuns enemies.", "Mainkan angklung dengan E! Musik membangunkan papan tidur dan membuat musuh pusing."], "s_angklung_t": ["Tap the angklung! Music wakes sleeping platforms and stuns enemies.", "Tekan angklung! Musik membangunkan papan tidur dan membuat musuh pusing."],
 	"s_sambal": ["Sambal makes you run super fast!", "Sambal membuatmu lari super cepat!"], "s_boss": ["When the Giant Durian is dizzy, jump on his head!", "Saat Durian Raksasa pusing, lompat ke kepalanya!"], "s_mushroom": ["Bouncy mushrooms! Jump on.", "Jamur pantul! Lompat ke atasnya."],
+	"tester": ["TEST VERSION: open for testing only, nothing was paid.", "VERSI UJI: terbuka hanya untuk uji coba, tanpa pembayaran."],
+	"tester_open": ["TEST VERSION: all open. Tap to see it locked", "VERSI UJI: semua terbuka. Ketuk untuk lihat terkunci"], "tester_closed": ["TEST VERSION: as players see it. Tap to open all", "VERSI UJI: seperti pemain. Ketuk untuk buka semua"],
+	"hats_d": ["Two hats for coins, six special ones. Only for looks!", "Dua topi dengan koin, enam topi istimewa. Hanya untuk gaya!"], "maze_ok": ["Thank you! The game is yours!", "Terima kasih! Gamenya milikmu!"], "maze_pending": ["Payment pending. The game opens when it is done.", "Pembayaran diproses. Game terbuka setelah selesai."],
+	"u_maze": ["NEW GAME UNLOCKED!", "GAME BARU TERBUKA!"],
 	"shop": ["SHOP", "TOKO"], "next": ["NEXT LEVEL", "LEVEL BERIKUTNYA"], "wear": ["WEAR", "PAKAI"], "wearing": ["WEARING", "DIPAKAI"], "shop_d": ["New clothes for Bimo! Coins from the levels are enough.", "Baju baru untuk Bimo! Cukup pakai koin dari level."], "need": ["%d more coins", "Kurang %d koin"],
 	"merah": ["Bimo Red", "Merah Bimo"], "laut": ["Sea Blue", "Biru Laut"], "padi": ["Rice Green", "Hijau Padi"], "kunyit": ["Turmeric", "Kunyit"], "manggis": ["Mangosteen", "Manggis"], "malam": ["Night Runner", "Pelari Malam"], "kelapa": ["Coconut White", "Putih Kelapa"], "emas": ["Champion Gold", "Emas Juara"],
 	"s_crumb": ["These boards shake and fall! Keep running.", "Papan ini goyah dan jatuh! Terus berlari."], "s_drop": ["Durians fall from the trees! Watch for the shadow.", "Durian jatuh dari pohon! Perhatikan bayangannya."],

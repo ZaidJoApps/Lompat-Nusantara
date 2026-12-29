@@ -173,6 +173,20 @@ func _ready() -> void:
 				var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var c: Vector2 = l.player.get_global_transform_with_canvas().origin
 				sheet.blit_rect(im, Rect2i(int(c.x) - 75, int(c.y) - 150, 150, 170), Vector2i(i * 150, r * 170))
 		sheet.save_png(out + "/skins.png")
+	if want("paid"):                                                       # skins, hats, mazes: without a shop, with one (made-up prices), owned
+		Save.data.waiting.clear(); Save.data.seen = Save.data.outfits + Worlds.WORLDS.map(func(w): return w.id); Save.data.coins = 700
+		for n in 3:
+			if n == 0: Worlds.owned.clear()
+			elif n == 1: Worlds.set_provider(PriceShop.new()); Worlds.owned.clear()
+			else: preload("res://tests/bot.gd").all_done()
+			for page in ["clothes", "skins", "hats"]: Game.show_shop(); await wait(0.5); Game.page.page = page; Game.page.build(); await snap("pd_%s%d" % [page, n], 0.3)
+			Game.show_rides(); await snap("pd_games%d" % n)
+		for q in [["maze", "maze_malam"], ["outfit", "parang"], ["hat", "mahkota"]]: UnlockShow.start([{"kind": q[0], "id": q[1], "paid": true}]); await snap("pd_u_" + q[0], 7.5); UnlockShow.now.free()
+	if want("tester"):                                                     # run with --tester
+		Save.data.waiting.clear(); Save.data.seen = Save.data.outfits + Worlds.WORLDS.map(func(w): return w.id)
+		for n in 2:
+			for page in ["skins", "premium", "hats"]: Game.show_shop(); await wait(0.5); Game.page.page = page; Game.page.build(); await snap("te_%s%d" % [page, n], 0.3)
+			Game.show_rides(); await snap("te_games%d" % n); (Worlds.provider as TesterProvider).turn()
 	if want("premium"):
 		Save.data.skin = "garuda"; Game.show_shop(); await wait(0.6); Game.page.page = "premium"; Game.page.build(); await snap("premium"); Worlds.owned.clear(); Worlds.set_provider(PriceShop.new()); Game.page.build(); await snap("premium2"); preload("res://tests/bot.gd").all_done(); Save.data.skin = ""
 	if want("pskins"):                                                     # the premium skins on the real player beside each other, with a hat

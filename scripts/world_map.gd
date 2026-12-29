@@ -56,10 +56,10 @@ func refresh() -> void:
 		tag.reset_size()
 	fill_card(); place()
 
-func lock(px: float) -> Control:
+static func lock(px: float, bow := UiKit.BROWN) -> Control:
 	var c := Control.new(); c.custom_minimum_size = Vector2(px, px); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.draw.connect(func():
-		c.draw_arc(Vector2(px / 2, px * 0.42), px * 0.24, PI, TAU, 14, UiKit.BROWN, px * 0.13)
+		c.draw_arc(Vector2(px / 2, px * 0.42), px * 0.24, PI, TAU, 14, bow, px * 0.13)
 		c.draw_style_box(UiKit.box(Color("e0a030"), UiKit.BROWN, int(px * 0.14), 0), Rect2(px * 0.12, px * 0.42, px * 0.76, px * 0.54))
 		c.draw_circle(Vector2(px / 2, px * 0.68), px * 0.09, UiKit.BROWN))
 	return c

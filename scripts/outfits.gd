@@ -1,19 +1,19 @@
 class_name Outfits
 ## Bimo's clothes: the painted shirt, headband and shorts get other colours (chars/bimo_mask.png marks them), the
-## shading of the painting stays. Bought with collected coins in the shop.
+## shading of the painting stays. The plain ones are bought with collected coins.
 const LIST := {
 	"merah": {"price": 0, "shirt": Color("d63a2e"), "shorts": Color("e9dcb4")},
-	"laut": {"price": 80, "shirt": Color("2388d8"), "shorts": Color("f0ece0")},
-	"padi": {"price": 80, "shirt": Color("4fae3a"), "shorts": Color("8a6238")},
-	"kunyit": {"price": 150, "shirt": Color("f2a416"), "shorts": Color("31567c")},
-	"manggis": {"price": 150, "shirt": Color("8b3fae"), "shorts": Color("dfe6c8")},
-	"malam": {"price": 250, "shirt": Color("343a52"), "shorts": Color("c23a34")},
-	"kelapa": {"price": 250, "shirt": Color("f3eedf"), "shorts": Color("3b9c8c")},
-	"emas": {"price": 500, "shirt": Color("ffd23c"), "shorts": Color("fff0b0")},
-	# skins with a printed pattern: three for coins, three for a goal (goals.gd)
-	"kawung": {"price": 300, "shirt": Color("7a4522"), "shorts": Color("e8d6a8"), "ink": Color("f2dfae"), "pattern": 1},
-	"parang": {"price": 350, "shirt": Color("f0e0b8"), "shorts": Color("5a3218"), "ink": Color("6b3a1c"), "pattern": 2},
-	"ombak": {"price": 400, "shirt": Color("1f6fc0"), "shorts": Color("123f78"), "ink": Color("e4f6ff"), "pattern": 3},
+	"laut": {"price": 300, "shirt": Color("2388d8"), "shorts": Color("f0ece0")},
+	"padi": {"price": 300, "shirt": Color("4fae3a"), "shorts": Color("8a6238")},
+	"kunyit": {"price": 500, "shirt": Color("f2a416"), "shorts": Color("31567c")},
+	"manggis": {"price": 500, "shirt": Color("8b3fae"), "shorts": Color("dfe6c8")},
+	"malam": {"price": 800, "shirt": Color("343a52"), "shorts": Color("c23a34")},
+	"kelapa": {"price": 800, "shirt": Color("f3eedf"), "shorts": Color("3b9c8c")},
+	"emas": {"price": 1500, "shirt": Color("ffd23c"), "shorts": Color("fff0b0")},
+	# batik and other printed skins: real money only (price -1), owned = Worlds.has()
+	"kawung": {"price": -1, "shirt": Color("7a4522"), "shorts": Color("e8d6a8"), "ink": Color("f2dfae"), "pattern": 1},
+	"parang": {"price": -1, "shirt": Color("f0e0b8"), "shorts": Color("5a3218"), "ink": Color("6b3a1c"), "pattern": 2},
+	"ombak": {"price": -1, "shirt": Color("1f6fc0"), "shorts": Color("123f78"), "ink": Color("e4f6ff"), "pattern": 3},
 	"harimau": {"price": -1, "shirt": Color("f2902a"), "shorts": Color("40291c"), "ink": Color("3a2016"), "pattern": 4},
 	"rajadurian": {"price": -1, "shirt": Color("7d9a2c"), "shorts": Color("5a4420"), "ink": Color("d9dc5a"), "pattern": 5},
 	"pemburu": {"price": -1, "shirt": Color("17605a"), "shorts": Color("3a2a4e"), "ink": Color("ffd23c"), "pattern": 6}}
@@ -24,9 +24,13 @@ const PREMIUM := {
 	"garuda": {"product": "lompat_skin_garuda", "hat": false},
 	"golden": {"product": "lompat_skin_golden", "hat": true},
 	"guardian": {"product": "lompat_skin_guardian", "hat": false}}
-static func owns(id: String) -> bool: return PREMIUM.has(id) and Worlds.owned.has(PREMIUM[id].product)
+static func owns(id: String) -> bool: return Worlds.has(id)
 ## What Bimo really wears now: the chosen premium skin if it is owned, else his clothes.
-static func current() -> String: return Save.data.skin if owns(Save.data.skin) else Save.data.wear
+static func current() -> String: return Save.data.skin if owns(Save.data.skin) else clothes()
+static func clothes() -> String: return Save.data.wear if Save.data.wear in Save.data.outfits or owns(Save.data.wear) else "merah"
+static func hat() -> String: return Save.data.hat if Save.data.hat in Save.data.hats or owns(Save.data.hat) else ""
+## Were sold for coins or won with a goal before they became paid: these coins are given back (Save.load_game).
+const BACK := {"kawung": 300, "parang": 350, "ombak": 400, "harimau": 100, "rajadurian": 100, "pemburu": 200, "caping": 100, "pantai": 150, "koki": 200, "blangkon": 250, "helm": 400, "mahkota": 800}
 static func dress(body: Sprite2D, id: String, hat: String) -> void:
 	body.hframes = 8; body.vframes = 3
 	body.texture = load("res://assets/chars/skin_%s.png" % id) if PREMIUM.has(id) else Player.TEX
@@ -43,8 +47,8 @@ static func material(id: String) -> ShaderMaterial:
 	if is_skin(id): m.set_shader_parameter("ink", LIST[id].ink); m.set_shader_parameter("pattern", LIST[id].pattern)
 	return m
 
-## Hats: price, and the place of the headband in each of Bimo's 24 drawings [x, y, tilt in degrees].
-const HATS := {"caping": 100, "pancing": 100, "pantai": 150, "koki": 200, "peci": 200, "blangkon": 250, "helm": 400, "mahkota": 800}
+## Hats: price in coins (-1 = real money), and the place of the headband in each of Bimo's 24 drawings [x, y, tilt in degrees].
+const HATS := {"pancing": 400, "peci": 600, "caping": -1, "blangkon": -1, "pantai": -1, "koki": -1, "helm": -1, "mahkota": -1}
 const HAT_ROW := ["caping", "blangkon", "peci", "pancing", "koki", "helm", "pantai", "mahkota"]      # order in the picture
 const HAT_TEX := preload("res://assets/chars/hats.png")            # upper row = in front of the head, lower row = behind it
 const HEAD := [[147, 70, -3], [148, 70, -3], [139, 66, -9], [146, 102, 2], [140, 74, -6], [147, 90, -3], [150, 98, 3], [156, 107, 0],

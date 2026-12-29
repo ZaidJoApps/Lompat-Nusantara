@@ -63,20 +63,21 @@ func _ready() -> void:
 	Save.finish("kampung", 2, 0, 0); Game.play("kampung", 3); await wait(); Game.page.over = true; Save.finish("kampung", 3, 0, 0); Game.page.hud.show_complete(false); await wait(0.4)
 	await click("CONTINUE"); ok("last level: continue -> map on the next world", at("world_map.gd") and Game.page.pick == "pasar"); await party("world", "pasar", "LATER")
 	await click("1"); ok("level button on the map", at("level.gd") and Game.page.world == "pasar" and Game.page.number == 1)
-	Goals.check(); Save.data.coins = 90; Game.show_map(); await wait(); ok("a new world is celebrated once", UnlockShow.now == null); await click("SHOP"); ok("shop opens", at("shop.gd"))
-	await click("80"); await party("outfit", Save.data.wear, "GREAT!"); ok("an outfit can be bought", Save.data.coins == 10 and Save.data.wear in ["laut", "padi"])
+	Goals.check(); Save.data.coins = 310; Game.show_map(); await wait(); ok("a new world is celebrated once", UnlockShow.now == null); await click("SHOP"); ok("shop opens", at("shop.gd"))
+	await click("300"); await party("outfit", Save.data.wear, "GREAT!"); ok("an outfit can be bought", Save.data.coins == 10 and Save.data.wear in ["laut", "padi"])
 	await click("WEAR"); ok("clothes can be changed", Save.data.wear == "merah")
-	Save.data.coins = 100; await click("HATS"); await click("100"); await party("hat", Save.data.hat, "GREAT!"); ok("a hat can be bought", Save.data.coins == 0 and Save.data.hat in ["caping", "pancing"])
+	Save.data.coins = 400; await click("HATS"); await click("400"); await party("hat", Save.data.hat, "GREAT!"); ok("a hat can be bought", Save.data.coins == 0 and Save.data.hat == "pancing")
 	await click("TAKE OFF"); ok("and taken off", Save.data.hat == "")
-	await click("SKINS"); await click("Stomp 50 enemies"); ok("a goal skin is not for sale", Save.data.wear == "merah")
+	await click("SKINS"); ok("batik skins: marked, COMING SOON without a shop, never free", find("COMING SOON").disabled and find("WEAR") == null and Game.page.find_children("Badge", "", true, false).size() == 6)
 	await click("PREMIUM"); ok("premium skins: COMING SOON without a shop", find("COMING SOON") != null and find("COMING SOON").disabled and find("WEAR") == null)
 	await click("RESTORE PURCHASES"); ok("restore in the shop answers honestly", Game.page.note == Loc.t("no_shop"))
 	await click("GOALS"); ok("the list of goals opens", Game.page.page == "goals")
 	await click("BACK"); ok("shop -> menu", at("main_menu.gd"))
+	Game.show_rides(); await wait(); ok("both mazes are locked", find("SNEAK IN!") == null and Game.page.find_child("Buy_maze_malam", true, false).disabled and Game.page.find_child("Buy_maze_candi", true, false).disabled); for m in MazeData.MAZES: Worlds.owned["lompat_maze_" + m] = true
 	for id in RideData.RIDES.keys() + MazeData.MAZES.keys(): Save.data.rides[id] = {"best": 88888, "medal": 3, "treasures": 7, "paid": 0}
 	for lang in ["id", "en"]:
 		Save.data.settings.lang = lang; Game.show_rides(); await wait()
-		var cards := Game.page.find_children("*", "PanelContainer", true, false); var inside := cards.size() == RideData.RIDES.size() + MazeData.MAZES.size()
+		var cards := Game.page.find_children("*", "PanelContainer", true, false).filter(func(c): return c.name != "Badge"); var inside := cards.size() == RideData.RIDES.size() + MazeData.MAZES.size()
 		for c in cards: var q: Rect2 = c.get_global_rect(); inside = inside and q.position.x >= 8 and q.end.x <= 1272 and q.size.y <= 630      # the windowless test screen is square: 640 = 720 less the title
 		if not inside: print("    cards: ", cards.map(func(c): return c.get_global_rect()), " view ", get_viewport().get_visible_rect())
 		ok("all game cards fit with big scores (%s)" % lang, inside)

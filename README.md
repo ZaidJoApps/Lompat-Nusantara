@@ -88,10 +88,24 @@ Still needed for real sales:
 |---|---|
 | `lompat_pulau_legenda` | Pulau Legenda |
 | `lompat_gunung_membara` | Gunung Membara |
-| `lompat_nusantara_full_bundle` | both worlds (no skins) |
+| `lompat_nusantara_full_bundle` | both worlds (no skins, hats or mazes) |
 | `lompat_skin_garuda` | Garuda Warrior |
 | `lompat_skin_golden` | Golden Hero |
 | `lompat_skin_guardian` | Royal Guardian |
+| `lompat_skin_kawung` | Kawung Batik |
+| `lompat_skin_parang` | Parang Batik |
+| `lompat_skin_ombak` | Ocean Waves |
+| `lompat_skin_harimau` | Tiger Stripes |
+| `lompat_skin_rajadurian` | Durian King |
+| `lompat_skin_pemburu` | Treasure Hunter |
+| `lompat_hat_caping` | Farmer's Hat |
+| `lompat_hat_blangkon` | Blangkon |
+| `lompat_hat_pantai` | Sun Hat |
+| `lompat_hat_koki` | Chef's Hat |
+| `lompat_hat_helm` | Durian Helmet |
+| `lompat_hat_mahkota` | Golden Crown |
+| `lompat_maze_malam` | Night Market (maze) |
+| `lompat_maze_candi` | Lost Temple (maze) |
 
 3. Upload to internal testing and test buying, cancelling, a pending payment, restoring and a refund with a licence-test account.
 4. For stronger protection, check purchase tokens on your own server.
@@ -105,14 +119,15 @@ Still needed for real sales:
 - Spikes, water and lava, moving and sleeping platforms, bouncy mushrooms, falling platforms, durians and coconuts dropping from trees
 - Tides (rafts ride on the water, high water covers low reefs), lava geysers, hidden passages in hills
 - 3 hidden treasures per level, coins kept after a game over, saved progress; no coin is paid twice, a replay pays half
-- 10 goals (achievements) for coins and special skins
-- Shop with 8 outfits, 6 printed skins (3 for coins, 3 for goals) and 8 hats, never for real money; 3 premium skins for looks only, sold only through a real shop
+- 12 goals (achievements) for coins
+- Shop: 7 outfits (300 to 1500 coins) and 2 hats (400 and 600 coins) for coins; 6 batik and printed skins, 6 hats and 3 premium skins for real money only, for looks only, sold only through a real shop
+- 2 slides, free; 2 mazes (Night Market, Lost Temple), sold only through a real shop
 - World map with five islands (always all visible) and a details panel with the level picker, pause, settings (music, sounds, language), result and game over screens
 - Original music and sounds, Indonesian and English
 
 ## Known limitations
 - Worlds 4 and 5 can only be played in a test build until Google Play Billing is connected.
 - Buying, restoring and starting offline after a purchase were only tested with a pretend shop, not with Google Play.
-- The three premium skins show COMING SOON until Google Play Billing is connected.
+- Everything sold for real money (skins, six hats, both mazes) shows COMING SOON until Google Play Billing is connected.
 - Billing is not connected (see above).
 - Difficulty was measured with an automatic player, not with people.

@@ -6,11 +6,15 @@ const PAY := 50
 const CARD := 7
 const CARD_PAY := 150                    # on top, for the seventh stamp
 static var on := not ("--no-save" in OS.get_cmdline_user_args())     # tests count coins; they switch it on themselves
+## Never a task that needs something the player has not opened.
+static func can_do(id: String) -> bool:
+	if id == "boss": return not Arena.order().is_empty()
+	return id != "maze" or MazeData.MAZES.keys().any(func(m): return Worlds.has("maze_" + m))
 static func task(day := Ads.today()) -> Dictionary:
 	var q: Dictionary = Save.data.daily
-	if day > int(q.day) or not NEED.has(q.id):
-		var list := NEED.keys().filter(func(k): return k != "boss" or not Arena.order().is_empty())
-		q.id = list[(day * 7) % list.size()]; q.have = 0; q.paid = false
+	if day > int(q.day) or not NEED.has(q.id) or (not q.paid and not can_do(q.id)):
+		var list := NEED.keys().filter(can_do)
+		q.id = list[(day * 11) % list.size()]; q.have = 0; q.paid = false
 	q.day = day
 	return q
 static func stamps() -> int: var q := task(); return 0 if q.total == 0 else ((int(q.total) - 1) % CARD + 1 if q.paid else int(q.total) % CARD)

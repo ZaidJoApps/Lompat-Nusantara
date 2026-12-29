@@ -41,12 +41,18 @@ func load_game() -> void:
 			var w = d.rides[id]
 			if w is Dictionary and (RideData.RIDES.has(str(id)) or MazeData.MAZES.has(str(id))): data.rides[str(id)] = {"best": maxi(0, _num(w.get("best"), 0)), "medal": clampi(_num(w.get("medal"), 0), 0, 3), "treasures": clampi(_num(w.get("treasures"), 0), 0, 7), "paid": maxi(0, _num(w.get("paid"), 0))}
 	if d.get("outfits") is Array:
-		for o in d.outfits: if o is String and Outfits.has(o) and not o in data.outfits: data.outfits.append(o)
-	if d.get("wear") is String and d.wear in data.outfits: data.wear = d.wear
+		for o in d.outfits:
+			if not o is String or not Outfits.has(o) or o in data.outfits: continue
+			if Outfits.price(o) < 0: data.coins += Outfits.BACK[o]             # paid now: the coins come back
+			else: data.outfits.append(o)
+	if d.get("wear") is String and (d.wear in data.outfits or Outfits.has(d.wear) and Outfits.is_skin(d.wear)): data.wear = d.wear
 	if d.get("skin") is String and Outfits.PREMIUM.has(d.skin): data.skin = d.skin
 	if d.get("hats") is Array:
-		for o in d.hats: if o is String and Outfits.HATS.has(o) and not o in data.hats: data.hats.append(o)
-	if d.get("hat") is String and d.hat in data.hats: data.hat = d.hat
+		for o in d.hats:
+			if not o is String or not Outfits.HATS.has(o) or o in data.hats: continue
+			if Outfits.HATS[o] < 0: data.coins += Outfits.BACK[o]
+			else: data.hats.append(o)
+	if d.get("hat") is String and (d.hat in data.hats or Outfits.HATS.get(d.hat, 0) < 0): data.hat = d.hat
 	if d.get("goals") is Array:
 		for g in d.goals: if g is String and Goals.LIST.has(g) and not g in data.goals: data.goals.append(g)
 	if d.get("stats") is Dictionary:
@@ -139,19 +145,19 @@ func duel(kind: String, stars: int, time: float) -> int:
 	data.arena.stars[kind] = old | stars; data.arena.times[kind] = minf(time, data.arena.times.get(kind, INF)); earn(got); store(); return got
 ## Coins from an ad: they fill the purse, but do not count as collected for the goals.
 func gift(coins: int) -> void: data.coins += coins
-## Coins only: outfits are never sold for real money.
+## With coins. The paid ones (price -1) never come this way.
 func buy_outfit(o: String) -> bool:
 	if not Outfits.has(o) or o in data.outfits or Outfits.price(o) < 0 or data.coins < Outfits.price(o): return false
 	data.coins -= Outfits.price(o); data.outfits.append(o); data.wear = o; data.skin = ""; store(); return true
 func wear(o: String) -> void:
-	if o in data.outfits: data.wear = o; data.skin = ""; store()
+	if o in data.outfits or Outfits.has(o) and Outfits.owns(o): data.wear = o; data.skin = ""; store()
 func wear_skin(o: String) -> void:                             # a premium skin: only when the shop has confirmed it
-	if Outfits.owns(o): data.skin = o; store()
+	if Outfits.PREMIUM.has(o) and Outfits.owns(o): data.skin = o; store()
 func buy_hat(o: String) -> bool:
-	if not Outfits.HATS.has(o) or o in data.hats or data.coins < Outfits.HATS[o]: return false
+	if not Outfits.HATS.has(o) or o in data.hats or Outfits.HATS[o] < 0 or data.coins < Outfits.HATS[o]: return false
 	data.coins -= Outfits.HATS[o]; data.hats.append(o); data.hat = o; store(); return true
 func put_hat(o: String) -> void:                               # "" = no hat
-	if o == "" or o in data.hats: data.hat = o; store()
+	if o == "" or o in data.hats or Outfits.HATS.has(o) and Outfits.owns(o): data.hat = o; store()
 static func count_bits(n: int) -> int: return (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1)
 ## finishing a level = 70 %, each of its 3 hidden treasures = 10 %; a world = the average of its levels
 func level_percent(id: String, n: int) -> int: return (70 if level_done(id, n) else 0) + 10 * count_bits(int(level(id, n).treasures))

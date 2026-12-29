@@ -43,8 +43,18 @@ func product_ids() -> PackedStringArray:
 	var ids := PackedStringArray([BUNDLE])
 	for w in WORLDS:
 		if w.product != "": ids.append(w.product)
-	for s in Outfits.PREMIUM: ids.append(Outfits.PREMIUM[s].product)
+	ids.append_array(goods().values())
 	return ids
+## Everything else that is sold: thing -> product id. Premium skins, batik skins, special hats and the mazes ("maze_" + name).
+var _goods := {}
+func goods() -> Dictionary:
+	if _goods.is_empty():
+		for s in Outfits.PREMIUM: _goods[s] = Outfits.PREMIUM[s].product
+		for s in Outfits.LIST: if Outfits.is_skin(s): _goods[s] = "lompat_skin_" + s
+		for h in Outfits.HATS: if Outfits.HATS[h] < 0: _goods[h] = "lompat_hat_" + h
+		for m in MazeData.MAZES: _goods["maze_" + m] = "lompat_maze_" + m
+	return _goods
+func has(thing: String) -> bool: return goods().has(thing) and owned.has(goods()[thing])
 
 func get_world_info(id: String) -> Dictionary:
 	for w in WORLDS:
@@ -82,9 +92,9 @@ func price(product: String) -> String: return provider.price(product)
 func buy(id: String) -> void:
 	if can_buy(id): provider.buy(get_world_info(id).product)
 	else: purchase_finished.emit.call_deferred(get_world_info(id).get("product", ""), "unavailable")
-func can_buy_skin(id: String) -> bool: return Outfits.PREMIUM.has(id) and not Outfits.owns(id) and provider.available()
-func buy_skin(id: String) -> void:
-	if can_buy_skin(id): provider.buy(Outfits.PREMIUM[id].product)
+func can_buy_thing(id: String) -> bool: return goods().has(id) and not has(id) and provider.available()
+func buy_thing(id: String) -> void:
+	if can_buy_thing(id): provider.buy(goods()[id])
 	else: purchase_finished.emit.call_deferred(id, "unavailable")
 func buy_bundle() -> void:
 	if can_buy_bundle(): provider.buy(BUNDLE)

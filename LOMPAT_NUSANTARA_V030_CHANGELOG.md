@@ -2,6 +2,15 @@
 
 # 0.4.0 (code 4, 29 December 2026)
 
+## What is paid now
+- **Real money only (20 products in all):** the 6 batik and printed skins, 6 hats (caping, blangkon, sun hat, chef's hat, durian helmet, golden crown) and both mazes (Night Market, Lost Temple), besides the 2 worlds, the bundle and the 3 premium skins. They carry a PREMIUM sign. Until Google Play is connected they show COMING SOON. No coins, no goal and no edited save opens them; the maze also refuses by itself.
+- **For coins:** fishing hat 400 (was 100), peci 600 (was 200). Clothes 300 / 300 / 500 / 500 / 800 / 800 / 1500 (were 80 / 80 / 150 / 150 / 250 / 250 / 500).
+- The goals that gave a skin (50 stomps, Giant Durian, 27 treasures) now give 100, 100 and 200 coins.
+- Who already had such a skin or hat from an earlier test version gets coins back for it, once: the old price, or for a goal skin the coins the goal gives now.
+- The daily task never asks for a maze the player does not own. The +40 coins ad is only on the clothes page, never beside a real price.
+- **EXIT** button in the main menu, also on the phone.
+- Test version only: one button in the shop and in the games switches between "all open" and "as players see it".
+
 ## New main menu
 - Three big buttons: ADVENTURE (a new player goes straight into level 1, later the map opens there), GAMES (with the red dot of the daily task), SHOP. BACK in the games leads to where the player came from.
 

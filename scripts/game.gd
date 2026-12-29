@@ -49,7 +49,7 @@ func play_ride(id: String) -> bool:
 	return true
 
 func play_maze(id: String) -> bool:
-	if not MazeData.MAZES.has(id): return false
+	if not Worlds.has("maze_" + id): return false          # paid; maze.gd asks again by itself
 	_swap(func():
 		var m := preload("res://scripts/maze.gd").new()
 		m.ride = id

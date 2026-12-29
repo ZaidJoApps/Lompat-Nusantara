@@ -1,8 +1,8 @@
 class_name Goals
-## Achievements. Each pays once: coins or a skin. Progress is read from the save, so older players get theirs at once.
+## Achievements. Each pays coins, once. Progress is read from the save, so older players get theirs at once.
 const LIST := {
 	"g_world": {"need": 1, "coins": 50}, "g_clean": {"need": 1, "coins": 50}, "g_music": {"need": 25, "coins": 50}, "g_chest": {"need": 9, "coins": 100},
-	"g_coins": {"need": 1000, "coins": 100}, "g_stomp": {"need": 50, "skin": "harimau"}, "g_durian": {"need": 1, "skin": "rajadurian"}, "g_hunter": {"need": 27, "skin": "pemburu"},
+	"g_coins": {"need": 1000, "coins": 100}, "g_stomp": {"need": 50, "coins": 100}, "g_durian": {"need": 1, "coins": 100}, "g_hunter": {"need": 27, "coins": 200},
 	"g_crab": {"need": 1, "coins": 100}, "g_giant": {"need": 1, "coins": 100},
 	"g_rush": {"need": 3, "coins": 100}, "g_daily": {"need": 7, "coins": 100}}
 static func progress(id: String) -> int:
@@ -27,11 +27,6 @@ static func check() -> Array:
 	var fresh: Array = []
 	for id in LIST:
 		if done(id) or progress(id) < LIST[id].need: continue
-		Save.data.goals.append(id); fresh.append(id); Save.data.coins += int(LIST[id].get("coins", 0))
-		var s: String = LIST[id].get("skin", "")
-		if s != "" and not s in Save.data.outfits: Save.data.outfits.append(s)
+		Save.data.goals.append(id); fresh.append(id); Save.data.coins += int(LIST[id].coins)
 	if not fresh.is_empty(): Save.store()
 	return fresh
-static func of_skin(skin: String) -> String:
-	for id in LIST: if LIST[id].get("skin", "") == skin: return id
-	return ""

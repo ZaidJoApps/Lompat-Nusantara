@@ -60,7 +60,7 @@ func _ready() -> void:
 	sprite.scale = Vector2.ONE * 0.53
 	sprite.offset = Vector2(6, -120)
 	add_child(sprite)
-	Outfits.dress(sprite, Outfits.current(), Save.data.hat)
+	Outfits.dress(sprite, Outfits.current(), Outfits.hat())
 	safe_spot = position; prev_y = position.y; prev_pos = position
 
 func box() -> Rect2: return Rect2(position.x - HALF_W, position.y - TALL, HALF_W * 2, TALL)

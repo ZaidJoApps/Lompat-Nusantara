@@ -2,9 +2,9 @@ class_name UnlockShow extends CanvasLayer
 ## The big moment when something is unlocked. Clothes, skins, hats: a chest drops, shakes, bursts, and Bimo spins out of the
 ## light in the new look. Worlds: a chained golden lock breaks and the picture of the world gets its colours. It only shows
 ## what is already owned: it never unlocks anything itself. A tap skips to the end.
-const TINT := {"pulau": Color("35d0d8"), "gunung": Color("ff7a2e"), "pasar": Color("ffb03a"), "hutan": Color("7ed957"), "garuda": Color("ff5a3c"), "golden": Color("ffd23c"), "guardian": Color("6fd08a")}
+const TINT := {"pulau": Color("35d0d8"), "gunung": Color("ff7a2e"), "pasar": Color("ffb03a"), "hutan": Color("7ed957"), "garuda": Color("ff5a3c"), "golden": Color("ffd23c"), "maze_malam": Color("ffb03a"), "maze_candi": Color("7ed957"), "guardian": Color("6fd08a")}
 static var now: UnlockShow
-var queue: Array = []               # {kind: outfit / hat / premium / world, id, paid: real money, coins: with coins}
+var queue: Array = []               # {kind: outfit / hat / premium / world / maze, id, paid: real money, coins: with coins}
 var item := {}
 var box: Control
 var mid: Node2D
@@ -33,8 +33,6 @@ static func start(list: Array) -> void:
 static func due(worlds: bool) -> Array:
 	var r: Array = []
 	for w in Worlds.WORLDS: if worlds and not w.premium and Worlds.can_enter(w.id) and not w.id in Save.data.seen: Save.data.seen.append(w.id); r.append({"kind": "world", "id": w.id})
-	for g in Goals.LIST:
-		var s: String = Goals.LIST[g].get("skin", ""); if s != "" and s in Save.data.outfits and not s in Save.data.seen: Save.data.seen.append(s); r.append({"kind": "outfit", "id": s})
 	for p in Save.data.waiting.duplicate(): if Worlds.owned.has(p): Save.data.waiting.erase(p); r.append_array(of_product(p))
 	if not r.is_empty(): Save.store()
 	return r
@@ -47,6 +45,7 @@ static func bought(product: String, result: String) -> void:
 static func of_product(product: String) -> Array:
 	var r: Array = []
 	for s in Outfits.PREMIUM: if Outfits.PREMIUM[s].product == product: r.append({"kind": "premium", "id": s, "paid": true})
+	for t in Worlds.goods(): if Worlds.goods()[t] == product and not Outfits.PREMIUM.has(t): r.append({"kind": "maze" if t.begins_with("maze_") else ("hat" if Outfits.HATS.has(t) else "outfit"), "id": t, "paid": true})
 	for w in Worlds.WORLDS: if w.premium and (w.product == product or product == Worlds.BUNDLE): r.append({"kind": "world", "id": w.id, "paid": true})
 	return r
 
@@ -56,7 +55,7 @@ func next() -> void:
 	for c in get_children(): remove_child(c); c.queue_free()
 	if queue.is_empty(): close(); return
 	item = queue.pop_front(); ready_now = false; quick = false; power = 0.0; shake = 0.0; rain = 0.0; broken = 0.0; sparks.clear(); clock = 0.0
-	var world: bool = item.kind == "world"; tint = TINT.get(item.id, Color("ffd23c")); if item.kind == "outfit": tint = Outfits.LIST[item.id].shirt.lerp(Color("ffe27a"), 0.35)
+	var world: bool = item.kind in ["world", "maze"]; tint = TINT.get(item.id, Color("ffd23c")); if item.kind == "outfit": tint = Outfits.LIST[item.id].shirt.lerp(Color("ffe27a"), 0.35)
 	box = Control.new(); box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); box.mouse_filter = Control.MOUSE_FILTER_STOP; box.gui_input.connect(_tap); add_child(box)
 	var dark := ColorRect.new(); dark.color = Color(tint.r * 0.10, tint.g * 0.10, tint.b * 0.14 + 0.05, 0.90); dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); dark.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(dark); dark.modulate.a = 0.0
 	mid = Node2D.new(); box.add_child(mid); place(); box.resized.connect(place)
@@ -114,15 +113,15 @@ func skip() -> void:
 
 func dress() -> void:
 	body = Sprite2D.new(); prize.add_child(body); body.scale = Vector2.ONE * 1.45
-	if item.kind == "hat": Outfits.dress(body, Save.data.wear, item.id)
-	else: Outfits.dress(body, item.id, Save.data.hat if item.kind == "outfit" else ""); body.modulate = Color(0.03, 0.02, 0.10)
+	if item.kind == "hat": Outfits.dress(body, Outfits.clothes(), item.id)
+	else: Outfits.dress(body, item.id, Outfits.hat() if item.kind == "outfit" else ""); body.modulate = Color(0.03, 0.02, 0.10)
 	Outfits.fit(body)
 func postcard() -> void:
 	var card := Node2D.new(); prize.add_child(card); card.modulate = Color(0.20, 0.20, 0.30); prize.scale = Vector2.ONE * 0.85
 	var p := PanelContainer.new(); var s := UiKit.box(Color.WHITE, UiKit.BROWN, 22, 0); s.set_content_margin_all(14); s.set_border_width_all(6); p.add_theme_stylebox_override("panel", s); p.position = Vector2(-300, -165); p.size = Vector2(600, 330); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; card.add_child(p)
-	for n in ["far", "mid"]: var t := TextureRect.new(); t.texture = load("res://assets/world/bg_%s_%s.png" % [item.id, n]); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if n == "far" else TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.clip_contents = true; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(t)
+	for n in ["far", "mid"]: var t := TextureRect.new(); t.texture = load("res://assets/world/bg_%s_%s.png" % [{"maze_malam": "pasar", "maze_candi": "hutan"}.get(item.id, item.id), n]); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if n == "far" else TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.clip_contents = true; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(t)
 func hero() -> void:                                                     # Bimo jumps in front of the picture
-	body = Sprite2D.new(); prize.add_child(body); Outfits.dress(body, Outfits.current(), Save.data.hat); body.frame = 10; body.scale = Vector2.ONE * 0.95; body.position = Vector2(-215, 420); Outfits.fit(body)
+	body = Sprite2D.new(); prize.add_child(body); Outfits.dress(body, Outfits.current(), Outfits.hat()); body.frame = 10; body.scale = Vector2.ONE * 0.95; body.position = Vector2(-215, 420); Outfits.fit(body)
 	var t := body.create_tween(); t.tween_property(body, "position", Vector2(-205, 20), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); t.tween_property(body, "position", Vector2(-200, 78), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	sound("big_jump")
 func poses() -> void:
@@ -141,9 +140,11 @@ func buttons() -> void:
 	var id: String = item.id; var go: Callable; var word := "wear"
 	match item.kind:
 		"world": word = "play"; go = func(): queue.clear(); close(); Game.play(id, Worlds.next_level(id))
+		"maze": word = "m_go"; go = func(): queue.clear(); close(); Game.play_maze(id.trim_prefix("maze_"))
+		"hat": go = func(): Save.put_hat(id); Sfx.play("power"); next()
 		"premium": go = func(): Save.wear_skin(id); Sfx.play("power"); next()
 		"outfit": go = func(): Save.wear(id); Sfx.play("power"); next()
-	var worn: bool = item.kind == "hat" or item.kind == "outfit" and Outfits.current() == id
+	var worn: bool = item.kind == "hat" and Outfits.hat() == id or item.kind == "outfit" and Outfits.current() == id
 	var b: Button = UiKit.button(Loc.t("u_great"), "yellow", next, 30, 260) if worn else UiKit.button(Loc.t(word), "green", go, 30, 240); row.add_child(b)
 	if not worn: row.add_child(UiKit.button(Loc.t("u_later"), "teal", next, 24, 170))
 	b.grab_focus.call_deferred()

@@ -55,6 +55,10 @@ var hint := ""
 var hint_time := 0.0
 
 func _ready() -> void:
+	if not Worlds.has("maze_" + ride):                               # opened directly without the purchase: never playable
+		set_physics_process(false); set_process(false); over = true
+		if is_instance_valid(Game.host): Game.show_rides.call_deferred()
+		return
 	info = MazeData.MAZES[ride]; map = MazeMap.new(info); width = float(info.wide)
 	if not map.rows: sky = preload("res://scripts/maze_sky.gd").new(); add_child(sky)
 	var night := CanvasModulate.new(); night.color = Color(0.95, 0.94, 0.98) if map.rows else Color(0.80, 0.78, 0.94); add_child(night)

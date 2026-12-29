@@ -12,9 +12,9 @@ var tube: Sprite2D
 func _ready() -> void:
 	super._ready(); collision_mask = 5; deep = INF
 	alt = Sprite2D.new(); alt.texture = load("res://assets/maze/bimo.png"); alt.hframes = 8; alt.vframes = 3; alt.offset.y = -116; alt.scale = Vector2.ONE * 0.5; alt.visible = false; add_child(alt)
-	alt.material = Outfits.material(Save.data.wear)
+	alt.material = Outfits.material(Outfits.clothes())
 	if alt.material != null: alt.material.set_shader_parameter("mask", load("res://assets/maze/bimo_mask.png"))
-	Outfits.put_on(alt, Save.data.hat)
+	Outfits.put_on(alt, Outfits.hat())
 	tube = Sprite2D.new(); tube.texture = load("res://assets/maze/tube.png"); tube.scale = Vector2.ONE * 0.34; tube.visible = false; add_child(tube)
 func premium() -> bool: return Outfits.owns(Save.data.skin)
 func shake() -> void: if ladder < 0: level.shoot()

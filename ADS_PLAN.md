@@ -16,7 +16,7 @@ Status: STEPS 1 AND 2 BUILT (28 December). The rules are tested by `tests/ads_ch
 | End of a level, slide or maze | DOUBLE the coins just earned | once per finished run, from 10 coins |
 | Shop | +40 coins | 3 times a day |
 
-- Why these: they help at the moment the player wants something. A level brings about 35 to 55 coins, clothes cost 80 to 500, so +40 helps but does not replace playing.
+- Why these: they help at the moment the player wants something. A level brings about 35 to 55 coins, clothes cost 300 to 1500, so +40 helps but does not replace playing.
 - No offers before the first level has been finished, and never during play, in the settings, on the map or beside a real-money button.
 - At most 12 ads a day in all.
 - A continued slide or maze can still win bronze or silver, but not gold, so gold cannot be bought with an ad.
