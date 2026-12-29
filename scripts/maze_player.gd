@@ -2,7 +2,8 @@ extends Player
 ## Bimo in the maze: runs and jumps as always, climbs ladders, drops through thin floors, and has the pop-gun instead of
 ## the angklung. The maze pictures (climbing, shooting) are a second sprite; premium skins have no such pictures.
 const CLIMB := 230.0
-const HEADS := {4: [138, 89, 0], 5: [125, 76, 0], 6: [135, 80, 0], 7: [136, 81, 0], 14: [112, 74, 0], 15: [96, 72, 0], 16: [105, 76, 0], 19: [96, 73, 0]}      # the headband in the maze pictures
+const HEADS := {4: [132, 89, -2.5], 5: [132, 89, -2.3], 6: [134, 89, -0.8], 7: [138, 89, 1.2], 20: [140, 89, 2.5], 21: [139, 89, 2.3], 22: [137, 89, 0.8], 23: [134, 89, -1.2], 14: [112, 74, 0], 15: [96, 72, 0], 16: [105, 76, 0], 19: [96, 73, 0]}      # the headband in the maze pictures
+const CLIMBING := [4, 5, 6, 7, 20, 21, 22, 23]      # one hand after the other (tools/climb_rig.py); backwards on the way down
 var ladder := -1
 var drop := 0.0
 var climbed := 0.0
@@ -35,7 +36,7 @@ func grab(i: int) -> void: ladder = i; velocity = Vector2.ZERO; buffer = 0.0; co
 func in_floor() -> bool: var l: Dictionary = level.map.ladders[ladder]; return level.map.rows and position.y > l.high and position.y < l.high + 140.0      # thick floors: nobody lets go inside one
 func climb(delta: float) -> void:
 	prev_y = position.y; prev_pos = position; var l: Dictionary = level.map.ladders[ladder]; var v := Input.get_axis("go_up", "go_down"); var side := Input.get_axis("left", "right")
-	position.x = move_toward(position.x, l.x, 240.0 * delta); position.y += signf(v) * CLIMB * delta if absf(v) > 0.3 else 0.0; climbed += absf(position.y - prev_y)
+	position.x = move_toward(position.x, l.x, 240.0 * delta); position.y += signf(v) * CLIMB * delta if absf(v) > 0.3 else 0.0; climbed += prev_y - position.y
 	if Input.is_action_just_pressed("jump") and not Input.is_action_pressed("go_up") and not in_floor(): ladder = -1; velocity.x = side * RUN; if side != 0.0: facing = signf(side)
 	if ladder < 0: jump(); return
 	if position.y <= l.high: position.y = l.high; ladder = -1
@@ -45,13 +46,13 @@ func climb(delta: float) -> void:
 
 func animate(delta: float) -> void:
 	super.animate(delta); var f := -1; var flip := facing < 0.0
-	if ladder >= 0: f = 4 + int(climbed / 24.0) % 4; flip = false
+	if ladder >= 0: f = CLIMBING[posmod(floori(climbed / 10.0), 8)]; flip = false
 	elif level.pose > 0.0: f = 15 if level.pose > 0.2 else 14
 	elif level.happy > 0.0: f = 19
 	elif mode == "play" and is_on_floor() and absf(velocity.x) < 20.0 and level.shocked(): f = 16
 	tube.visible = false
 	if f >= 0 and premium():
-		if ladder >= 0: sprite.frame = 5; sprite.flip_h = int(climbed / 24.0) % 2 == 0; sprite.offset.x = -6.0 if sprite.flip_h else 6.0
+		if ladder >= 0: sprite.frame = 5; sprite.flip_h = posmod(floori(climbed / 44.0), 2) == 0; sprite.offset.x = -6.0 if sprite.flip_h else 6.0
 		elif f in [14, 15]: sprite.frame = 11; tube.visible = true; tube.position = Vector2(39 * facing, -52); tube.rotation = PI / 2 * facing
 		Outfits.fit(sprite); f = -1
 	alt.visible = f >= 0; sprite.visible = f < 0; alt.modulate = sprite.modulate

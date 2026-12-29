@@ -47,6 +47,13 @@ func rules(id: String) -> void:
 		v.become("calm"); v.notice = 0.0; v.position = A.call(vx, vf); v.route = [v.position, v.position]; v.goal_at = 0; v.path = []; v.time = -99.0; v.face = dir; v.ladder = -1; v.sees = false
 		m.hearts = 3; m.down = 0.0; m.safe = 0.0; m.tucked = false; m.hide_known = false; p.visible = true; p.ladder = -1; p.set_mode("play"); p.place(A.call(bx, bf)); await steps(2)
 	await set_up.call(540, 0, 3000, 0, 1.0); await tap("jump", 20); ok("he jumps", p.position.y < A.call(540, 0).y - 100); await steps(60)
+	p.place(A.call(335, 0)); Input.action_press("go_up"); await steps(4); var seen := []; 
+	for i in 40:
+		if seen.is_empty() or seen[-1] != p.alt.frame: seen.append(p.alt.frame)
+		await steps(1)
+	Input.action_release("go_up"); await steps(2); var still: int = p.alt.frame; await steps(10); var order: Array = p.CLIMBING; var good: bool = seen.size() >= 8 and p.alt.visible and p.alt.frame == still
+	for i in range(1, seen.size()): good = good and order.find(seen[i]) == (order.find(seen[i - 1]) + 1) % 8
+	ok("on the ladder one hand follows the other, and he holds still when he stops", good)
 	p.place(A.call(335, 0)); await tap("go_up", 100); await steps(5); ok("he climbs the ladder to the first floor", absf(p.position.y - A.call(335, 1).y) < 3.0 and p.ladder < 0)
 	await tap("go_down", 30); ok("and down again", p.position.y > A.call(335, 1).y + 60); await tap("go_down", 80)
 	p.place(A.call(570, 1)); await steps(3); await tap("go_down"); await steps(50); ok("he drops through the thin floor", absf(p.position.y - A.call(570, 0).y) < 3.0)

@@ -18,6 +18,7 @@ def chars():
     side=fit(cut("r4_top_side*",4,2)[4:],212); w=cut("r4_top_walk*",4,2); f=resize(w[1],212/w[1].shape[0]); back=[resize(q,212/w[5].shape[0]) for q in w[4:]]
     act=[resize(q,212/w[1].shape[0]*w[1].shape[0]/cut("r4_top_act*",4,2)[0].shape[0]) for q in cut("r4_top_act*",4,2)]
     atlas([f,step(f,True),f,step(f,False),back[1],back[0],back[3],back[2]]+side+act,272,256,8,"maze/bimo.png",244)
+    from climb_rig import into_atlas; into_atlas(w[5],212/w[5].shape[0])
     poses=cut("r4_top_villains*",4,3)
     for r,n in enumerate(["guard","thief","chaser"]):
         q=cut(f"r4_top_{n}*",4,3); 
@@ -32,7 +33,7 @@ def things():
 def mask():
     a=np.asarray(Image.open(os.path.join(OUT,"maze/bimo.png"))).astype(np.float32); r,g,b,al=[a[...,i] for i in range(4)]; M=np.zeros(a.shape[:2]+(3,),np.uint8)
     red=(al>60)&(r>58)&(g<r*.46)&(b<r*.46); cream=(al>60)&(r>120)&(g>r*.76)&(b>r*.50)&(b<r*.90)
-    for f in range(20):
+    for f in range(24):
         y0,x0=f//8*256,f%8*272; s=np.s_[y0:y0+256,x0:x0+272]; ys=np.where((al[s]>60).any(1))[0]; t,h=ys.min(),ys.max()-ys.min()
         for ch,m in((0,red[s]),(1,cream[s])):
             L=label(m); ids,n=np.unique(L[L>0],return_counts=True)

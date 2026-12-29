@@ -315,3 +315,8 @@ Style: polished hand-painted 2D cartoon art for a colourful mobile side-scrollin
 
 Background: one perfectly flat solid magenta colour (#FF00FF) everywhere, with no gradient, floor, shadow or glow. Nothing in the picture itself is magenta, pink or purple. No text, letters, numbers, grid lines or logos.
 ```
+
+## CLIMB: the three premium skins seen from behind (needed for the ladders in the mazes)
+Attach the pictures of the three skins (`art_source/r3_garuda_idle.jpg`, `r3_golden_idle.jpg`, `r3_guardian_idle.jpg`). Save as `art_source/r6_skins_back.jpg`. One picture is enough: `tools/climb_rig.py` bends the arms and moves the legs.
+
+> Sprite sheet, 3 characters in one row, wide picture, flat pure magenta background (#FF00FF), no shadow, no text, no frame. The same three boys as in the attached pictures, same painting style, same outlines, same proportions, same costumes, but seen EXACTLY FROM BEHIND, standing straight, face not visible. Left: the Garuda boy (golden eagle helmet with red crest, brown wings on his back, golden shoulder plates, red top, blue shorts, sandals). Middle: the golden boy (black hair, golden headband with the knot at the back, golden scale shirt, golden backpack, white trousers, sandals). Right: the Guardian boy (green hat with gold band and white feather, green jacket, red sash, brown batik cloth, wooden backpack). Each one: both arms hang down and clearly AWAY from the body, a visible magenta gap between each arm and the body, hands as loose fists; legs slightly apart with a magenta gap between them; whole body visible, all three the same height, wide space between them.
