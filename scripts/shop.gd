@@ -58,8 +58,7 @@ func card(id: String) -> PanelContainer:
 	if on and hats: b = UiKit.button(Loc.t("take_off"), "red", func(): Save.put_hat(""); build(), 20, 220)
 	elif on: b = UiKit.button(Loc.t("wearing"), "grey", Callable(), 20, 220); b.disabled = true
 	elif mine: b = UiKit.button(Loc.t("wear"), "teal", put.bind(id), 20, 220)
-	elif paid and Worlds.has_shop(): b = UiKit.button(Loc.t("buy") % Worlds.price(Worlds.goods()[id]), "green", func(): Worlds.buy_thing(id), 20, 220); b.disabled = not Worlds.can_buy_thing(id)
-	elif paid: b = UiKit.button(Loc.t("soon"), "grey", Callable(), 18, 220); b.disabled = true
+	elif paid: var can := Worlds.can_buy_thing(id); b = UiKit.button(Worlds.offer(Worlds.goods()[id]), "green" if can else "grey", func(): Worlds.buy_thing(id), 20 if can else 18, 220); b.disabled = not can
 	elif Save.data.coins >= price: b = UiKit.button(str(price), "green", func(): if (Save.buy_hat(id) if hats else Save.buy_outfit(id)): UnlockShow.start([{"kind": "hat" if hats else "outfit", "id": id, "coins": true}]); build(), 22, 220)
 	else: b = UiKit.button(Loc.t("need") % (price - int(Save.data.coins)), "grey", Callable(), 18, 220); b.disabled = true
 	if not mine and not paid and not b.disabled: b.icon = preload("res://assets/ui/coin.png"); b.expand_icon = true; b.add_theme_constant_override("icon_max_width", 30)
@@ -80,8 +79,7 @@ func premium(id: String) -> PanelContainer:
 	var o: Button
 	if on: o = UiKit.button(Loc.t("take_off"), "red", func(): Save.wear(Outfits.clothes()); build(), 22, 270)
 	elif Outfits.owns(id): o = UiKit.button(Loc.t("wear"), "teal", func(): Save.wear_skin(id); Sfx.play("power"); build(), 22, 270)
-	elif Worlds.has_shop(): o = UiKit.button(Loc.t("buy") % Worlds.price(Outfits.PREMIUM[id].product), "green", func(): Worlds.buy_thing(id), 22, 270); o.disabled = not Worlds.can_buy_thing(id)
-	else: o = UiKit.button(Loc.t("soon"), "grey", Callable(), 22, 270); o.disabled = true
+	else: var can := Worlds.can_buy_thing(id); o = UiKit.button(Worlds.offer(Worlds.goods()[id]), "green" if can else "grey", func(): Worlds.buy_thing(id), 22, 270); o.disabled = not can
 	o.name = "Premium_" + id; v.add_child(o)
 	if TesterProvider.allowed(): v.add_child(UiKit.button(Loc.t("u_test"), "teal", func(): UnlockShow.start([{"kind": "premium", "id": id, "paid": true}]), 17, 270))
 	return p

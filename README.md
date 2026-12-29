@@ -72,7 +72,8 @@ The export uses Gradle. The folder `android/` (Godot's build template, *Project 
 4. Raise `version/code` for every upload. The package name `com.zlaystudio.lompatnusantara` can no longer change after the first upload, so decide on it before that.
 
 ## Google Play Billing
-**Not integrated or tested yet, and nothing is for sale.** Worlds 4 and 5 are finished, but without a shop they show COMING SOON and stay locked.
+**Connected, but not yet tested with the real Google Play.** The preset *Google Play Testing* builds a release AAB with billing and Google's test ads; `tools/build_play.ps1` signs it with the owner's key. All steps: `PLAY_TESTING_STEPS.md`.
+A product that does not exist in Play Console shows COMING SOON; without internet the button says SHOP OFFLINE.
 The export preset *Android Debug* has the feature `premium_test`: in such a debug build both worlds are open for testing, with a
 "TEST VERSION" note and no payment. Never give this feature to a release preset (a release build ignores it anyway).
 Ready in the code: the shop interface, price and purchase states, restore, and the lock. A world opens only after a verified
@@ -81,7 +82,7 @@ answer from the shop; nothing about ownership is written to the save file. The s
 Level 1 of both premium worlds can be tried for free. The bundle is offered only while neither world is owned.
 
 Still needed for real sales:
-1. Enable `addons/GodotGooglePlayBilling` in the project settings and remove `addons/GodotGooglePlayBilling/*` from the export's exclude filter.
+1. The plugin is switched on (done).
 2. Create these one-time products in Play Console:
 
 | Product ID | Opens |
@@ -129,5 +130,5 @@ Still needed for real sales:
 - Worlds 4 and 5 can only be played in a test build until Google Play Billing is connected.
 - Buying, restoring and starting offline after a purchase were only tested with a pretend shop, not with Google Play.
 - Everything sold for real money (skins, six hats, both mazes) shows COMING SOON until Google Play Billing is connected.
-- Billing is not connected (see above).
+- Billing is connected in the *Google Play Testing* build, not yet tried with the real Google Play.
 - Difficulty was measured with an automatic player, not with people.

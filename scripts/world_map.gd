@@ -115,7 +115,7 @@ func fill_card() -> void:
 	elif w.levels == 0 or not Worlds.has_shop():                     # not on sale here: shown, never sold
 		var b := UiKit.button(Loc.t("soon"), "grey", Callable(), 24); b.disabled = true; v.add_child(b)
 	else:
-		var b := UiKit.button(Loc.t("buy") % Worlds.price(w.product), "green", func(): Worlds.buy(pick), 26); b.disabled = not Worlds.can_buy(pick); v.add_child(b)
+		var b := UiKit.button(Worlds.offer(w.product), "green" if Worlds.can_buy(pick) else "grey", func(): Worlds.buy(pick), 26); b.disabled = not Worlds.can_buy(pick); v.add_child(b)
 		if Worlds.can_buy_bundle(): v.add_child(UiKit.button(Loc.t("bundle") % Worlds.price(Worlds.BUNDLE), "teal", func(): Worlds.buy_bundle(), 22))
 	if w.premium and TesterProvider.allowed(): v.add_child(text(Loc.t("tester"), 17, Color("ffe9a0"))); var id := pick; v.add_child(UiKit.button(Loc.t("u_test"), "teal", func(): UnlockShow.start([{"kind": "world", "id": id, "paid": true}]), 17))
 	elif w.premium: v.add_child(UiKit.button(Loc.t("restore"), "teal", func(): note = Loc.t("restoring"); fill_card(); place(); Worlds.restore(), 20))

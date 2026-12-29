@@ -64,4 +64,4 @@ environment/defaults/default_clear_color=Color(0.13, 0.62, 0.72, 1)
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/AdmobPlugin/plugin.cfg", "res://addons/family_ads/plugin.cfg")
+enabled=PackedStringArray("res://addons/AdmobPlugin/plugin.cfg", "res://addons/GodotGooglePlayBilling/plugin.cfg", "res://addons/family_ads/plugin.cfg")

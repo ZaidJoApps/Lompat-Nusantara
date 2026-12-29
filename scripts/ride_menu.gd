@@ -37,7 +37,7 @@ func card(id: String) -> PanelContainer:
 	var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 14); v.add_child(row)
 	for i in 3: var got: bool = ((int(w.treasures) >> i) & 1) == 1; var c := UiKit.icon("maze/map" if maze else ("ui/chest_open" if got else "ui/chest"), 52); c.modulate = Color.WHITE if got else Color(0.3, 0.2, 0.15, 0.7); row.add_child(c)
 	if closed:
-		var b := UiKit.button(Loc.t("buy") % Worlds.price(Worlds.goods()[thing]) if Worlds.has_shop() else Loc.t("soon"), "green" if Worlds.has_shop() else "grey", func(): Worlds.buy_thing(thing), 20, 205)
+		var b := UiKit.button(Worlds.offer(Worlds.goods()[thing]), "green" if Worlds.can_buy_thing(thing) else "grey", func(): Worlds.buy_thing(thing), 20, 205)
 		b.custom_minimum_size.y = 57; b.name = "Buy_" + thing; b.disabled = not Worlds.can_buy_thing(thing); b.size_flags_horizontal = SIZE_SHRINK_CENTER; v.add_child(b); return p
 	var go := UiKit.button(Loc.t("m_go" if maze else "r_go"), "yellow", func(): if maze: Game.play_maze(id) else: Game.play_ride(id), 26, 205); go.size_flags_horizontal = SIZE_SHRINK_CENTER; v.add_child(go); if id == "teh": go.grab_focus.call_deferred()
 	return p

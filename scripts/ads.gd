@@ -17,11 +17,11 @@ var _after := Callable()
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if pretend(OS.is_debug_build(), OS.has_feature("mobile")): use(preload("res://scripts/pretend_ad.gd").new())
-	elif google(OS.is_debug_build(), Engine.has_singleton("AdmobPlugin")): use(preload("res://scripts/google_ad.gd").new())
+	elif google(OS.is_debug_build() or OS.has_feature("test_ads"), Engine.has_singleton("AdmobPlugin")): use(preload("res://scripts/google_ad.gd").new())
 ## The pretend ad pays without a real ad, so it exists only in debug runs on a computer.
 static func pretend(debug: bool, mobile: bool) -> bool: return debug and not mobile
-## Google's TEST ads, only in test builds. A release has no ads until step 3 of ADS_PLAN.md.
-static func google(debug: bool, plugin: bool) -> bool: return debug and plugin
+## Google's TEST ads, only in test builds (debug, or the preset "Google Play Testing"). A release has no ads until step 3 of ADS_PLAN.md.
+static func google(test: bool, plugin: bool) -> bool: return test and plugin
 func use(s: Node) -> void:
 	if source != null: source.queue_free()
 	source = s

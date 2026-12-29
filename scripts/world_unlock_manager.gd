@@ -81,18 +81,23 @@ func next_level(id: String) -> int:
 	for n in get_world_info(id).levels: if can_enter(id, n + 1) and not Save.level_done(id, n + 1): return n + 1
 	return maxi(1, get_world_info(id).levels)
 
-func can_buy(id: String) -> bool: return is_premium(id) and is_ready_to_play(id) and not is_owned(id) and provider.available()
+func can_buy(id: String) -> bool: return is_premium(id) and is_ready_to_play(id) and not is_owned(id) and sells(get_world_info(id).product)
 func can_buy_bundle() -> bool:
 	for w in WORLDS:
 		if w.premium and (w.levels == 0 or is_owned(w.id)): return false      # never an unfinished world, never a world twice
-	return provider.available() and not owned.has(BUNDLE)
+	return sells(BUNDLE) and not owned.has(BUNDLE)
 ## Is there a real shop on this device? (Without one a premium world is only shown as COMING SOON.)
 func has_shop() -> bool: return provider.available() or GOOGLE.supported()
+func sells(product: String) -> bool: return provider.available() and provider.sells(product)
+## The word on a buy button: the shop's own price; no answer from the shop yet; or not on sale.
+func offer(product: String) -> String:
+	if sells(product): return Loc.t("buy") % price(product)
+	return Loc.t("shop_off" if has_shop() and not provider.available() else "soon")
 func price(product: String) -> String: return provider.price(product)
 func buy(id: String) -> void:
 	if can_buy(id): provider.buy(get_world_info(id).product)
 	else: purchase_finished.emit.call_deferred(get_world_info(id).get("product", ""), "unavailable")
-func can_buy_thing(id: String) -> bool: return goods().has(id) and not has(id) and provider.available()
+func can_buy_thing(id: String) -> bool: return goods().has(id) and not has(id) and sells(goods()[id])
 func buy_thing(id: String) -> void:
 	if can_buy_thing(id): provider.buy(goods()[id])
 	else: purchase_finished.emit.call_deferred(id, "unavailable")
