@@ -127,7 +127,7 @@ func hero() -> void:                                                     # Bimo 
 	sound("big_jump")
 func poses() -> void:
 	var t := body.create_tween().set_loops()
-	for f in [15, 15, 14, 14, 15, 10]: t.tween_callback(func(): body.frame = f; Outfits.fit(body)); t.tween_interval(0.32)
+	for f in [0, 0, 14, 14, 14, 14]: t.tween_callback(func(): body.frame = f; Outfits.fit(body)); t.tween_interval(0.32)
 func titles() -> void:
 	var head := UiKit.label(Loc.t("u_" + item.kind), 40, tint.lerp(Color.WHITE, 0.45), 14); head.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); head.grow_horizontal = Control.GROW_DIRECTION_BOTH; head.offset_top = 22; box.add_child(head)
 	head.pivot_offset = head.get_minimum_size() / 2; head.scale = Vector2.ONE * 3.0; head.modulate.a = 0.0; var h := head.create_tween().set_parallel(); h.tween_property(head, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); h.tween_property(head, "modulate:a", 1.0, 0.1)

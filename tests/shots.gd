@@ -91,6 +91,14 @@ func _ready() -> void:
 		var at := func(x: float, f: int): m.player.place(m.map.at([x, f])); m.down = 0.0
 		at.call(1200, 4); m.player.position.y += 120; Input.action_press("go_up"); await snap("candi_climb", 0.2); Input.action_release("go_up"); m.player.ladder = -1
 		m.safe = 0.0; at.call(2500, 3); m.villains[3].position = m.map.at([2800, 3]); m.villains[3].become("alarm"); m.villains[3].last = m.bimo; await snap("candi_alarm", 0.2)
+	if want("greet"):                                                      # the greeting must not move his feet
+		preload("res://tests/bot.gd").all_done(); Save.data.waiting.clear(); Save.data.seen = Save.data.outfits + Worlds.WORLDS.map(func(w): return w.id); Save.data.coins = 900
+		Game.play("kampung"); await wait(0.6); Game.page.win(); await snap("gr_win1", 1.0); await snap("gr_win2", 0.5)
+		Game.show_shop(); await snap("gr_shop1"); Save.buy_outfit("laut"); Save.wear("laut"); Game.page.build(); await snap("gr_shop2", 0.3)
+		UnlockShow.start([{"kind": "outfit", "id": "laut", "coins": true}]); await snap("gr_un0", 6.0)
+		for i in 6: await snap("gr_un%d" % (i + 1), 0.25)
+		UnlockShow.start([{"kind": "world", "id": "pasar"}]); await wait(6.0)
+		for i in 6: await snap("gr_wo%d" % i, 0.3)
 	if want("arena"):
 		preload("res://tests/bot.gd").all_done(); Save.data.waiting.clear(); Save.data.seen = Save.data.outfits + Worlds.WORLDS.map(func(w): return w.id)
 		Save.data.arena = {"rush": 5, "stars": {"durian": 7, "crab": 3}, "times": {"durian": 39.0, "crab": 75.0}}; Save.data.daily = {"day": Ads.today(), "id": "stomps", "have": 4, "paid": false, "total": 3}

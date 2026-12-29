@@ -112,7 +112,7 @@ def bimo():
     half1=[r[0],darken_leg(r[1],"back",.72),darken_leg(r[2],"front",.66),darken_leg(r[3],"front",.68)]
     half2=[darken_leg(r[0],"front",.68),r[1],darken_leg(r[2],"back",.72),darken_leg(r[3],"back",.72,.85)]
     f+=half1+half2
-    atlas(f,272,256,8,"chars/bimo.png",248)
+    atlas(f,272,256,8,"chars/bimo.png",248)          # then outfit_mask.py and plant_feet.py
 def enemies():
     c=cut("Rooster_enemy*",4,2); w=cut("Rooster_walking*",4,1); s=.52; sw=s*.64
     w=[resize(q,sw) for q in w]

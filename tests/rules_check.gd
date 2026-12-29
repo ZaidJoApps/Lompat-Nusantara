@@ -120,4 +120,14 @@ func _ready() -> void:
 	ok("wrong value types are ignored", Save.data.coins == 0 and not Save.is_done("pasar"))
 	for k in Loc.T: if Loc.T[k].size() != 2 or Loc.T[k][0] == "" or Loc.T[k][1] == "": ok("text " + k, false)
 	DirAccess.remove_absolute(Save.path); DirAccess.remove_absolute(Save.path + ".broken")
+	for n in ["bimo", "skin_garuda", "skin_golden", "skin_guardian"]:          # the greeting: only his arm and face move, never his feet
+		var im := Image.load_from_file(ProjectSettings.globalize_path("res://assets/chars/%s.png" % n)); var w := im.get_width() / 8; var h := im.get_height() / 3; var mids: Array = []
+		for q in [0, 1, 2, 7, 11, 13, 14, 15]:
+			var low := 0; var x0 := 9999; var x1 := 0
+			for y in range(h - 1, h - 70, -1):
+				for x in w: if im.get_pixel(q % 8 * w + x, q / 8 * h + y).a > 0.5: low = maxi(low, y); x0 = mini(x0, x); x1 = maxi(x1, x)
+				if low > 0 and y <= low - 14: break
+			mids.append((x0 + x1) / 2.0)
+		ok("%s: the feet stand still in every standing drawing" % n, mids.max() - mids.min() <= 1.5)
+		if mids.max() - mids.min() > 1.5: print("   ", mids)
 	print("RULES CHECK: %d failures" % bad); Game.quit(mini(bad, 1))

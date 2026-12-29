@@ -215,7 +215,7 @@ func _process(delta: float) -> void:
 	var low := rider.duck and tumble <= 0.0 and not over
 	squash = squash.lerp(Vector2.ONE, minf(1.0, delta * 9.0)); sprite.scale = sprite.scale.lerp(squash * 0.53 * (Vector2(1.10, 0.66) if low else Vector2.ONE), minf(1.0, delta * 20.0))
 	var frame := 7
-	if over and won: frame = 15 if end_time < 1.0 else 14
+	if over and won: frame = 0 if end_time < 1.0 else 14
 	elif over: frame = 9
 	elif tumble > 0.0: frame = 8
 	elif not rider.ground and not low: frame = 5 if rider.flipping or rider.vel.y < 100.0 else 6

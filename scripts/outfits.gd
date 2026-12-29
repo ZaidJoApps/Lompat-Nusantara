@@ -47,8 +47,8 @@ static func material(id: String) -> ShaderMaterial:
 const HATS := {"caping": 100, "pancing": 100, "pantai": 150, "koki": 200, "peci": 200, "blangkon": 250, "helm": 400, "mahkota": 800}
 const HAT_ROW := ["caping", "blangkon", "peci", "pancing", "koki", "helm", "pantai", "mahkota"]      # order in the picture
 const HAT_TEX := preload("res://assets/chars/hats.png")            # upper row = in front of the head, lower row = behind it
-const HEAD := [[147, 70, -3], [148, 70, -3], [146, 66, -9], [146, 102, 2], [140, 74, -6], [147, 90, -3], [150, 98, 3], [146, 107, 0],
-	[117, 86, -12], [146, 118, -9], [136, 85, -4], [130, 74, -5], [124, 70, -6], [127, 72, -4], [141, 72, -4], [142, 68, -3],
+const HEAD := [[147, 70, -3], [148, 70, -3], [139, 66, -9], [146, 102, 2], [140, 74, -6], [147, 90, -3], [150, 98, 3], [156, 107, 0],
+	[117, 86, -12], [146, 118, -9], [147, 85, -4], [148, 74, -5], [130, 70, -6], [141, 72, -4], [152, 72, -4], [136, 68, -3],
 	[147, 73, -3], [148, 73, -3], [149, 73, -3], [149, 82, -3], [149, 73, -3], [148, 73, -3], [150, 72, -3], [147, 80, -3]]
 ## Puts a hat on a Bimo sprite (two children: the near rim over the head, the far rim behind it).
 static func put_on(body: Sprite2D, hat: String) -> void:

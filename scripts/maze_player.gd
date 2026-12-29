@@ -6,6 +6,7 @@ const HEADS := {4: [138, 89, 0], 5: [125, 76, 0], 6: [135, 80, 0], 7: [136, 81, 
 var ladder := -1
 var drop := 0.0
 var climbed := 0.0
+const FEET := {14: 10.0, 15: 27.0, 16: 15.0, 19: 24.5}      # so that his feet stay where they are in the other drawings
 var alt: Sprite2D
 var tube: Sprite2D
 func _ready() -> void:
@@ -51,11 +52,11 @@ func animate(delta: float) -> void:
 	tube.visible = false
 	if f >= 0 and premium():
 		if ladder >= 0: sprite.frame = 5; sprite.flip_h = int(climbed / 24.0) % 2 == 0; sprite.offset.x = -6.0 if sprite.flip_h else 6.0
-		elif f in [14, 15]: sprite.frame = 11; tube.visible = true; tube.position = Vector2(30 * facing, -52); tube.rotation = PI / 2 * facing
+		elif f in [14, 15]: sprite.frame = 11; tube.visible = true; tube.position = Vector2(39 * facing, -52); tube.rotation = PI / 2 * facing
 		Outfits.fit(sprite); f = -1
 	alt.visible = f >= 0; sprite.visible = f < 0; alt.modulate = sprite.modulate
 	if f >= 0:
-		alt.frame = f; alt.flip_h = flip; var at: Array = HEADS.get(f, [136, 76, 0])
+		alt.frame = f; alt.flip_h = flip; alt.offset.x = FEET.get(f, 0.0) * (-1.0 if flip else 1.0); var at: Array = HEADS.get(f, [136, 76, 0])
 		if alt.material != null: alt.material.set_shader_parameter("head", Vector2(at[0], at[1]))
 		var side := -1.0 if flip else 1.0
 		for s in alt.get_children(): s.position = alt.offset + Vector2((at[0] - 136) * side, at[1] - 128 + 5); s.rotation = deg_to_rad(at[2]) * side; s.flip_h = flip

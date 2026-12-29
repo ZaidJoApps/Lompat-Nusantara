@@ -153,7 +153,7 @@ func animate(delta: float) -> void:
 	var fast := absf(velocity.x)
 	idle_time = idle_time + delta if is_on_floor() and fast < 20.0 else 0.0
 	if mode == "ko": f = 9 if is_on_floor() or mode_time > 0.6 else 8
-	elif mode == "win": f = 10 if not is_on_floor() else (14 if mode_time > 2.0 else 15)
+	elif mode == "win": f = 10 if not is_on_floor() else (14 if mode_time > 1.0 else 0)
 	elif mode == "gem": f = 13
 	elif stagger > 0.0: f = 8
 	elif shake_show > 0.0: f = 11 if fmod(shake_show, 0.16) > 0.08 else 12

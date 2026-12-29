@@ -1,7 +1,7 @@
 extends Node
 ## All visible text: key -> [English, Indonesian].
 const T := {
-	"adventure": ["ADVENTURE", "PETUALANGAN"], "adventure_d": ["All worlds, hidden treasures", "Semua dunia, harta tersembunyi"], "games_d": ["Slides, mazes, challenges", "Seluncur, labirin, tantangan"], "shop_line": ["Clothes, skins and hats", "Baju, kostum, dan topi"],
+	"adventure": ["ADVENTURE", "PETUALANGAN"],
 	"play": ["PLAY", "MAIN"], "worlds": ["WORLDS", "PETA DUNIA"], "settings": ["SETTINGS", "PENGATURAN"], "quit": ["QUIT", "KELUAR"],
 	"back": ["BACK", "KEMBALI"], "resume": ["RESUME", "LANJUT"], "restart": ["RESTART LEVEL", "ULANG LEVEL"], "map": ["WORLD MAP", "PETA DUNIA"], "menu": ["MAIN MENU", "MENU UTAMA"],
 	"paused": ["PAUSED", "JEDA"], "music": ["Music", "Musik"], "sound": ["Sounds", "Suara"], "language": ["Language", "Bahasa"], "lang_name": ["English", "Indonesia"],

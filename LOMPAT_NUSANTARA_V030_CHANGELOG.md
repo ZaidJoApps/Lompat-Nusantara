@@ -3,7 +3,10 @@
 # 0.4.0 (code 4, 29 December 2026)
 
 ## New main menu
-- Three big buttons: ADVENTURE (shows the next level; a new player goes straight into level 1, later the map opens there), GAMES (with the red dot of the daily task), SHOP. BACK in the games leads to where the player came from.
+- Three big buttons: ADVENTURE (a new player goes straight into level 1, later the map opens there), GAMES (with the red dot of the daily task), SHOP. BACK in the games leads to where the player came from.
+
+## Bimo stands still
+- Fixed: his feet jumped sideways when he greeted (after a win, in the shop, in the unlock show, with the gem, the angklung and after a landing). All standing drawings now have the feet on the same spot, in every outfit and premium skin (`tools/plant_feet.py`).
 
 ## Challenges
 - GAMES > CHALLENGES. **Boss Rush:** boss after boss with 3 hearts, each round faster, one heart back after each boss. Medals for 3, 5 and 8 bosses.
