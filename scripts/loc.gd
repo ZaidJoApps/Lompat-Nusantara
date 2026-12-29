@@ -28,6 +28,7 @@ const T := {
 	"tester": ["TEST VERSION: open for testing only, nothing was paid.", "VERSI UJI: terbuka hanya untuk uji coba, tanpa pembayaran."],
 	"tester_open": ["TEST VERSION: all open. Tap to see it locked", "VERSI UJI: semua terbuka. Ketuk untuk lihat terkunci"], "tester_closed": ["TEST VERSION: as players see it. Tap to open all", "VERSI UJI: seperti pemain. Ketuk untuk buka semua"],
 	"shop_off": ["SHOP OFFLINE", "TOKO OFFLINE"],
+	"privacy": ["PRIVACY POLICY", "KEBIJAKAN PRIVASI"],
 	"hats_d": ["Two hats for coins, six special ones. Only for looks!", "Dua topi dengan koin, enam topi istimewa. Hanya untuk gaya!"], "maze_ok": ["Thank you! The game is yours!", "Terima kasih! Gamenya milikmu!"], "maze_pending": ["Payment pending. The game opens when it is done.", "Pembayaran diproses. Game terbuka setelah selesai."],
 	"u_maze": ["NEW GAME UNLOCKED!", "GAME BARU TERBUKA!"],
 	"shop": ["SHOP", "TOKO"], "next": ["NEXT LEVEL", "LEVEL BERIKUTNYA"], "wear": ["WEAR", "PAKAI"], "wearing": ["WEARING", "DIPAKAI"], "shop_d": ["New clothes for Bimo! Coins from the levels are enough.", "Baju baru untuk Bimo! Cukup pakai koin dari level."], "need": ["%d more coins", "Kurang %d koin"],

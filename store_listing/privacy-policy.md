@@ -2,7 +2,7 @@
 
 **Developer:** Zlay Studio
 **Last updated:** 29 December 2026
-**Contact:** zaidjoapps@gmail.com
+**Contact:** studiozlay@gmail.com
 
 This Privacy Policy explains how the mobile game **Lompat Nusantara** ("the game") handles information. The game is made by Zlay Studio ("we", "us"). It is made for everyone, including children.
 
@@ -34,7 +34,7 @@ Parents can require approval or a password for every purchase in the Google Play
 ## 4. Children
 We do not knowingly collect personal information from children, and the game never asks for it. The information described in section 2 is collected by Google only to provide the ad service, without personalised advertising.
 
-Parents who have a question, or who believe that their child has given us personal information, can write to zaidjoapps@gmail.com. We will answer and, if we hold any such information, delete it.
+Parents who have a question, or who believe that their child has given us personal information, can write to studiozlay@gmail.com. We will answer and, if we hold any such information, delete it.
 
 ## 5. Data security and retention
 We hold no data about players. The game stores its data only as described in section 1. Data collected by Google AdMob and Google Play is kept and protected by Google according to its own policies.
@@ -46,7 +46,7 @@ Because we do not hold personal data, there is nothing stored by us to view, cor
 We may update this policy when the game changes. The "Last updated" date above shows the latest version.
 
 ## 8. Contact
-Questions about this policy: **zaidjoapps@gmail.com**
+Questions about this policy: **studiozlay@gmail.com**
 
 ---
 
@@ -54,7 +54,7 @@ Questions about this policy: **zaidjoapps@gmail.com**
 
 **Pengembang:** Zlay Studio
 **Terakhir diperbarui:** 29 Desember 2026
-**Kontak:** zaidjoapps@gmail.com
+**Kontak:** studiozlay@gmail.com
 
 Kebijakan Privasi ini menjelaskan bagaimana game seluler **Lompat Nusantara** ("game") menangani informasi. Game ini dibuat oleh Zlay Studio ("kami"). Game ini dibuat untuk semua orang, termasuk anak-anak.
 
@@ -86,7 +86,7 @@ Orang tua dapat mewajibkan persetujuan atau kata sandi untuk setiap pembelian di
 ## 4. Anak-anak
 Kami tidak dengan sengaja mengumpulkan informasi pribadi dari anak-anak, dan game tidak pernah memintanya. Informasi di bagian 2 dikumpulkan oleh Google hanya untuk menyediakan layanan iklan, tanpa iklan yang dipersonalisasi.
 
-Orang tua yang memiliki pertanyaan, atau yang yakin bahwa anaknya telah memberikan informasi pribadi kepada kami, dapat menulis ke zaidjoapps@gmail.com. Kami akan menjawab dan, jika kami menyimpan informasi tersebut, menghapusnya.
+Orang tua yang memiliki pertanyaan, atau yang yakin bahwa anaknya telah memberikan informasi pribadi kepada kami, dapat menulis ke studiozlay@gmail.com. Kami akan menjawab dan, jika kami menyimpan informasi tersebut, menghapusnya.
 
 ## 5. Keamanan dan penyimpanan data
 Kami tidak menyimpan data tentang pemain. Game hanya menyimpan data seperti dijelaskan di bagian 1. Data yang dikumpulkan oleh Google AdMob dan Google Play disimpan dan dilindungi oleh Google sesuai kebijakannya sendiri.
@@ -98,4 +98,4 @@ Karena kami tidak menyimpan data pribadi, tidak ada data pada kami untuk dilihat
 Kami dapat memperbarui kebijakan ini saat game berubah. Tanggal "Terakhir diperbarui" menunjukkan versi terbaru.
 
 ## 8. Kontak
-Pertanyaan tentang kebijakan ini: **zaidjoapps@gmail.com**
+Pertanyaan tentang kebijakan ini: **studiozlay@gmail.com**

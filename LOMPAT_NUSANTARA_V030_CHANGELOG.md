@@ -6,6 +6,8 @@
 - Google Play purchases are connected (preset "Google Play Testing", `tools/build_play.ps1`, steps in `PLAY_TESTING_STEPS.md`). Not yet tried with the real Google Play.
 - Fixed on the way: a product that does not exist yet blocks nothing and shows COMING SOON; a failed price list is asked for again; "already owned" can no longer leave the shop stuck; a payment finished outside the game opens when the player comes back.
 
+- Settings: PRIVACY POLICY opens the policy page (https://sites.google.com/view/lompat-nusantara/home; the text is in `store_listing/`).
+
 ## What is paid now
 - **Real money only (20 products in all):** the 6 batik and printed skins, 6 hats (caping, blangkon, sun hat, chef's hat, durian helmet, golden crown) and both mazes (Night Market, Lost Temple), besides the 2 worlds, the bundle and the 3 premium skins. They carry a PREMIUM sign. Until Google Play is connected they show COMING SOON. No coins, no goal and no edited save opens them; the maze also refuses by itself.
 - **For coins:** fishing hat 400 (was 100), peci 600 (was 200). Clothes 300 / 300 / 500 / 500 / 800 / 800 / 1500 (were 80 / 80 / 150 / 150 / 250 / 250 / 500).

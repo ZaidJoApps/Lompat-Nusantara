@@ -63,4 +63,4 @@ Please try:
 If prices do not show right after creating the products, wait a few hours and start the game again: new products can take some time to appear.
 
 ## Later, for closed testing
-Privacy policy page, store texts and pictures, and the questions about age, ads and data. Every new upload needs a higher version code.
+Privacy policy: https://sites.google.com/view/lompat-nusantara/home (online; also in the game's settings). Still open: store texts and pictures, and the questions about age, ads and data. Every new upload needs a higher version code.

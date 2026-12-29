@@ -36,7 +36,7 @@ func at(script: String) -> bool: return Game.page.get_script().resource_path.end
 func _ready() -> void:
 	Save.enabled = false; Game.host = self; Save.data.settings.lang = "en"
 	Game.show_menu(false); await wait()
-	await click("SETTINGS"); ok("settings open", find("BACK") != null)
+	await click("SETTINGS"); ok("settings open, with the privacy policy", find("BACK") != null and find("PRIVACY POLICY") != null and not find("PRIVACY POLICY").disabled and UiKit.PRIVACY.begins_with("https://"))
 	await click("English"); ok("language changes", Save.data.settings.lang == "id" and find("KEMBALI") != null)
 	await click(Loc.t("lang_name")); await click("BACK"); ok("settings close", find("BACK") == null and find("SETTINGS") != null)
 	await big("rides"); ok("games open", at("ride_menu.gd")); await click("BACK"); ok("games -> menu, where he came from", at("main_menu.gd")); await big("shop"); ok("the shop opens", at("shop.gd")); await click("BACK")

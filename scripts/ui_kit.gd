@@ -109,6 +109,7 @@ static func close(v: Node) -> void:
 	if v != null: v.queue_free()
 
 ## Settings board, used by the main menu and the pause menu.
+const PRIVACY := "https://sites.google.com/view/lompat-nusantara/home"      # Google Play wants the policy inside the game too
 static func settings(parent: Node, on_close: Callable) -> void:
 	var v := board(parent, Loc.t("settings"), 560)
 	for pair in [["music", "music"], ["sound", "sfx"]]:
@@ -129,6 +130,7 @@ static func settings(parent: Node, on_close: Callable) -> void:
 	var lang := button(Loc.t("lang_name"), "teal", func(): Save.data.settings.lang = "en" if Save.data.settings.lang == "id" else "id"; close(v); settings(parent, on_close))
 	lang.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row2.add_child(lang); v.add_child(row2)
+	var policy := button(Loc.t("privacy"), "grey", func(): OS.shell_open(PRIVACY), 22); policy.name = "Privacy"; v.add_child(policy)
 	v.add_child(button(Loc.t("back"), "yellow", func(): Save.store(); close(v); on_close.call()))
 static var _knob_tex: ImageTexture
 static func _knob() -> Texture2D:
