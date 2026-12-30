@@ -11,6 +11,7 @@ var state := ""                          # "" idle, "load", "ready", "open", "sh
 var clock := 0.0
 var fails := 0
 var earned := false
+var sheet: CanvasLayer
 func _init(plugin: Node = null) -> void: google = plugin
 func _ready() -> void:
 	if google == null: google = load("res://addons/AdmobPlugin/Admob.gd").new()
@@ -24,13 +25,22 @@ func _ready() -> void:
 	google.rewarded_ad_failed_to_show_full_screen_content.connect(func(_a, _b): earned = false; end())
 	add_child(google)
 func has_ad() -> bool: return state == "ready" and clock < OLD
-func show_ad() -> void: state = "open"; clock = 0.0; earned = false; google.show_rewarded_ad()
+func show_ad() -> void:
+	state = "open"; clock = 0.0; earned = false; cover(true)
+	for i in 3: await get_tree().process_frame                             # the black must be on the screen first: behind the ad the game draws no more
+	if state == "open": google.show_rewarded_ad()
+## Google's ad leaves the strip beside a phone's camera hole free. Without this the game could be seen there.
+func cover(on: bool) -> void:
+	if sheet != null: sheet.queue_free(); sheet = null
+	if not on: return
+	sheet = CanvasLayer.new(); sheet.layer = 120; add_child(sheet)
+	var c := ColorRect.new(); c.color = Color.BLACK; c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); sheet.add_child(c)
 func fetch() -> void: state = "load"; clock = 0.0; google.load_rewarded_ad()
 func failed() -> void:
 	if state == "load": state = ""; clock = 0.0; fails += 1
 func end() -> void:
 	if state != "open" and state != "show": return
-	state = ""; clock = 100.0; closed.emit(earned)
+	state = ""; clock = 100.0; cover(false); closed.emit(earned)
 func _process(delta: float) -> void:
 	clock += delta
 	match state:
