@@ -24,12 +24,15 @@ var last := Vector2.ZERO            # where he thinks Bimo is
 var plan := 0.0
 var walked := 0.0
 var moving := false
+var climbed := 0.0
+var back: Sprite2D                  # on a ladder (tools/climb_rig.py villains)
 var sprite: Sprite2D
 var cone: Node2D
 var sign: Node2D
 
 func _ready() -> void:
 	sprite = Sprite2D.new(); sprite.texture = load("res://assets/maze/%s.png" % kind); sprite.hframes = 8; sprite.vframes = 2; sprite.offset.y = -116; sprite.scale = Vector2.ONE * 0.5; add_child(sprite)
+	back = Sprite2D.new(); back.texture = load("res://assets/maze/climb_%s.png" % kind); back.hframes = 8; back.offset.y = -116; back.scale = sprite.scale; back.visible = false; add_child(back)
 	sign = Node2D.new(); sign.z_index = 30; sign.draw.connect(_draw_sign); add_child(sign); if map.rows: sign.scale = Vector2.ONE * 1.7; sign.position.y = 70
 	cone = Node2D.new(); cone.position = EYE; cone.z_index = -1; cone.draw.connect(_draw_cone); add_child(cone); home()
 func home() -> void:
@@ -96,7 +99,7 @@ func follow(delta: float, speed: float) -> bool:                        # true =
 	if climb and ladder < 0:
 		for i in map.ladders.size(): if absf(map.ladders[i].x - position.x) < 3.0 and minf(to.y, position.y) >= map.ladders[i].high - 3.0 and maxf(to.y, position.y) <= map.ladders[i].low + 3.0: ladder = i
 	if not climb: ladder = -1; if absf(to.x - position.x) > 1.0: face = signf(to.x - position.x)
-	var s := speed * (0.8 if climb else 1.0) * delta; position = position.move_toward(to, s); walked += s; moving = true
+	var s := speed * (0.8 if climb else 1.0) * delta; var y := position.y; position = position.move_toward(to, s); walked += s; climbed += y - position.y; moving = true
 	if position.distance_to(to) < 1.0:
 		path.pop_front()
 		if climb: ladder = -1
@@ -111,9 +114,10 @@ func _process(_d: float) -> void:
 	if state == "dizzy": sprite.frame = 14; sprite.rotation = sin(time * 6.0) * 0.08
 	elif state == "laugh": sprite.frame = 15
 	elif state == "look": sprite.frame = 13
-	elif ladder >= 0: sprite.frame = 4 + int(walked / 22.0) % 4
+	elif ladder >= 0: back.frame = posmod(floori(climbed / 11.0), 8)
 	elif state == "search" and not moving and fmod(time, 1.2) > 0.6: sprite.frame = 12
 	else: sprite.frame = 8 + f; sprite.flip_h = face < 0.0
+	back.visible = ladder >= 0 and not state in ["dizzy", "laugh", "look"]; sprite.visible = not back.visible
 	sprite.position.y = -lift() - (absf(sin(walked / 30.0 * PI)) * 3.0 if moving and ladder < 0 else 0.0)
 	cone.visible = ladder < 0 and not state in ["dizzy", "laugh"] and absf(position.x - maze.bimo.x) < 1500.0 and absf(position.y - maze.bimo.y) < 800.0
 	if cone.visible: cone.queue_redraw()
