@@ -150,6 +150,17 @@ const T := {
 	"ad_x2": ["COINS x2", "KOIN x2"], "ad_shop": ["+%d", "+%d"], "ad_watch": ["WATCH AD", "TONTON IKLAN"], "ad_nogold": ["Gold needs a run without a continue.", "Emas hanya untuk main tanpa lanjut."],
 	"ad_test": ["TEST AD", "IKLAN PERCOBAAN"], "ad_test_d": ["Only a stand-in. A real ad comes here later.", "Hanya pengganti. Nanti ada iklan asli di sini."], "ad_left": ["Reward in %d ...", "Hadiah dalam %d ..."], "ad_ready": ["Reward ready! Close with X.", "Hadiah siap! Tutup dengan X."],
 	"u_outfit": ["NEW LOOK!", "GAYA BARU!"], "u_hat": ["NEW HAT!", "TOPI BARU!"], "u_premium": ["PREMIUM SKIN!", "KOSTUM PREMIUM!"], "u_world": ["NEW WORLD UNLOCKED!", "DUNIA BARU TERBUKA!"],
+	"m_slides": ["SLIDES & MAZES", "SELUNCURAN & LABIRIN"], "m_slides_d": ["Slide down the hills, sneak through the night market.", "Meluncur di bukit, mengendap di pasar malam."],
+	"m_ch_d": ["Fight the bosses again and do the task of the day.", "Lawan bos lagi dan kerjakan tugas hari ini."],
+	"m_run": ["SURVIVAL RUSH", "LARI DARI DURIAN"], "m_run_d": ["A giant durian is rolling after you. How far can you run?", "Durian raksasa menggelinding mengejarmu. Seberapa jauh kamu bisa lari?"],
+	"m_time": ["TIME ATTACK", "ADU CEPAT"], "m_time_d": ["Race through your finished levels and win medals.", "Balapan di level yang sudah selesai dan raih medali."], "m_open": ["OPEN", "BUKA"],
+	"m_first": ["Finish the first level first.", "Selesaikan level pertama dulu."],
+	"s_run": ["RUN!", "LARI!"], "s_metres": ["%d m", "%d m"], "s_best": ["Best: %d m", "Terbaik: %d m"], "s_record": ["NEW RECORD!", "REKOR BARU!"], "s_faster": ["%d m!  Faster!", "%d m!  Makin cepat!"],
+	"s_caught": ["CAUGHT!", "TERTANGKAP!"], "s_far": ["You ran %d metres!", "Kamu lari %d meter!"], "s_next": ["Next medal: %d m", "Medali berikutnya: %d m"], "s_need": ["Run %d m in %s first.", "Lari %d m di %s dulu."],
+	"s_go": ["1 more chance. The durian rolls back.", "1 kesempatan lagi. Duriannya mundur."], "s_again": ["RUN AGAIN", "LARI LAGI"], "s_places": ["OTHER PLACES", "TEMPAT LAIN"], "s_flag": ["YOUR BEST", "REKORMU"],
+	"t_page_d": ["Every treasure takes 3 seconds off your time.", "Setiap harta mengurangi waktumu 3 detik."], "t_done": ["TIME: %s", "WAKTU: %s"], "t_best": ["Best: %s", "Terbaik: %s"], "t_record": ["NEW BEST TIME!", "WAKTU TERBAIK BARU!"],
+	"t_next": ["Next medal: %s", "Medali berikutnya: %s"], "t_none": ["No medal yet. You can be faster!", "Belum dapat medali. Kamu bisa lebih cepat!"], "t_minus": ["-3 seconds!", "-3 detik!"], "t_levels": ["OTHER LEVELS", "LEVEL LAIN"], "t_ready": ["The clock starts when you run!", "Waktu mulai saat kamu lari!"],
+	"g_run": ["Run 300 m in Survival Rush", "Lari 300 m di Lari dari Durian"], "g_time": ["Win 3 gold medals in Time Attack", "Raih 3 medali emas di Adu Cepat"], "d_run": ["Run %d m away from the giant durian", "Lari %d m dari durian raksasa"],
 	"u_great": ["GREAT!", "ASYIK!"], "u_later": ["LATER", "NANTI"], "u_thanks": ["Thank you for supporting the game!", "Terima kasih sudah mendukung game ini!"], "u_test": ["TEST: SEE THE UNLOCK", "TES: LIHAT ANIMASINYA"],
 }
 func t(key: String) -> String:

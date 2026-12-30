@@ -30,7 +30,7 @@ func daily() -> PanelContainer:
 	w.add_child(text(Loc.t("d_card") % (Daily.PAY + Daily.CARD_PAY), 17))
 	var u := VBoxContainer.new(); u.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_child(u)
 	var pay := HBoxContainer.new(); pay.alignment = BoxContainer.ALIGNMENT_CENTER; u.add_child(pay); pay.add_child(UiKit.icon("ui/coin", 36)); pay.add_child(UiKit.label("+%d" % (Daily.PAY + (Daily.CARD_PAY if Daily.stamps() == Daily.CARD - 1 and not q.paid else 0)), 24))
-	var go := UiKit.button(Loc.t("d_ok" if q.paid else "d_go"), "grey" if q.paid else "yellow", func(): if q.id in ["slide", "maze"]: Game.show_rides() else: Game.show_map(), 22, 150); go.name = "DailyGo"; go.disabled = q.paid; go.visible = q.id != "boss" or q.paid; u.add_child(go)
+	var go := UiKit.button(Loc.t("d_ok" if q.paid else "d_go"), "grey" if q.paid else "yellow", func(): if q.id in ["slide", "maze"]: Game.show_rides() elif q.id == "run": Game.show_survival() else: Game.show_map(), 22, 150); go.name = "DailyGo"; go.disabled = q.paid; go.visible = q.id != "boss" or q.paid; u.add_child(go)
 	return p
 func picture(kinds: Array, dark: bool) -> Control:
 	var frame := Control.new(); frame.custom_minimum_size = Vector2(230, 128); frame.clip_contents = true
@@ -66,4 +66,4 @@ func duel(k: String) -> PanelContainer:
 		v.add_child(text(Loc.t("c_own") % Loc.t(w), 17, Color("ffe9a0"), 240))
 		finish(v, Loc.t("premium") if Worlds.is_premium(w) and not Worlds.is_owned(w) else Loc.t("c_locked"), "grey", Callable(), "Duel_" + k)
 	return a[0]
-func go_back() -> void: Game.show_rides()
+func go_back() -> void: Game.show_games()

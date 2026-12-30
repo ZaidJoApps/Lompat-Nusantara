@@ -11,7 +11,6 @@ func build() -> void:
 	add_child(UiKit.cover("ui/map")); add_child(UiKit.veil(0.35))
 	var back := UiKit.button(Loc.t("back"), "red", go_back, 24, 150); back.position = Vector2(20, 18); add_child(back)
 	var title := UiKit.label(Loc.t("rides_title"), 40, Color("ffd95e"), 12); title.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); title.grow_horizontal = Control.GROW_DIRECTION_BOTH; title.offset_top = 22; add_child(title)
-	var more := UiKit.button(Loc.t("challenges"), "yellow", func(): Game.show_challenges(), 22, 220); more.name = "Challenges"; more.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); more.grow_horizontal = Control.GROW_DIRECTION_BEGIN; more.offset_right = -20; more.offset_left = -240; more.offset_top = 18; add_child(more); UiKit.dot(more)
 	var center := CenterContainer.new(); center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); center.offset_top = 80; center.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(center)
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 10); center.add_child(row)
 	for id in RideData.RIDES: row.add_child(card(id))
@@ -63,6 +62,4 @@ func temple(pic: Control) -> void:
 	var l := Sprite2D.new(); l.texture = load("res://assets/maze/ladder_wood.png"); l.scale = Vector2.ONE * 0.26; l.position = Vector2(196, 70); pic.add_child(l)
 	var b := Sprite2D.new(); b.texture = load("res://assets/maze/bimo.png"); b.hframes = 8; b.vframes = 3; b.frame = 14; b.scale = Vector2.ONE * 0.42; b.position = Vector2(126, 128); pic.add_child(b)
 	b.material = Outfits.material(Outfits.clothes()); if b.material != null: b.material.set_shader_parameter("mask", load("res://assets/maze/bimo_mask.png"))
-func go_back() -> void:
-	if Game.games_back.is_valid(): Game.games_back.call()
-	else: Game.show_map()
+func go_back() -> void: Game.show_games()

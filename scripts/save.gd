@@ -10,7 +10,7 @@ func _ready() -> void:
 	load_game()
 
 func fresh() -> Dictionary:
-	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "rides": {}, "outfits": ["merah"], "wear": "merah", "skin": "", "hats": [], "hat": "", "seen": ["kampung"], "waiting": [], "daily": {"day": 0, "id": "", "have": 0, "paid": false, "total": 0}, "arena": {"rush": 0, "stars": {}, "times": {}}, "ads": {"day": 0, "all": 0, "shop": 0},
+	return {"version": 3, "goals": [], "stats": {"stomps": 0, "music": 0, "earned": 0, "clean": 0}, "coins": 0, "worlds": {}, "rides": {}, "outfits": ["merah"], "wear": "merah", "skin": "", "hats": [], "hat": "", "seen": ["kampung"], "waiting": [], "daily": {"day": 0, "id": "", "have": 0, "paid": false, "total": 0}, "arena": {"rush": 0, "stars": {}, "times": {}}, "times": {}, "ads": {"day": 0, "all": 0, "shop": 0},
 		"settings": {"music": 0.7, "sfx": 0.9, "lang": "id" if OS.get_locale_language() == "id" else "en"}}
 
 func load_game() -> void:
@@ -39,7 +39,9 @@ func load_game() -> void:
 	if d.get("rides") is Dictionary:
 		for id in d.rides:
 			var w = d.rides[id]
-			if w is Dictionary and (RideData.RIDES.has(str(id)) or MazeData.MAZES.has(str(id))): data.rides[str(id)] = {"best": maxi(0, _num(w.get("best"), 0)), "medal": clampi(_num(w.get("medal"), 0), 0, 3), "treasures": clampi(_num(w.get("treasures"), 0), 0, 7), "paid": maxi(0, _num(w.get("paid"), 0))}
+			if w is Dictionary and (RideData.RIDES.has(str(id)) or MazeData.MAZES.has(str(id)) or SurvivalData.has(str(id))): data.rides[str(id)] = {"best": maxi(0, _num(w.get("best"), 0)), "medal": clampi(_num(w.get("medal"), 0), 0, 3), "treasures": clampi(_num(w.get("treasures"), 0), 0, 7), "paid": maxi(0, _num(w.get("paid"), 0))}
+	if d.get("times") is Dictionary:                                 # Time Attack: "kampung1" -> seconds
+		for id in d.times: if TimeAttack.GOLD.has(str(id)) and d.times[id] is float and d.times[id] > 1.0: data.times[str(id)] = d.times[id]
 	if d.get("outfits") is Array:
 		for o in d.outfits:
 			if not o is String or not Outfits.has(o) or o in data.outfits: continue
@@ -135,7 +137,7 @@ func finish_ride(id: String, coins: int, treasures: int, score: int, medal: int,
 	var w := ride(id).duplicate(); var extra := 10 * count_bits(treasures & ~int(w.treasures)) + 20 * maxi(0, medal - int(w.medal))
 	var got := maxi(maxi(0, coins - int(w.paid)), coins / 2 - before if int(w.medal) > 0 else 0) + extra
 	data.rides[id] = {"best": maxi(int(w.best), score), "medal": maxi(int(w.medal), medal), "treasures": int(w.treasures) | treasures, "paid": maxi(int(w.paid), coins)}
-	earn(got); Daily.note("maze" if MazeData.MAZES.has(id) else "slide"); store(); return got
+	earn(got); Daily.note("maze" if MazeData.MAZES.has(id) else ("slide" if RideData.RIDES.has(id) else "")); store(); return got
 ## Boss fights: a few coins each time, more for a new record or a new star.
 func rush_round(beaten: int) -> int:
 	var got := 5 + (10 if beaten > int(data.arena.rush) else 0)
@@ -143,6 +145,10 @@ func rush_round(beaten: int) -> int:
 func duel(kind: String, stars: int, time: float) -> int:
 	var old: int = data.arena.stars.get(kind, 0); var got := 5 + 20 * count_bits(stars & ~old)
 	data.arena.stars[kind] = old | stars; data.arena.times[kind] = minf(time, data.arena.times.get(kind, INF)); earn(got); store(); return got
+## Time Attack: keeps the best time and pays 20 coins for every medal that is new.
+func timed(id: String, time: float) -> int:
+	var old := TimeAttack.medal(id, data.times.get(id, INF)); var got := 20 * maxi(0, TimeAttack.medal(id, time) - old)
+	data.times[id] = minf(time, data.times.get(id, INF)); earn(got); store(); return got
 ## Coins from an ad: they fill the purse, but do not count as collected for the goals.
 func gift(coins: int) -> void: data.coins += coins
 ## With coins. The paid ones (price -1) never come this way.

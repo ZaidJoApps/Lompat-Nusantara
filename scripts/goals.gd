@@ -4,7 +4,8 @@ const LIST := {
 	"g_world": {"need": 1, "coins": 50}, "g_clean": {"need": 1, "coins": 50}, "g_music": {"need": 25, "coins": 50}, "g_chest": {"need": 9, "coins": 100},
 	"g_coins": {"need": 1000, "coins": 100}, "g_stomp": {"need": 50, "coins": 100}, "g_durian": {"need": 1, "coins": 100}, "g_hunter": {"need": 27, "coins": 200},
 	"g_crab": {"need": 1, "coins": 100}, "g_giant": {"need": 1, "coins": 100},
-	"g_rush": {"need": 3, "coins": 100}, "g_daily": {"need": 7, "coins": 100}}
+	"g_rush": {"need": 3, "coins": 100}, "g_daily": {"need": 7, "coins": 100},
+	"g_run": {"need": 300, "coins": 100}, "g_time": {"need": 3, "coins": 100}}
 static func progress(id: String) -> int:
 	match id:
 		"g_world": return int(Save.is_done("kampung"))
@@ -15,6 +16,8 @@ static func progress(id: String) -> int:
 		"g_durian": return int(Save.level_done("hutan", 3))
 		"g_rush": return Save.data.arena.rush
 		"g_daily": return Save.data.daily.total
+		"g_run": return SurvivalData.best()
+		"g_time": return TimeAttack.GOLD.keys().filter(func(k): return TimeAttack.medal(k, Save.data.times.get(k, INF)) == 3).size()
 		"g_crab": return int(Save.level_done("pulau", 4))
 		"g_giant": return int(Save.level_done("gunung", 4))
 	var sum := 0                                                   # treasures found; the hunter needs all of the free worlds

@@ -65,7 +65,7 @@ func _ready() -> void:
 		Save.data.settings.lang = lang
 		for t in Daily.NEED: Save.data.daily = {"day": today, "id": t, "have": 0, "paid": false, "total": 3}; Game.show_challenges(); await wait(0.45); fits("page fits: %s %s" % [t, lang])
 	Save.data.daily = {"day": today, "id": "slide", "have": 0, "paid": false, "total": 3}; Game.show_map(); await wait(); ok("a red dot leads the way", Game.page.find_child("Dot", true, false) != null)
-	await click("GAMES"); await click("CHALLENGES"); ok("games -> challenges", at("challenge_menu.gd")); await click("GO!"); ok("GO! leads to the slides", at("ride_menu.gd")); Daily.note("slide"); await wait(0.3); Game.show_map(); await wait(); ok("done: no dot", Game.page.find_child("Dot", true, false) == null)
+	await click("GAMES"); await open("challenges"); ok("games -> challenges", at("challenge_menu.gd")); await click("GO!"); ok("GO! leads to the slides", at("ride_menu.gd")); Daily.note("slide"); await wait(0.3); Game.show_map(); await wait(); ok("done: no dot", Game.page.find_child("Dot", true, false) == null)
 	Game.show_challenges(); await wait(); await click("FIGHT!"); ok("a duel starts from the page", at("boss_arena.gd")); Game.show_challenges(); await wait(); await click("START!"); ok("the rush too", at("boss_arena.gd") and Game.page.rush)
 	DirAccess.remove_absolute(Save.path); print("ARENA CHECK: %d failures" % bad); Game.quit(mini(bad, 1))
 func NEED_OK() -> bool: return Daily.NEED.has(Daily.task().id)

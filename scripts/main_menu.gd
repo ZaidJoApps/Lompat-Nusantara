@@ -18,7 +18,7 @@ func build() -> void:
 	logo = UiKit.icon("ui/logo", 230); logo.custom_minimum_size = Vector2(480, 216)
 	v.add_child(logo)
 	var play := big("adventure", "yellow", "gem", start)
-	var games := big("rides", "green", "angklung", func(): Game.games_back = Game.show_menu; Game.show_rides()); UiKit.dot(games)
+	var games := big("rides", "green", "angklung", func(): Game.games_back = Game.show_menu; Game.show_games()); UiKit.dot(games)
 	for b in [play, games, big("shop", "red", "chest", func(): Game.show_shop())]: v.add_child(b)
 	for q in [["settings", "teal", func(): UiKit.settings(self, build)], ["quit", "grey", func(): Game.quit()]]:
 		var b: Button = UiKit.button(Loc.t(q[0]), q[1], q[2], 28, WIDE); b.custom_minimum_size.y = 62; b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)

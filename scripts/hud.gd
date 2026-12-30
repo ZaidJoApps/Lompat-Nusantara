@@ -24,7 +24,7 @@ func _ready() -> void:
 	lives = UiKit.label("", 26); top.add_child(lives); gap(16)
 	top.add_child(UiKit.icon("ui/coin", 42)); coins = UiKit.label("0", 28); coins.custom_minimum_size.x = 58; top.add_child(coins); gap(8)
 	for i in 3: var c := UiKit.icon("ui/chest", 38); chests.append(c); top.add_child(c)
-	var name_tag := UiKit.label(Loc.t("l_%s%d" % [level.world, level.number]), 24, Color("ffe9a0")); name_tag.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); name_tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN; name_tag.offset_right = -108; name_tag.offset_top = 26; root.add_child(name_tag)
+	var name_tag := UiKit.label(level.title(), 24, Color("ffe9a0")); name_tag.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); name_tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN; name_tag.offset_right = -108; name_tag.offset_top = 26; root.add_child(name_tag)
 	var p := UiKit.button("II", "teal", toggle_pause, 28, 70); p.focus_mode = Control.FOCUS_NONE; p.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); p.offset_left = -92; p.offset_right = -18; p.offset_top = 14; p.offset_bottom = 78; root.add_child(p)
 	safe_area(); get_viewport().size_changed.connect(safe_area)
 	refresh()

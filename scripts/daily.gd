@@ -1,7 +1,7 @@
 class_name Daily
 ## One small task a day and a card with 7 stamps. A missed day costs nothing: the stamps stay. The day comes from the
 ## phone; a clock that is set back brings no new task.
-const NEED := {"coins": 60, "stomps": 10, "clean": 1, "level": 2, "chest": 2, "slide": 1, "maze": 1, "music": 3, "boss": 1}
+const NEED := {"coins": 60, "stomps": 10, "clean": 1, "level": 2, "chest": 2, "slide": 1, "maze": 1, "music": 3, "boss": 1, "run": 200}
 const PAY := 50
 const CARD := 7
 const CARD_PAY := 150                    # on top, for the seventh stamp
@@ -9,6 +9,7 @@ static var on := not ("--no-save" in OS.get_cmdline_user_args())     # tests cou
 ## Never a task that needs something the player has not opened.
 static func can_do(id: String) -> bool:
 	if id == "boss": return not Arena.order().is_empty()
+	if id == "run": return SurvivalData.open("kampung")
 	return id != "maze" or MazeData.MAZES.keys().any(func(m): return Worlds.has("maze_" + m))
 static func task(day := Ads.today()) -> Dictionary:
 	var q: Dictionary = Save.data.daily

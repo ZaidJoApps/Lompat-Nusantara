@@ -15,6 +15,7 @@ func find(text: String, from: Node = null) -> Button:
 	return hit
 func big(id: String) -> void:                                            # one of the big menu buttons
 	var b: Button = Game.page.find_child("Big_" + id, true, false); ok("%s is on the screen" % id, b != null and get_viewport().get_visible_rect().encloses(b.get_global_rect())); tap(b.get_global_rect().get_center()); await wait()
+func open(id: String) -> void: tap(Game.page.find_child("Open_" + id, true, false).get_global_rect().get_center()); await wait()
 func click(text: String) -> bool:
 	var b := find(text)
 	if b == null: ok("button '%s' exists" % text, false); return false
@@ -39,7 +40,7 @@ func _ready() -> void:
 	await click("SETTINGS"); ok("settings open, with the privacy policy", find("BACK") != null and find("PRIVACY POLICY") != null and not find("PRIVACY POLICY").disabled and UiKit.PRIVACY.begins_with("https://"))
 	await click("English"); ok("language changes", Save.data.settings.lang == "id" and find("KEMBALI") != null)
 	await click(Loc.t("lang_name")); await click("BACK"); ok("settings close", find("BACK") == null and find("SETTINGS") != null)
-	await big("rides"); ok("games open", at("ride_menu.gd")); await click("BACK"); ok("games -> menu, where he came from", at("main_menu.gd")); await big("shop"); ok("the shop opens", at("shop.gd")); await click("BACK")
+	await big("rides"); ok("games open", at("games_menu.gd")); await click("BACK"); ok("games -> menu, where he came from", at("main_menu.gd")); await big("shop"); ok("the shop opens", at("shop.gd")); await click("BACK")
 	Game.show_map(); await wait(); ok("the map opens", at("world_map.gd"))
 	for id in Game.page.pins:
 		tap(Game.page.pins[id].button.get_global_rect().get_center() if id != "hutan" else Game.page.pins[id].button.get_global_rect().get_center() - Vector2(60, 0)); await wait(0.2)
@@ -99,7 +100,7 @@ func _ready() -> void:
 		Game.show_map(w.id); await wait(); var m = Game.page
 		for id in m.pins: free = free and not m.card.get_global_rect().intersects(m.pins[id].tag.get_global_rect()) and not m.card.get_global_rect().has_point(m.pins[id].button.get_global_rect().get_center()) and Rect2(Vector2.ZERO, m.size).encloses(m.pins[id].tag.get_global_rect())
 	ok("the details never cover an island", free)
-	Game.show_map(); await wait(); await click("GAMES"); ok("the slides open", at("ride_menu.gd")); await click("SLIDE!"); ok("a slide starts", at("ride.gd"))
+	Game.show_map(); await wait(); await click("GAMES"); await open("m_slides"); ok("the slides open", at("ride_menu.gd")); await click("SLIDE!"); ok("a slide starts", at("ride.gd"))
 	if Loc.touch():
 		var r = Game.page; finger(0, Vector2(900, 400), true); await wait(0.1); ok("a touch on the right half jumps", not r.rider.ground); finger(0, Vector2(900, 400), false)
 		finger(1, Vector2(300, 400), true); await wait(0.1); ok("a touch on the left half ducks", r.rider.duck); finger(1, Vector2(300, 400), false)
@@ -107,7 +108,7 @@ func _ready() -> void:
 	if Loc.touch():
 		var m = Game.page; var x: float = m.bimo.x; finger(0, Vector2(250, 500), true); var d2 := InputEventScreenDrag.new(); d2.index = 0; d2.position = Vector2(340, 500); get_viewport().push_input(d2, true); await wait(0.3); ok("the thumb stick moves Bimo", m.bimo.x > x + 20)
 		var a: int = m.ammo; var p2: Vector2 = m.hud.touch.global_position + m.hud.touch.spots().special[0]; finger(1, p2, true); await wait(0.1); ok("POP shoots while he walks", m.ammo == a - 1 and m.hud.touch.stick.x > 0.5); finger(1, p2, false); finger(0, Vector2(340, 500), false)
-	Game.page.go_back(); await wait(0.4); ok("the maze can be paused", get_tree().paused); await click("WORLD MAP"); ok("and left", at("ride_menu.gd") and not get_tree().paused); await click("BACK"); ok("slides -> map", at("world_map.gd"))
+	Game.page.go_back(); await wait(0.4); ok("the maze can be paused", get_tree().paused); await click("WORLD MAP"); ok("and left", at("ride_menu.gd") and not get_tree().paused); await click("BACK"); await click("BACK"); ok("slides -> games -> map", at("world_map.gd"))
 	Game.show_map(); await wait(); get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST); await wait(); ok("Android back: map -> menu", at("main_menu.gd"))
 	Game.play("kampung"); await wait(); get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST); await wait(0.3); ok("Android back in a level pauses", get_tree().paused)
 	Save.data.worlds = {"kampung": {"levels": {"1": {"done": true, "treasures": 0, "coins": 0}}}}

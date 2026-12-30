@@ -28,7 +28,7 @@ func build() -> void:
 	var hint := UiKit.label(Loc.t("shop_d"), 22, Color("ffe9a0")); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(hint)
 	var grid := GridContainer.new(); grid.columns = 4; grid.add_theme_constant_override("h_separation", 16); grid.add_theme_constant_override("v_separation", 12); v.add_child(grid)
 	if page == "goals":
-		grid.columns = 2; hint.text = Loc.t("goals_d")
+		grid.columns = 2; grid.add_theme_constant_override("v_separation", 7); hint.text = Loc.t("goals_d")
 		for id in Goals.LIST: grid.add_child(goal(id))
 	elif page == "premium":
 		grid.columns = 3; hint.text = note if note != "" else Loc.t("premium_d")
@@ -90,8 +90,8 @@ func _restored(found: bool, answered: bool) -> void:
 
 func goal(id: String) -> PanelContainer:
 	var g: Dictionary = Goals.LIST[id]; var done := Goals.done(id)
-	var p := PanelContainer.new(); var s := UiKit.box(Color("ffe08a") if done else Color("fff3d6"), Color("4a2410"), 16, 4); s.set_content_margin_all(8); s.content_margin_left = 16; s.content_margin_right = 16; p.add_theme_stylebox_override("panel", s)
-	var row := HBoxContainer.new(); row.custom_minimum_size = Vector2(500, 60); row.add_theme_constant_override("separation", 12); p.add_child(row)
+	var p := PanelContainer.new(); var s := UiKit.box(Color("ffe08a") if done else Color("fff3d6"), Color("4a2410"), 16, 4); s.set_content_margin_all(5); s.content_margin_left = 16; s.content_margin_right = 16; p.add_theme_stylebox_override("panel", s)
+	var row := HBoxContainer.new(); row.custom_minimum_size = Vector2(500, 52); row.add_theme_constant_override("separation", 12); p.add_child(row)
 	var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 0); v.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_child(v)
 	v.add_child(UiKit.label(Loc.t(id), 20, UiKit.BROWN, 0))
 	v.add_child(UiKit.label(Loc.t("goal_done") if done else "%d / %d" % [mini(Goals.progress(id), g.need), g.need], 17, Color("8a5a2a"), 0))

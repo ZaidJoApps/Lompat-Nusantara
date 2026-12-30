@@ -66,15 +66,15 @@ const LOOKS := {
 	"gunung": {"deep": Color("140c0c"), "edge": Color("1c1216"), "water": Color("e0480e"), "foam": Color("ffd23c"), "boss": "giant", "dream": Color(1.3, 1.5, 1.9, 0.6), "spikes": ["lavaspikes", 0.26, 6.0], "crate": "boulder", "drop": "rock"}}
 
 func _ready() -> void:
-	if not Worlds.can_enter(world, number):                             # opened directly, or a locked world: never playable
+	if not allowed():                                                   # opened directly, or a locked world: never playable
 		set_physics_process(false); set_process(false)
-		if is_instance_valid(Game.host): Game.show_map.call_deferred(world)
+		if is_instance_valid(Game.host): refused.call_deferred()
 		return
 	d = data(); style = LOOKS[world]
 	width = d.length * TILE
 	backdrop = preload("res://scripts/backdrop.gd").new()
 	add_child(backdrop); backdrop.setup(world, number, d.get("art", ""))
-	build_water(); build_scenery(); build_ground(); build_things(); build_tide()
+	build_water(); build_scenery(); build_walls(); build_ground(); build_things(); build_tide()
 	fx = preload("res://scripts/fx.gd").new()
 	player = Player.new(); player.level = self
 	player.position = at(d.start[0], d.start[1])
@@ -95,7 +95,10 @@ func _ready() -> void:
 	Sfx.song(world); Sfx.ambience({"pulau": "sea", "gunung": "volcano"}.get(world, ""))
 	hud_dirty()
 
-## boss_arena.gd changes these three.
+## boss_arena.gd, time_run.gd and survival.gd change these.
+func allowed() -> bool: return Worlds.can_enter(world, number)
+func refused() -> void: Game.show_map(world)
+func title() -> String: return Loc.t("l_%s%d" % [world, number])
 func data() -> Dictionary: return LevelData.L[world + str(number)]
 func new_hud() -> CanvasLayer: return SCORE_SCRIPT.new()
 func boss_hits(n: int) -> int: return n
@@ -115,7 +118,7 @@ func put(n: String, pos: Vector2, size: float, z := 0, feet := true) -> Sprite2D
 func build_ground() -> void:
 	var tex := pic("world/ground_" + world)
 	var parts: Array = d.ground.duplicate()
-	var deep: Color = style.deep
+	var deep: Color = style.deep; var out := 99.0 if d.has("joined") else -99.0      # survival.gd: more floor follows on both sides
 	for i in parts.size():
 		var g: Array = parts[i]
 		var top: float = BASE - g[2] * TILE
@@ -137,8 +140,8 @@ func build_ground() -> void:
 		if top + tex.get_height() - GROUND_TOP < 760.0:
 			var c := ColorRect.new(); c.color = deep; c.position = Vector2(r.position.x, top + tex.get_height() - GROUND_TOP); c.size = Vector2(r.size.x, 400); c.z_index = 1; add_child(c)
 		# dark painted edge wherever a side of the floor can be seen
-		var lo: float = parts[i - 1][2] if i > 0 and parts[i - 1][1] == g[0] else -99.0
-		var ro: float = parts[i + 1][2] if i + 1 < parts.size() and parts[i + 1][0] == g[1] else -99.0
+		var lo: float = parts[i - 1][2] if i > 0 and parts[i - 1][1] == g[0] else (out if i == 0 else -99.0)
+		var ro: float = parts[i + 1][2] if i + 1 < parts.size() and parts[i + 1][0] == g[1] else (out if i == parts.size() - 1 else -99.0)
 		for side in [[r.position.x, lo, 1.0], [r.end.x, ro, -1.0]]:
 			if side[1] >= g[2] or (side[0] <= 0.0 or side[0] >= width): continue
 			var bottom := minf(BASE - side[1] * TILE, 900.0)
@@ -158,6 +161,8 @@ func build_ground() -> void:
 		box.size = r.size; cs.shape = box; cs.position = r.get_center()
 		body.add_child(cs); add_child(body)
 		var box_pic: String = "world/" + style.get("crate", "crate"); put(box_pic, p + Vector2(TILE / 2, 2), 66.0 / pic(box_pic).get_width(), 0)
+
+func build_walls() -> void:                                          # the invisible ends of the level
 	for w in [[-20.0], [width + 20.0]]:
 		var body := StaticBody2D.new(); var cs := CollisionShape2D.new(); var box := RectangleShape2D.new()
 		box.size = Vector2(40, 4000); cs.shape = box; cs.position = Vector2(w[0], -600)
@@ -267,7 +272,7 @@ func build_things() -> void:
 		put("world/gate", gate + Vector2(0, 6), 0.62, 0)
 
 func build_scenery() -> void:
-	var rng := RandomNumberGenerator.new(); rng.seed = 76 + world.length() + number * 31 - 30 + (400 if world in ["pulau", "gunung"] else 0)
+	var rng := RandomNumberGenerator.new(); rng.seed = 76 + world.length() + number * 31 - 30 + (400 if world in ["pulau", "gunung"] else 0) + int(d.get("seed", 0))
 	var bag: Array = []
 	for k in LevelData.DECO.get(d.get("art", ""), LevelData.DECO[world]):
 		for i in k[2]: bag.append(k)
@@ -298,6 +303,7 @@ func build_scenery() -> void:
 func build_water() -> void:
 	for i in d.ground.size() - 1:
 		if d.ground[i + 1][0] > d.ground[i][1]: pits.append([d.ground[i][1] * TILE - 4, d.ground[i + 1][0] * TILE + 4])
+	if has_node("Water"): return
 	var w := Node2D.new(); w.name = "Water"; w.z_index = 0
 	w.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	w.draw.connect(_draw_water.bind(w))

@@ -38,6 +38,11 @@ GAMES > Night Market, seen from the side. Arrows or WASD run and climb ladders, 
 GAMES > CHALLENGES. `arena.gd` decides who may be fought and holds the numbers, `boss_arena.gd` is a level with only the boss (rush or duel), `arena_hud.gd` its screen,
 `daily.gd` the task of the day (`Daily.note()` is called where things happen), `challenge_menu.gd` the page. `tests/arena_bot.tscn` lets the automatic player fight.
 
+## Survival Rush and Time Attack
+GAMES opens `games_menu.gd`, a card for each kind of game. Both new games are `level.gd` with other rules.
+Survival Rush: `survival_data.gd` holds the places, medals, pieces of road and the durian's speed; `survival.gd` lays the road while Bimo runs and moves the durian (`survival_hud.gd`, `survival_menu.gd`). A new piece must start and end on flat floor h 0; `tests/survival1..3_check` run over every piece in every place (`--long` = 8 real runs, with the metres). Picture and sound: `tools/prepare_run.py`.
+Time Attack: `time_attack.gd` holds the gold times and what is open, `time_run.gd` the clock, `time_hud.gd` and `time_menu.gd` the screens. Tests: `games_check`, pictures `games_shots`.
+
 ## Ads
 `ads.gd` holds every rule; `Ads.button()` is the only way to an ad and returns null when none is allowed. `pretend_ad.gd` stands in on the PC, `google_ad.gd` brings Google's test ads in a debug APK (`addons/AdmobPlugin`, `addons/family_ads` removes the advertising-ID permissions). See ADS_PLAN.md.
 

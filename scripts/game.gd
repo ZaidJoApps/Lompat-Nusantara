@@ -39,6 +39,7 @@ func play(world: String, number := 1) -> bool:
 	return true
 
 var games_back := Callable()            # where BACK leads from the games page: the menu or the map
+func show_games() -> void: _swap(func(): return preload("res://scripts/games_menu.gd").new())
 func show_rides() -> void: _swap(func(): return preload("res://scripts/ride_menu.gd").new())
 func play_ride(id: String) -> bool:
 	if not RideData.RIDES.has(id): return false
@@ -68,6 +69,17 @@ func play_rush(number := 1, so_far := {}) -> bool:
 		var a := ARENA.new(); a.rush = true; a.kind = Arena.of_round(number); a.number_of_round = number; a.beaten = number - 1
 		a.hearts = so_far.get("hearts", 3); a.time = so_far.get("time", 0.0); a.earned = so_far.get("earned", 0)
 		return a)
+	return true
+
+func show_times() -> void: _swap(func(): return preload("res://scripts/time_menu.gd").new())
+func play_timed(world: String, number: int) -> bool:
+	if not TimeAttack.open(world, number): return false
+	_swap(func(): var l := preload("res://scripts/time_run.gd").new(); l.world = world; l.number = number; return l)
+	return true
+func show_survival() -> void: _swap(func(): return preload("res://scripts/survival_menu.gd").new())
+func play_survival(world: String) -> bool:
+	if not SurvivalData.open(world): return false
+	_swap(func(): var l := preload("res://scripts/survival.gd").new(); l.world = world; return l)
 	return true
 
 ## A short message over any page.
