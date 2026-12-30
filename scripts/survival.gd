@@ -172,6 +172,6 @@ func lost_life() -> void:
 func go_on() -> void:
 	if continued or not over: return
 	continued = true; over = false; caught = false; Sfx.song("seluncur"); Sfx.play("heart"); hud.shout(Loc.t("s_run"))
-	player.hearts = 3; player.place(player.safe_spot); player.set_mode("play"); player.safe = 2.5; state = "wait"; state_t = -0.95;      # time to find the buttons again
-	 push_back(640.0)
+	player.hearts = 3; player.place(player.safe_spot); player.set_mode("play"); player.safe = 2.5; state = "wait"; state_t = -0.95      # time to find the buttons again
+	push_back(640.0)
 	cam_at = Vector2(player.position.x, 360); hud_dirty()
